@@ -107,6 +107,26 @@ Run these from the project folder with `--prefix backend` (for example `npm run 
 `db:reset` refuses to run when `NODE_ENV=production` or when the database is not on this computer.
 Migration files in `backend/prisma/migrations/` are saved in Git. Never edit a migration that has been shared. Create a new one instead.
 
+## Testing
+
+| Command                               | What it does                                                |
+| ------------------------------------- | ----------------------------------------------------------- |
+| `npm test`                            | Runs all backend tests once (works from the project folder) |
+| `npm run test:watch --prefix backend` | Runs tests again each time you save a file                  |
+| `npm run typecheck --prefix backend`  | Checks the types of the code and the tests                  |
+
+- Tests use **only** the test database `commodity_marketplace_test` (`TEST_DATABASE_URL` in `backend/.env`). The tests stop at once if that setting is missing, is the same as `DATABASE_URL`, or the database name does not end with `_test`.
+- Before the tests start, all migrations are applied to the test database. Before **each** test, all tables are emptied.
+- A test sits next to the code it tests (for example `src/modules/health/health.test.ts`). Shared helpers are in `backend/tests/helpers/`.
+
+How to write a new test:
+
+1. Create `something.test.ts` next to the code (copy `health.test.ts` as an example).
+2. Call the API with `request(app).get('/api/v1/...')` (Supertest). Create test data with the helpers, for example `createTestUser()`.
+3. Check the answer with `expect(...)`, then run `npm test`.
+
+Every new feature must come with its tests.
+
 ## Code quality
 
 | Command                | What it does                                           |
