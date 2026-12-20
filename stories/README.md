@@ -22,16 +22,16 @@ Each story has:
 
 ## Index
 
-| Step                   | File                                                     | Stories            | Status                    |
-| ---------------------- | -------------------------------------------------------- | ------------------ | ------------------------- |
-| 0.1 Project setup      | [P0.1-project-setup.md](P0.1-project-setup.md)           | P0.1-S1 to P0.1-S5 | Done                      |
-| 0.2 Code quality tools | [P0.2-code-quality-tools.md](P0.2-code-quality-tools.md) | P0.2-S1            | Done                      |
-| 0.3 Backend skeleton   | [P0.3-backend-skeleton.md](P0.3-backend-skeleton.md)     | P0.3-S1 to P0.3-S6 | Done                      |
-| 0.4 Database + Prisma  | [P0.4-database-prisma.md](P0.4-database-prisma.md)       | P0.4-S1 to P0.4-S4 | Done                      |
-| 0.5 Test setup         | [P0.5-test-setup.md](P0.5-test-setup.md)                 | P0.5-S1 to P0.5-S3 | Done                      |
-| 0.6 Swagger            | [P0.6-swagger.md](P0.6-swagger.md)                       | P0.6-S1 to P0.6-S3 | Done                      |
-| 0.7 GitHub Actions     | [P0.7-github-actions.md](P0.7-github-actions.md)         | P0.7-S1 to P0.7-S3 | In Progress (S1, S2 done) |
-| 0.8 Frontend skeleton  | _not written yet_                                        |                    |                           |
+| Step                   | File                                                     | Stories            | Status |
+| ---------------------- | -------------------------------------------------------- | ------------------ | ------ |
+| 0.1 Project setup      | [P0.1-project-setup.md](P0.1-project-setup.md)           | P0.1-S1 to P0.1-S5 | Done   |
+| 0.2 Code quality tools | [P0.2-code-quality-tools.md](P0.2-code-quality-tools.md) | P0.2-S1            | Done   |
+| 0.3 Backend skeleton   | [P0.3-backend-skeleton.md](P0.3-backend-skeleton.md)     | P0.3-S1 to P0.3-S6 | Done   |
+| 0.4 Database + Prisma  | [P0.4-database-prisma.md](P0.4-database-prisma.md)       | P0.4-S1 to P0.4-S4 | Done   |
+| 0.5 Test setup         | [P0.5-test-setup.md](P0.5-test-setup.md)                 | P0.5-S1 to P0.5-S3 | Done   |
+| 0.6 Swagger            | [P0.6-swagger.md](P0.6-swagger.md)                       | P0.6-S1 to P0.6-S3 | Done   |
+| 0.7 GitHub Actions     | [P0.7-github-actions.md](P0.7-github-actions.md)         | P0.7-S1 to P0.7-S3 | Done   |
+| 0.8 Frontend skeleton  | _not written yet_                                        |                    |        |
 
 Rule: every story that adds or changes behaviour must include its tests (from Step 0.6 on).
 
