@@ -6,11 +6,13 @@
     "language": "Language",
     "loading": "Loading...",
     "tryAgain": "Try again",
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "skipToContent": "Skip to content"
   },
   "home": {
     "intro": "Buy and sell milk and other farm products near your village.",
-    "browse": "Browse the marketplace"
+    "browse": "Browse the marketplace",
+    "pageTitle": "Home"
   },
   "errors": {
     "NOT_FOUND": "We could not find this.",
@@ -24,5 +26,27 @@
     "TOO_MANY_REQUESTS": "Too many tries. Please wait a little and try again.",
     "NETWORK_ERROR": "Cannot connect to the service. Please check your internet and try again.",
     "UNKNOWN_ERROR": "Something went wrong. Please try again."
+  },
+  "nav": {
+    "main": "Main menu",
+    "home": "Home",
+    "marketplace": "Marketplace",
+    "login": "Log in"
+  },
+  "footer": {
+    "text": "Helping villages trade farm products."
+  },
+  "marketplace": {
+    "title": "Marketplace",
+    "comingSoon": "The marketplace is coming soon. You will be able to find and sell farm products here."
+  },
+  "login": {
+    "title": "Log in",
+    "comingSoon": "Login is coming soon."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "We could not find the page you are looking for.",
+    "backHome": "Go to the home page"
   }
 }

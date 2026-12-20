@@ -62,6 +62,8 @@ You need **Node.js 20 or newer** and **Git**. (PostgreSQL 16 is needed later, fr
    - API documentation (Swagger): http://localhost:4000/api/docs
    - Frontend: http://localhost:5173 (shows the heading `Village Commodity Marketplace`)
 
+**Note for hosting later:** the website has several pages (like `/marketplace`). The web server must send `index.html` for every URL it does not know, otherwise refreshing a page such as `/marketplace` shows an error. `npm run dev` already does this.
+
 Other commands:
 
 | Command               | What it does                          |
