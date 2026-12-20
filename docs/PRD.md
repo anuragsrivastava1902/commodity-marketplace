@@ -1,4 +1,5 @@
 # Product Requirements Document (PRD)
+
 # Village Commodity Marketplace
 
 **Version:** 1.0  
@@ -30,6 +31,7 @@ Digitise local commodity trading and make it easier for buyers and sellers to di
 In rural areas, commodity trading often depends on local networks and personal relationships.
 
 Examples:
+
 - Farmers sell milk to local collection centres.
 - Collection centres aggregate milk from multiple farmers.
 - Larger collectors purchase milk from smaller collection centres.
@@ -37,6 +39,7 @@ Examples:
 - Agricultural producers depend on local traders and intermediaries to sell their produce.
 
 Potential problems include:
+
 - Limited visibility of available supply.
 - Difficulty discovering alternative buyers.
 - Limited price transparency.
@@ -134,14 +137,14 @@ The platform should support multiple user types.
 
 The following features were implemented in the initial application (now lost; to be rebuilt).
 
-| ID | Feature | Status |
-|---|---|---|
-| F01 | Buyer/Seller registration | Completed (lost) |
-| F02 | Buyer/Seller login | Completed (lost) |
-| F03 | Admin can view all users | Completed (lost) |
+| ID  | Feature                        | Status           |
+| --- | ------------------------------ | ---------------- |
+| F01 | Buyer/Seller registration      | Completed (lost) |
+| F02 | Buyer/Seller login             | Completed (lost) |
+| F03 | Admin can view all users       | Completed (lost) |
 | F04 | Admin can search users by name | Completed (lost) |
-| F05 | Sellers can publish stock | Completed (lost) |
-| F06 | Users can view daily stock | Completed (lost) |
+| F05 | Sellers can publish stock      | Completed (lost) |
+| F06 | Users can view daily stock     | Completed (lost) |
 
 The existing implementation should be inspected before making changes.
 
@@ -168,6 +171,7 @@ The platform should support:
 - Business location management.
 
 Examples of business types:
+
 - Farmer.
 - Collection Centre.
 - Trader.
@@ -194,13 +198,13 @@ Each commodity should have configurable properties.
 
 Examples:
 
-| Commodity | Attributes |
-|---|---|
-| Milk | Fat %, SNF %, density |
-| Wheat | Moisture %, grain quality |
-| Mustard | Moisture %, oil content |
-| Garlic | Size, grade, variety |
-| Potato | Size, grade, variety |
+| Commodity | Attributes                |
+| --------- | ------------------------- |
+| Milk      | Fat %, SNF %, density     |
+| Wheat     | Moisture %, grain quality |
+| Mustard   | Moisture %, oil content   |
+| Garlic    | Size, grade, variety      |
+| Potato    | Size, grade, variety      |
 
 The system must not hardcode milk-specific attributes into the common listing structure.
 
@@ -307,23 +311,23 @@ The platform should initially allow users to record payments made outside the ap
 
 ## 6.1 Recommended Technology Stack
 
-| Layer | Technology |
-|---|---|
-| Frontend | React |
-| Backend | Node.js |
-| Backend Framework | Express.js |
-| Database | PostgreSQL |
-| ORM | Prisma |
-| API Style | REST |
-| API Documentation | OpenAPI / Swagger |
-| Authentication | JWT |
-| Password Hashing | bcrypt |
-| Validation | Zod |
-| Styling | Tailwind CSS |
-| API Testing | Postman |
+| Layer             | Technology                |
+| ----------------- | ------------------------- |
+| Frontend          | React                     |
+| Backend           | Node.js                   |
+| Backend Framework | Express.js                |
+| Database          | PostgreSQL                |
+| ORM               | Prisma                    |
+| API Style         | REST                      |
+| API Documentation | OpenAPI / Swagger         |
+| Authentication    | JWT                       |
+| Password Hashing  | bcrypt                    |
+| Validation        | Zod                       |
+| Styling           | Tailwind CSS              |
+| API Testing       | Postman                   |
 | Automated Testing | Vitest / Jest + Supertest |
-| Version Control | Git + GitHub |
-| CI/CD | GitHub Actions |
+| Version Control   | Git + GitHub              |
+| CI/CD             | GitHub Actions            |
 
 ## 6.2 Architecture
 

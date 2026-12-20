@@ -10,6 +10,7 @@ Written in simple English on purpose. If something is not clear, it is a bug in 
 ## 1. What we are building (in short)
 
 A website where:
+
 - **Sellers** (farmers, collection centres, traders) post what they have (for example, 300 litres of buffalo milk).
 - **Buyers** (bigger collectors, dairies, traders) search, send enquiries, and agree on a price.
 - **Admin** manages users, commodities and the platform.
@@ -23,7 +24,7 @@ The most important success number is **real completed transactions**, not the nu
 ## 2. Main rules we will follow
 
 1. **Small steps.** One module at a time. Each step ends with working, tested code.
-2. **Generic, not milk-only.** Milk details (Fat %, SNF %) are *data* an admin can configure. They are never hard-coded.
+2. **Generic, not milk-only.** Milk details (Fat %, SNF %) are _data_ an admin can configure. They are never hard-coded.
 3. **Modular monolith.** One backend app, split into clear modules. No microservices.
 4. **Clean layers.** Route → Controller → Service → Repository (database). No business logic in routes.
 5. **Tests with every feature.** We do not leave tests for later.
@@ -37,20 +38,20 @@ The most important success number is **real completed transactions**, not the nu
 
 ## 3. Tools we will use
 
-| Part | Tool |
-|---|---|
-| Frontend | React (with Vite), Tailwind CSS |
-| Backend | Node.js + Express.js |
-| Database | PostgreSQL |
-| Database tool (ORM) | Prisma |
-| Login | JWT tokens, passwords hashed with bcrypt |
-| Input checking | Zod |
-| API docs | OpenAPI / Swagger |
-| Tests | Vitest + Supertest |
-| Code quality | ESLint, Prettier |
-| Version control | Git + GitHub |
-| Automatic checks | GitHub Actions |
-| Manual API testing | Postman |
+| Part                | Tool                                     |
+| ------------------- | ---------------------------------------- |
+| Frontend            | React (with Vite), Tailwind CSS          |
+| Backend             | Node.js + Express.js                     |
+| Database            | PostgreSQL                               |
+| Database tool (ORM) | Prisma                                   |
+| Login               | JWT tokens, passwords hashed with bcrypt |
+| Input checking      | Zod                                      |
+| API docs            | OpenAPI / Swagger                        |
+| Tests               | Vitest + Supertest                       |
+| Code quality        | ESLint, Prettier                         |
+| Version control     | Git + GitHub                             |
+| Automatic checks    | GitHub Actions                           |
+| Manual API testing  | Postman                                  |
 
 Already on this computer: Node 20, npm 10, PostgreSQL 16, Git. Good — nothing big to install first.
 
@@ -108,32 +109,32 @@ A module should only talk to another module through that module's **service**, n
 
 ### 5.1 Core tables
 
-| Table | Purpose |
-|---|---|
-| `User` | A person who logs in |
-| `Organisation` | A business (farm, collection centre, dairy...) |
-| `OrganisationMember` | Links a User to an Organisation, with a role inside it |
-| `Location` | Village → Block → District → State (a tree, each row has a `parentId`) |
-| `Unit` | Litre, kg, quintal, tonne, dozen... |
-| `Commodity` | Milk, Wheat, Garlic... |
-| `CommodityAttribute` | The quality fields of one commodity (Fat %, SNF %, Moisture %...) |
-| `Listing` | One "for sale" post |
-| `ListingAttribute` | The actual value of an attribute for one listing |
-| `Offer` | Buyer's enquiry / price proposal (Phase 3) |
-| `Order`, `OrderItem` | A confirmed trade (Phase 3) |
-| `Transaction`, `Payment` | Record of money and delivery (Phase 3–4) |
-| `Notification` | Messages to users (Phase 4) |
+| Table                    | Purpose                                                                |
+| ------------------------ | ---------------------------------------------------------------------- |
+| `User`                   | A person who logs in                                                   |
+| `Organisation`           | A business (farm, collection centre, dairy...)                         |
+| `OrganisationMember`     | Links a User to an Organisation, with a role inside it                 |
+| `Location`               | Village → Block → District → State (a tree, each row has a `parentId`) |
+| `Unit`                   | Litre, kg, quintal, tonne, dozen...                                    |
+| `Commodity`              | Milk, Wheat, Garlic...                                                 |
+| `CommodityAttribute`     | The quality fields of one commodity (Fat %, SNF %, Moisture %...)      |
+| `Listing`                | One "for sale" post                                                    |
+| `ListingAttribute`       | The actual value of an attribute for one listing                       |
+| `Offer`                  | Buyer's enquiry / price proposal (Phase 3)                             |
+| `Order`, `OrderItem`     | A confirmed trade (Phase 3)                                            |
+| `Transaction`, `Payment` | Record of money and delivery (Phase 3–4)                               |
+| `Notification`           | Messages to users (Phase 4)                                            |
 
 ### 5.2 How we avoid milk-only design
 
-`CommodityAttribute` describes *what can be filled in*:
+`CommodityAttribute` describes _what can be filled in_:
 
-| commodity | name | type | unit | required | min | max |
-|---|---|---|---|---|---|---|
-| Milk | Fat % | number | % | yes | 0 | 15 |
-| Milk | SNF % | number | % | yes | 0 | 15 |
-| Wheat | Moisture % | number | % | no | 0 | 30 |
-| Garlic | Grade | choice (A/B/C) | – | no | | |
+| commodity | name       | type           | unit | required | min | max |
+| --------- | ---------- | -------------- | ---- | -------- | --- | --- |
+| Milk      | Fat %      | number         | %    | yes      | 0   | 15  |
+| Milk      | SNF %      | number         | %    | yes      | 0   | 15  |
+| Wheat     | Moisture % | number         | %    | no       | 0   | 30  |
+| Garlic    | Grade      | choice (A/B/C) | –    | no       |     |     |
 
 `ListingAttribute` stores the value a seller typed for one listing.
 Adding a new commodity = adding rows. **No new tables, no new code.**
@@ -156,10 +157,14 @@ The form on the website is built from these rows automatically.
 - Same response shape everywhere:
 
 ```json
-{ "success": true, "data": { }, "meta": { "page": 1, "pageSize": 20, "total": 134 } }
+{ "success": true, "data": {}, "meta": { "page": 1, "pageSize": 20, "total": 134 } }
 ```
+
 ```json
-{ "success": false, "error": { "code": "VALIDATION_ERROR", "message": "Quantity must be more than 0", "details": [] } }
+{
+  "success": false,
+  "error": { "code": "VALIDATION_ERROR", "message": "Quantity must be more than 0", "details": [] }
+}
 ```
 
 - Correct status codes: 200, 201, 400, 401, 403, 404, 409, 422, 429, 500.
@@ -177,39 +182,47 @@ Each step has: **what we do** and **how we know it is done**.
 ### Phase 0 — Foundation (do this first, nothing user-visible yet)
 
 **Step 0.1 — Project setup**
+
 - `git init`, `.gitignore`, `.editorconfig`, root `README.md`.
 - Create `backend/` and `frontend/` with their package files.
 - Done when: both apps start with "hello world".
 
 **Step 0.2 — Code quality tools**
+
 - ESLint + Prettier for backend and frontend. `npm run lint`, `npm run format`.
 - Done when: lint passes on a clean checkout.
 
 **Step 0.3 — Backend skeleton**
+
 - Express app, `app.ts` / `server.ts` split, config loader that validates `.env` with Zod.
 - Logger (pino), `helmet`, `cors`, JSON body limit, `/api/v1/health` endpoint.
 - Central error handler and the standard response helper.
 - Done when: `GET /api/v1/health` returns the standard response; a wrong URL returns the standard 404.
 
 **Step 0.4 — Database + Prisma**
+
 - Create local PostgreSQL database (`commodity_marketplace`) and a test database.
 - Install Prisma, write the first schema (User only), run first migration.
 - `.env.example` with fake values, real `.env` never committed.
 - Done when: `npx prisma migrate dev` works from an empty database.
 
 **Step 0.5 — Test setup**
+
 - Vitest + Supertest. Tests run against the test database, cleaned between tests.
 - Done when: the health-check test passes with `npm test`.
 
 **Step 0.6 — Swagger**
+
 - Serve OpenAPI docs at `/api/docs`. Health endpoint documented as the example.
 - Done when: the page opens in the browser.
 
 **Step 0.7 — GitHub Actions**
+
 - On every push/PR: install, lint, test (with a PostgreSQL service), build.
 - Done when: a push shows a green check.
 
 **Step 0.8 — Frontend skeleton**
+
 - Vite + React + Tailwind, router, one API client file (axios or fetch wrapper), layout with mobile-first navigation.
 - Add **i18next** (react-i18next) for translations. Put **all screen text in translation files** (`frontend/src/locales/en.json`), never directly in components. English is the only language now. Hindi (`hi.json`) will be added very soon, so the language switcher and a font that supports Devanagari should be easy to add.
 - Done when: the home page loads and can call `/health`, and its heading text comes from `en.json`.
@@ -218,7 +231,8 @@ Each step has: **what we do** and **how we know it is done**.
 
 ### Phase 1 — Core platform (replaces the old lost features and generalises them)
 
-**Step 1.1 — Auth module** *(old features F01, F02)*
+**Step 1.1 — Auth module** _(old features F01, F02)_
+
 - `POST /auth/register`, `POST /auth/login`, `GET /auth/me`.
 - bcrypt hashing, JWT access token, validation, rate limit.
 - Login with **phone number + password** (decided). Email is not needed. Phone number is stored in one standard format (for example `+919876543210`) and must be unique.
@@ -226,7 +240,8 @@ Each step has: **what we do** and **how we know it is done**.
 - Frontend: register page, login page, token stored safely, protected routes. All text comes from `en.json`.
 - Tests: duplicate user, wrong password, weak password, expired token.
 
-**Step 1.2 — Users and roles** *(old features F03, F04)*
+**Step 1.2 — Users and roles** _(old features F03, F04)_
+
 - System role on User: `USER` or `ADMIN`.
 - `GET /users` (admin only) with pagination and search by name.
 - `GET/PUT /users/me` for profile.
@@ -234,11 +249,13 @@ Each step has: **what we do** and **how we know it is done**.
 - Frontend: admin user list with search.
 
 **Step 1.3 — Locations**
+
 - Location tree table + seed of a small starter set (one state, a few districts/blocks/villages).
 - `GET /locations?parentId=` for dropdowns; admin can add locations.
 - Frontend: "Select state → district → block → village" dropdown component, reused everywhere.
 
 **Step 1.4 — Organisations and members**
+
 - Create organisation (name, business type, location, phone).
 - Add/remove members; a user can belong to many organisations.
 - Business types: Farmer, Collection Centre, Trader, Wholesaler, Dairy, Processing Company.
@@ -246,31 +263,35 @@ Each step has: **what we do** and **how we know it is done**.
 - Frontend: "My business" page.
 
 **Step 1.5 — Units and commodities**
+
 - Admin can create/edit/disable commodities, units and commodity attributes.
 - Seed: Milk (Fat %, SNF %, density, milk type: cow/buffalo/mixed) and a few others (Wheat, Rice, Mustard, Garlic, Potato).
 - `GET /commodities` (public to logged-in users), admin-only create/update.
 - Frontend: admin screen to manage commodities and their attributes.
 
-**Step 1.6 — Listings** *(old features F05, F06)*
+**Step 1.6 — Listings** _(old features F05, F06)_
+
 - Create, edit, cancel, view own listings, view history.
 - Statuses: Draft, Active, Partially Fulfilled, Sold, Expired, Cancelled. Status rules live in one place in the service.
 - Attribute values validated against the commodity's attribute rules.
 - Frontend: "Post stock" form built **from the attribute list** of the chosen commodity; "My listings" page.
 - Done when: a seller can post Milk and Wheat using the same form code.
 
-**Step 1.7 — Marketplace browse** *(old feature F06)*
+**Step 1.7 — Marketplace browse** _(old feature F06)_
+
 - `GET /listings` shows Active listings from everyone, newest first, paginated.
 - Listing detail page with seller info.
 - Done when: a buyer account sees listings of different commodities.
 
 **Phase 1 finish line (from the PRD):**
+
 - Admin can manage commodities. ✔
 - Sellers can list different commodities. ✔
 - Buyers can view listings across commodities. ✔
 - Milk fields are configured data, not code. ✔
 - Swagger + Postman collection cover every endpoint. ✔
 
-> The PRD says "existing users can still log in / existing listings remain". No old data exists, so this check is replaced by: *no data migration needed.*
+> The PRD says "existing users can still log in / existing listings remain". No old data exists, so this check is replaced by: _no data migration needed._
 
 ---
 
@@ -294,15 +315,17 @@ Each step has: **what we do** and **how we know it is done**.
 
 ### Phase 4 — Trust and payment tracking
 
-- Record payments made *outside* the app (amount, date, method, reference). Partial payments allowed.
+- Record payments made _outside_ the app (amount, date, method, reference). Partial payments allowed.
 - Notifications (in-app first; SMS/WhatsApp later only if justified).
 - Business verification (admin marks an organisation verified).
 - Ratings for buyers and sellers; dispute records.
 
 ### Phase 5 — Commodity-specific features
+
 Milk quality testing, Fat/SNF pricing rules, grading, moisture checks, collection-centre tools. Only after Phase 3 is proven with real users.
 
 ### Phase 6 — Analytics
+
 Supply/demand, price trends, location-wise supply, business reports.
 
 > We will plan Phases 2–6 in detail **only when we reach them**. Details will change after we learn from real users.
@@ -341,13 +364,13 @@ Git: `main` is always working. Work on short branches like `feature/listings-cre
 
 ## 10. Suggested order and rough effort
 
-| Phase | What | Rough time (1 developer, part-time with AI help) |
-|---|---|---|
-| 0 | Foundation | 3–5 days |
-| 1 | Core platform | 2–3 weeks |
-| 2 | Marketplace improvements | 1 week |
-| 3 | Trading workflow | 2–3 weeks |
-| 4 | Trust and payments | 2 weeks |
+| Phase | What                     | Rough time (1 developer, part-time with AI help) |
+| ----- | ------------------------ | ------------------------------------------------ |
+| 0     | Foundation               | 3–5 days                                         |
+| 1     | Core platform            | 2–3 weeks                                        |
+| 2     | Marketplace improvements | 1 week                                           |
+| 3     | Trading workflow         | 2–3 weeks                                        |
+| 4     | Trust and payments       | 2 weeks                                          |
 
 These are rough guesses, not promises.
 **Recommended real-world checkpoint:** after Phase 2, show it to a few real collection centres and buyers. Their feedback should shape Phase 3.
@@ -358,14 +381,15 @@ These are rough guesses, not promises.
 
 ### Decided
 
-| # | Question | Answer |
-|---|---|---|
-| 1 | TypeScript or JavaScript? | **TypeScript** |
-| 2 | Login method | **Phone number + password.** OTP will be added in the future. |
-| 3 | Languages | **English first** during development. **Hindi very soon**, so we prepare for translation from day one (no hard-coded text on screens). |
-| 9 | Old data | **None exists.** Nothing to import. |
+| #   | Question                  | Answer                                                                                                                                 |
+| --- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | TypeScript or JavaScript? | **TypeScript**                                                                                                                         |
+| 2   | Login method              | **Phone number + password.** OTP will be added in the future.                                                                          |
+| 3   | Languages                 | **English first** during development. **Hindi very soon**, so we prepare for translation from day one (no hard-coded text on screens). |
+| 9   | Old data                  | **None exists.** Nothing to import.                                                                                                    |
 
 What this means for the build:
+
 - All screen text goes in translation files. API error messages use stable **error codes** (like `VALIDATION_ERROR`) so the frontend can show them in any language.
 - User names, village names and commodity names are data, so they may need Hindi names later. Plan: `Commodity` and `Location` get a `name` plus an optional Hindi name field (`nameHi`) when we reach those steps.
 - Use UTF-8 everywhere so Hindi text saves and shows correctly. Use a font that supports Devanagari.
@@ -374,12 +398,12 @@ What this means for the build:
 
 ### Still open (not needed for Phase 0, answer before the step shown)
 
-4. **Who can see listings?** Anyone, or only logged-in users? Are seller phone numbers visible to everyone or only after an enquiry? *(before Step 1.7)*
-5. **Does an admin approve new users/listings,** or can anyone post immediately? *(before Step 1.6)*
-6. **Pricing unit for milk:** price per litre, or per kg, or by Fat/SNF? For now: simple price per unit. *(before Step 1.6)*
-7. **Buying and selling as one user:** is the "one-person organisation" idea in Step 1.4 acceptable? *(before Step 1.4)*
-8. **Hosting:** where will this run later? *(before Step 0.7 deploy work, or later)*
-10. **Starting area:** which state/district first? We will seed its locations. *(before Step 1.3)*
+4. **Who can see listings?** Anyone, or only logged-in users? Are seller phone numbers visible to everyone or only after an enquiry? _(before Step 1.7)_
+5. **Does an admin approve new users/listings,** or can anyone post immediately? _(before Step 1.6)_
+6. **Pricing unit for milk:** price per litre, or per kg, or by Fat/SNF? For now: simple price per unit. _(before Step 1.6)_
+7. **Buying and selling as one user:** is the "one-person organisation" idea in Step 1.4 acceptable? _(before Step 1.4)_
+8. **Hosting:** where will this run later? _(before Step 0.7 deploy work, or later)_
+9. **Starting area:** which state/district first? We will seed its locations. _(before Step 1.3)_
 
 ---
 
