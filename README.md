@@ -41,15 +41,20 @@ You need **Node.js 20 or newer** and **Git**. (PostgreSQL 16 is needed later, fr
    ```bash
    npm run install:all
    ```
-3. Make your own settings file for the backend:
+3. Create the databases (see "Create the database" below).
+4. Make your own settings file for the backend, then put your real `DATABASE_URL` in it:
    ```bash
    cp backend/.env.example backend/.env
    ```
-4. Start both apps:
+5. Build the database tables:
+   ```bash
+   npm run db:migrate --prefix backend
+   ```
+6. Start both apps:
    ```bash
    npm run dev
    ```
-5. Open them:
+7. Open them:
    - Backend health check: http://localhost:4000/api/v1/health (shows `"status": "ok"`)
    - Frontend: http://localhost:5173 (shows the heading `Village Commodity Marketplace`)
 
@@ -62,6 +67,45 @@ Other commands:
 | `npm run install:all` | Installs packages in all three places |
 
 Note: `backend/.env` is for your own computer only. It is ignored by Git and must never be saved to GitHub.
+
+## Create the database
+
+The backend uses PostgreSQL. Do this once on your computer.
+
+1. Make sure PostgreSQL 16 is running (`psql --version` works).
+2. Choose a password for the app database user. Use only letters and numbers (this keeps the connection URL simple). **Do not save it in Git.**
+3. Run the SQL file as the PostgreSQL admin user. This creates the user `commodity_app` and two databases: `commodity_marketplace` (development) and `commodity_marketplace_test` (tests):
+   ```bash
+   read -s -p "Choose a password for commodity_app: " DB_PASSWORD; echo
+   sudo -u postgres psql -v app_password="$DB_PASSWORD" -f backend/scripts/create-databases.sql
+   ```
+4. Put the same password in your own `backend/.env` (this file is never saved in Git):
+   ```
+   DATABASE_URL=postgresql://commodity_app:YOUR_PASSWORD@localhost:5432/commodity_marketplace
+   TEST_DATABASE_URL=postgresql://commodity_app:YOUR_PASSWORD@localhost:5432/commodity_marketplace_test
+   ```
+5. Check that it works:
+   ```bash
+   psql "$(grep ^DATABASE_URL= backend/.env | cut -d= -f2-)" -c "select 1"
+   ```
+
+It is safe to run step 3 again. Anything that already exists is skipped.
+
+## Database commands
+
+Run these from the project folder with `--prefix backend` (for example `npm run db:migrate --prefix backend`), or from inside `backend/`.
+
+| Command          | What it does                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
+| `db:migrate`     | Creates and applies a migration in development (use this after you change `prisma/schema.prisma`) |
+| `db:deploy`      | Applies existing migrations only. Used for CI and production                                      |
+| `db:test:deploy` | Applies existing migrations to the **test** database                                              |
+| `db:generate`    | Rebuilds the Prisma client (also runs after `npm install`)                                        |
+| `db:studio`      | Opens Prisma Studio to look at the data                                                           |
+| `db:reset`       | **Deletes all data** in the development database and rebuilds it from the migrations              |
+
+`db:reset` refuses to run when `NODE_ENV=production` or when the database is not on this computer.
+Migration files in `backend/prisma/migrations/` are saved in Git. Never edit a migration that has been shared. Create a new one instead.
 
 ## Code quality
 

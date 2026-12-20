@@ -27,7 +27,7 @@ Each story has:
 | 0.1 Project setup      | [P0.1-project-setup.md](P0.1-project-setup.md)           | P0.1-S1 to P0.1-S5 | Done   |
 | 0.2 Code quality tools | [P0.2-code-quality-tools.md](P0.2-code-quality-tools.md) | P0.2-S1            | Done   |
 | 0.3 Backend skeleton   | [P0.3-backend-skeleton.md](P0.3-backend-skeleton.md)     | P0.3-S1 to P0.3-S6 | Done   |
-| 0.4 Database + Prisma  | [P0.4-database-prisma.md](P0.4-database-prisma.md)       | P0.4-S1 to P0.4-S4 | To Do  |
+| 0.4 Database + Prisma  | [P0.4-database-prisma.md](P0.4-database-prisma.md)       | P0.4-S1 to P0.4-S4 | Done   |
 | 0.5 Test setup         | _not written yet_                                        |                    |        |
 | 0.6 Swagger            | _not written yet_                                        |                    |        |
 | 0.7 GitHub Actions     | _not written yet_                                        |                    |        |
