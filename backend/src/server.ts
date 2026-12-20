@@ -30,4 +30,3 @@ async function start() {
 }
 
 void start();
-const unusedOnPurpose = 1;
