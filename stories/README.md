@@ -23,7 +23,7 @@ Each story has:
 
 | Step | File | Stories | Status |
 |---|---|---|---|
-| 0.1 Project setup | [P0.1-project-setup.md](P0.1-project-setup.md) | P0.1-S1 to P0.1-S5 | In Progress (S1 done) |
+| 0.1 Project setup | [P0.1-project-setup.md](P0.1-project-setup.md) | P0.1-S1 to P0.1-S5 | Done |
 | 0.2 Code quality tools | _not written yet_ | | |
 | 0.3 Backend skeleton | _not written yet_ | | |
 | 0.4 Database + Prisma | _not written yet_ | | |
