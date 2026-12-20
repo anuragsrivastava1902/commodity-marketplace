@@ -1,8 +1,49 @@
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
+@import 'tailwindcss';
+
+/* A short list of design choices. Use these names in the screens, for example `bg-primary-600`. */
+@theme {
+  /* Main colour: a calm green (farming, milk) */
+  --color-primary-50: #f0f9f1;
+  --color-primary-100: #d9f0dc;
+  --color-primary-600: #2f7d3b;
+  --color-primary-700: #25652f;
+
+  /* Messages */
+  --color-success: #1f7a3a;
+  --color-warning: #b45309;
+  --color-danger: #b91c1c;
+
+  /* Text and background */
+  --color-ink: #1f2937;
+  --color-muted: #4b5563;
+  --color-surface: #ffffff;
+  --color-page: #f7f8f5;
+  --color-line: #d7dbd2;
+
+  /* Fonts that are already on the phone or computer (no downloads).
+     "Noto Sans Devanagari" and the system fonts show Hindi text. */
+  --font-sans:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
+
+  --radius-card: 0.75rem;
 }
 
-main {
-  padding: 1rem;
+@layer base {
+  html {
+    font-size: 16px;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+  }
+
+  /* A clear outline so people using a keyboard can see where they are */
+  :focus-visible {
+    outline: 3px solid var(--color-primary-600);
+    outline-offset: 2px;
+  }
 }
