@@ -23,3 +23,6 @@ Thumbs.db
 
 # Generated Prisma client (made by "prisma generate")
 backend/src/generated/
+
+# Personal learning notes (not saved in Git)
+explainer/
