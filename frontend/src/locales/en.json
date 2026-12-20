@@ -12,7 +12,13 @@
   "home": {
     "intro": "Buy and sell milk and other farm products near your village.",
     "browse": "Browse the marketplace",
-    "pageTitle": "Home"
+    "pageTitle": "Home",
+    "apiStatus": {
+      "title": "Service status",
+      "checking": "Checking...",
+      "ok": "The service is working",
+      "environment": "Environment: {{name}}"
+    }
   },
   "errors": {
     "NOT_FOUND": "We could not find this.",

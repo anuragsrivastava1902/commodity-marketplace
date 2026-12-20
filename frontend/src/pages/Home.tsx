@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { ApiStatusCard } from '../components/ApiStatusCard';
 import { Card } from '../components/ui/Card';
 import { ButtonLink } from '../components/ui/ButtonLink';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -16,6 +17,7 @@ export function Home() {
           <ButtonLink to="/marketplace">{t('home.browse')}</ButtonLink>
         </div>
       </Card>
+      <ApiStatusCard />
     </>
   );
 }

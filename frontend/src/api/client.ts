@@ -1,0 +1,113 @@
+import { env } from '../config/env';
+
+// How long we wait for the server before we give up.
+const TIMEOUT_MS = 10_000;
+
+export interface PageMeta {
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface ApiResult<T> {
+  data: T;
+  meta?: PageMeta;
+}
+
+// Every problem with an API call becomes an ApiError with a `code`.
+// The code is used to show a message in the chosen language (see errors.* in the locale files).
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly details: unknown[];
+
+  constructor(status: number, code: string, message: string, details: unknown[] = []) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+}
+
+// The login token. Login itself is built in Step 1.1. Nothing is saved anywhere yet.
+let authToken: string | null = null;
+
+export function setAuthToken(token: string | null) {
+  authToken = token;
+}
+
+interface RequestOptions {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  body?: unknown;
+  signal?: AbortSignal;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+// The ONLY function in the website that calls fetch.
+export async function request<T>(
+  path: string,
+  { method = 'GET', body, signal }: RequestOptions = {},
+): Promise<ApiResult<T>> {
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (authToken) headers.Authorization = `Bearer ${authToken}`;
+
+  // Stop waiting after TIMEOUT_MS, or when the caller cancels.
+  const timeout = AbortSignal.timeout(TIMEOUT_MS);
+  const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
+
+  let response: Response;
+  try {
+    response = await fetch(`${env.apiUrl}/api/v1${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: combined,
+    });
+  } catch {
+    // No connection, server down, blocked by the browser, or too slow.
+    throw new ApiError(0, 'NETWORK_ERROR', 'Cannot connect to the service');
+  }
+
+  let json: unknown;
+  try {
+    json = await response.json();
+  } catch {
+    throw new ApiError(
+      response.status,
+      'UNKNOWN_ERROR',
+      'The answer was not in the expected format',
+    );
+  }
+
+  if (isRecord(json) && json.success === true && 'data' in json) {
+    return { data: json.data as T, meta: json.meta as PageMeta | undefined };
+  }
+
+  if (isRecord(json) && json.success === false && isRecord(json.error)) {
+    const { code, message, details } = json.error;
+    throw new ApiError(
+      response.status,
+      typeof code === 'string' ? code : 'UNKNOWN_ERROR',
+      typeof message === 'string' ? message : 'Request failed',
+      Array.isArray(details) ? details : [],
+    );
+  }
+
+  throw new ApiError(response.status, 'UNKNOWN_ERROR', 'The answer was not in the expected format');
+}
+
+// Short helpers that return only the data.
+export const api = {
+  get: async <T>(path: string, signal?: AbortSignal) => (await request<T>(path, { signal })).data,
+  post: async <T>(path: string, body?: unknown, signal?: AbortSignal) =>
+    (await request<T>(path, { method: 'POST', body, signal })).data,
+  put: async <T>(path: string, body?: unknown, signal?: AbortSignal) =>
+    (await request<T>(path, { method: 'PUT', body, signal })).data,
+  delete: async <T>(path: string, signal?: AbortSignal) =>
+    (await request<T>(path, { method: 'DELETE', signal })).data,
+};
