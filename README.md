@@ -16,6 +16,7 @@ A website where farmers, collection centres, traders and dairies can post what t
 - [Product Requirements (PRD)](docs/PRD.md) — what we are building and why
 - [Implementation Plan](docs/IMPLEMENTATION_PLAN.md) — how we build it, step by step
 - [Stories](stories/README.md) — small tasks that follow the plan
+- [How to document an API](docs/HOW_TO_DOCUMENT_AN_API.md) — add every new endpoint to Swagger
 
 ## Folders
 
@@ -56,6 +57,7 @@ You need **Node.js 20 or newer** and **Git**. (PostgreSQL 16 is needed later, fr
    ```
 7. Open them:
    - Backend health check: http://localhost:4000/api/v1/health (shows `"status": "ok"`)
+   - API documentation (Swagger): http://localhost:4000/api/docs
    - Frontend: http://localhost:5173 (shows the heading `Village Commodity Marketplace`)
 
 Other commands:

@@ -12,6 +12,8 @@ const envSchema = z.object({
   // Used by automated tests only (Step 0.5).
   TEST_DATABASE_URL: databaseUrl.optional(),
   CORS_ORIGIN: z.string().min(1).default('http://localhost:5173'),
+  // Default: on in development and test, off in production.
+  DOCS_ENABLED: z.enum(['true', 'false']).optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 
@@ -25,4 +27,10 @@ if (!result.success) {
   process.exit(1);
 }
 
-export const env = result.data;
+export const env = {
+  ...result.data,
+  DOCS_ENABLED:
+    result.data.DOCS_ENABLED !== undefined
+      ? result.data.DOCS_ENABLED === 'true'
+      : result.data.NODE_ENV !== 'production',
+};

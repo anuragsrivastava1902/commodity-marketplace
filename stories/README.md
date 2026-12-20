@@ -29,10 +29,12 @@ Each story has:
 | 0.3 Backend skeleton   | [P0.3-backend-skeleton.md](P0.3-backend-skeleton.md)     | P0.3-S1 to P0.3-S6 | Done   |
 | 0.4 Database + Prisma  | [P0.4-database-prisma.md](P0.4-database-prisma.md)       | P0.4-S1 to P0.4-S4 | Done   |
 | 0.5 Test setup         | [P0.5-test-setup.md](P0.5-test-setup.md)                 | P0.5-S1 to P0.5-S3 | Done   |
-| 0.6 Swagger            | [P0.6-swagger.md](P0.6-swagger.md)                       | P0.6-S1 to P0.6-S3 | To Do  |
+| 0.6 Swagger            | [P0.6-swagger.md](P0.6-swagger.md)                       | P0.6-S1 to P0.6-S3 | Done   |
 | 0.7 GitHub Actions     | _not written yet_                                        |                    |        |
 | 0.8 Frontend skeleton  | _not written yet_                                        |                    |        |
 
 Rule: every story that adds or changes behaviour must include its tests (from Step 0.6 on).
+
+Rule: a story that adds or changes an endpoint is not done until Swagger and the Postman collection are updated (see `docs/HOW_TO_DOCUMENT_AN_API.md`).
 
 Rule: do the stories in order. Do not start the next story until "Done when" of the current one is true.

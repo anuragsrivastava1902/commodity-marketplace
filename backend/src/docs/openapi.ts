@@ -1,0 +1,30 @@
+import { OpenApiGeneratorV3 } from '@asteasolutions/zod-to-openapi';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { env } from '../config/env';
+import './modules';
+import './shared';
+import { registry } from './registry';
+
+// Works from both src/ (development) and dist/ (built): package.json is two folders up.
+const pkg = JSON.parse(readFileSync(path.resolve(__dirname, '../../package.json'), 'utf8')) as {
+  version: string;
+};
+
+// One tag per module. Add a line here when a new module gets documentation.
+const tags = [{ name: 'Health', description: 'Check that the API is alive' }];
+
+export function buildOpenApiDocument() {
+  return new OpenApiGeneratorV3(registry.definitions).generateDocument({
+    openapi: '3.0.3',
+    info: {
+      title: 'Commodity Marketplace API',
+      version: pkg.version,
+      description:
+        'API of the Village Commodity Marketplace. All answers use the same shape: ' +
+        '`{ success: true, data }` or `{ success: false, error: { code, message, details } }`.',
+    },
+    servers: [{ url: `http://localhost:${env.PORT}`, description: 'This computer' }],
+    tags,
+  });
+}

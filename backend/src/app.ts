@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import pinoHttp from 'pino-http';
 import { env } from './config/env';
 import { logger } from './config/logger';
+import { createDocsRouter } from './docs/docs.routes';
 import { errorHandler } from './middleware/errorHandler';
 import { notFound } from './middleware/notFound';
 import routes from './routes';
@@ -11,6 +12,11 @@ import routes from './routes';
 const app = express();
 
 app.use(pinoHttp({ logger }));
+// The docs page has its own security headers, so it is added before the strict ones below.
+if (env.DOCS_ENABLED) {
+  app.use('/api', createDocsRouter());
+}
+
 app.use(helmet());
 // Only the frontend address gets the CORS allow header. Other websites get none.
 app.use(cors({ origin: (origin, callback) => callback(null, origin === env.CORS_ORIGIN) }));
