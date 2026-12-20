@@ -31,7 +31,7 @@ Each story has:
 | 0.5 Test setup         | [P0.5-test-setup.md](P0.5-test-setup.md)                 | P0.5-S1 to P0.5-S3 | Done   |
 | 0.6 Swagger            | [P0.6-swagger.md](P0.6-swagger.md)                       | P0.6-S1 to P0.6-S3 | Done   |
 | 0.7 GitHub Actions     | [P0.7-github-actions.md](P0.7-github-actions.md)         | P0.7-S1 to P0.7-S3 | Done   |
-| 0.8 Frontend skeleton  | _not written yet_                                        |                    |        |
+| 0.8 Frontend skeleton  | [P0.8-frontend-skeleton.md](P0.8-frontend-skeleton.md)   | P0.8-S1 to P0.8-S5 | To Do  |
 
 Rule: every story that adds or changes behaviour must include its tests (from Step 0.6 on).
 
