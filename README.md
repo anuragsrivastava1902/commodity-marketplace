@@ -50,7 +50,7 @@ You need **Node.js 20 or newer** and **Git**. (PostgreSQL 16 is needed later, fr
    npm run dev
    ```
 5. Open them:
-   - Backend: http://localhost:4000 (shows `Commodity Marketplace API is running`)
+   - Backend health check: http://localhost:4000/api/v1/health (shows `"status": "ok"`)
    - Frontend: http://localhost:5173 (shows the heading `Village Commodity Marketplace`)
 
 Other commands:

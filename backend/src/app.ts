@@ -1,14 +1,24 @@
+import cors from 'cors';
 import express from 'express';
+import helmet from 'helmet';
 import pinoHttp from 'pino-http';
+import { env } from './config/env';
 import { logger } from './config/logger';
+import { errorHandler } from './middleware/errorHandler';
+import { notFound } from './middleware/notFound';
+import routes from './routes';
 
 const app = express();
 
 app.use(pinoHttp({ logger }));
-app.use(express.json());
+app.use(helmet());
+// Only the frontend address gets the CORS allow header. Other websites get none.
+app.use(cors({ origin: (origin, callback) => callback(null, origin === env.CORS_ORIGIN) }));
+app.use(express.json({ limit: '100kb' }));
 
-app.get('/', (_req, res) => {
-  res.send('Commodity Marketplace API is running');
-});
+app.use('/api/v1', routes);
+
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;
