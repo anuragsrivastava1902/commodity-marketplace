@@ -30,4 +30,35 @@ A website where farmers, collection centres, traders and dairies can post what t
 
 ## How to run
 
-_Coming soon. We will fill this in as the backend and frontend become ready (stories P0.1-S3 to P0.1-S5)._
+You need **Node.js 20 or newer** and **Git**. (PostgreSQL 16 is needed later, from Step 0.4.)
+
+1. Get the code and go into the folder:
+   ```bash
+   git clone git@github-personal:anuragsrivastava1902/commodity-marketplace.git
+   cd commodity-marketplace
+   ```
+2. Install everything (root, backend and frontend):
+   ```bash
+   npm run install:all
+   ```
+3. Make your own settings file for the backend:
+   ```bash
+   cp backend/.env.example backend/.env
+   ```
+4. Start both apps:
+   ```bash
+   npm run dev
+   ```
+5. Open them:
+   - Backend: http://localhost:4000 (shows `Commodity Marketplace API is running`)
+   - Frontend: http://localhost:5173 (shows the heading `Village Commodity Marketplace`)
+
+Other commands:
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts backend and frontend together |
+| `npm run build` | Builds both apps |
+| `npm run install:all` | Installs packages in all three places |
+
+Note: `backend/.env` is for your own computer only. It is ignored by Git and must never be saved to GitHub.
