@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Secrets and local settings (never save these)
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
