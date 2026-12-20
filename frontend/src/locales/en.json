@@ -1,0 +1,28 @@
+{
+  "app": {
+    "name": "Village Commodity Marketplace"
+  },
+  "common": {
+    "language": "Language",
+    "loading": "Loading...",
+    "tryAgain": "Try again",
+    "comingSoon": "Coming soon"
+  },
+  "home": {
+    "intro": "Buy and sell milk and other farm products near your village.",
+    "browse": "Browse the marketplace"
+  },
+  "errors": {
+    "NOT_FOUND": "We could not find this.",
+    "VALIDATION_ERROR": "Please check the information you entered and try again.",
+    "UNAUTHORIZED": "Please log in first.",
+    "FORBIDDEN": "You are not allowed to do this.",
+    "CONFLICT": "This already exists.",
+    "INTERNAL_ERROR": "Something went wrong. Please try again later.",
+    "INVALID_JSON": "The information sent was not correct.",
+    "PAYLOAD_TOO_LARGE": "The information sent is too large.",
+    "TOO_MANY_REQUESTS": "Too many tries. Please wait a little and try again.",
+    "NETWORK_ERROR": "Cannot connect to the service. Please check your internet and try again.",
+    "UNKNOWN_ERROR": "Something went wrong. Please try again."
+  }
+}
