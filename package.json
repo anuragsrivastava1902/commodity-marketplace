@@ -2,6 +2,9 @@
   "name": "commodity-marketplace",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=20.19"
+  },
   "description": "Village Commodity Marketplace",
   "scripts": {
     "install:all": "npm install && npm install --prefix backend && npm install --prefix frontend",

@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The workflow may only read the code. It cannot change it.
+permissions:
+  contents: read
+
+# A newer push on the same branch cancels the older run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Checks the style of every file in the repository.
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+
+  # Lint, types, build, database and tests for the API.
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    # A real PostgreSQL database, created fresh for this run and deleted afterwards.
+    # The user and password below are throw-away values for CI only.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: commodity_app
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: commodity_marketplace
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U commodity_app -d commodity_marketplace"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Same names as in backend/.env. These are fake values for CI.
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://commodity_app:ci_password@localhost:5432/commodity_marketplace
+      TEST_DATABASE_URL: postgresql://commodity_app:ci_password@localhost:5432/commodity_marketplace_test
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install packages
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type check
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
+
+      # The tests need a second database (they refuse to run on the development one).
+      - name: Create the test database
+        run: psql -h localhost -U commodity_app -d commodity_marketplace -c "CREATE DATABASE commodity_marketplace_test"
+        env:
+          PGPASSWORD: ci_password
+      # Proves that the migration files can build the database on an empty server.
+      - name: Build the database from the migrations
+        run: npm run db:deploy
+      # Fails if prisma/schema.prisma was changed without a migration file.
+      - name: Check that the schema and the migrations match
+        run: npm run db:check
+      - name: Test
+        run: npm test
+
+  # Lint and build for the website.
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install packages
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Build
+        run: npm run build

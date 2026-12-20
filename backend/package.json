@@ -12,6 +12,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev && prisma generate",
     "db:deploy": "prisma migrate deploy",
+    "db:check": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code",
     "db:reset": "node scripts/guard-dev-db.mjs && prisma migrate reset --force",
     "db:studio": "prisma studio",
     "db:test:deploy": "node scripts/migrate-test-db.mjs",
@@ -52,5 +53,8 @@
     "typescript-eslint": "^8.76.0",
     "vitest": "^4.1.12"
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=20.19"
+  }
 }

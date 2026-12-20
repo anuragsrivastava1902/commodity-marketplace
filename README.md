@@ -1,5 +1,7 @@
 # Village Commodity Marketplace
 
+![CI](https://github.com/anuragsrivastava1902/commodity-marketplace/actions/workflows/ci.yml/badge.svg)
+
 A website where farmers, collection centres, traders and dairies can post what they have to sell, find buyers, and agree on prices. We start with **milk**, and the system is built so other commodities (wheat, garlic, potato...) can be added later.
 
 ## Tech stack
@@ -128,6 +130,33 @@ How to write a new test:
 3. Check the answer with `expect(...)`, then run `npm test`.
 
 Every new feature must come with its tests.
+
+## Automatic checks (CI)
+
+Every push to `main` and every pull request starts **CI** on GitHub (`.github/workflows/ci.yml`). It runs three jobs at the same time, each on a clean cloud computer:
+
+| Job        | What it checks                                                                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format`   | Code style of all files (Prettier)                                                                                                                                  |
+| `backend`  | Install, lint, type check, build, builds the database from the migrations on a real PostgreSQL, checks that the schema and the migrations match, and runs all tests |
+| `frontend` | Install, lint and build the website                                                                                                                                 |
+
+- See the result on GitHub: **Actions** tab. A green check ✓ next to a commit means all checks passed. A red cross ✗ means open the run, open the red step and read the log.
+- **Do not merge when CI is red.**
+- CI uses throw-away database values written in the workflow file. It never uses your `backend/.env`.
+- Run the same checks on your computer before you push: `npm run format:check`, `npm run lint`, `npm run typecheck --prefix backend`, `npm test` and `npm run build`.
+- Changed `prisma/schema.prisma`? Run `npm run db:migrate --prefix backend` and commit the new migration folder. CI fails when the schema and the migrations do not match (`npm run db:check --prefix backend` shows the same on your computer).
+
+### Make GitHub block red pull requests (optional, set up once)
+
+Useful when you start working with pull requests or when more people join:
+
+1. On GitHub open the repository → **Settings** → **Branches**.
+2. Under "Branch protection rules" click **Add branch protection rule** (or "Add classic branch protection rule").
+3. Branch name pattern: `main`.
+4. Tick **Require a pull request before merging** and **Require status checks to pass before merging**.
+5. In the search box add the checks `format`, `backend` and `frontend`.
+6. Click **Create**.
 
 ## Code quality
 
