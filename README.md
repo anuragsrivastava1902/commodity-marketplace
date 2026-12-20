@@ -141,7 +141,7 @@ Every push to `main` and every pull request starts **CI** on GitHub (`.github/wo
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `format`   | Code style of all files (Prettier)                                                                                                                                  |
 | `backend`  | Install, lint, type check, build, builds the database from the migrations on a real PostgreSQL, checks that the schema and the migrations match, and runs all tests |
-| `frontend` | Install, lint and build the website                                                                                                                                 |
+| `frontend` | Install, lint, type check, tests and build of the website                                                                                                           |
 
 - See the result on GitHub: **Actions** tab. A green check ✓ next to a commit means all checks passed. A red cross ✗ means open the run, open the red step and read the log.
 - **Do not merge when CI is red.**

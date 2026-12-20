@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { errorResponse, mockFetch, okResponse } from '../test/helpers';
+import { api, ApiError, request, setAuthToken } from './client';
+
+describe('API client', () => {
+  it('calls the versioned API address and returns the data', async () => {
+    const fake = mockFetch(okResponse({ status: 'ok' }));
+
+    const data = await api.get<{ status: string }>('/health');
+
+    expect(data).toEqual({ status: 'ok' });
+    expect(fake.mock.calls[0][0]).toBe('http://localhost:4000/api/v1/health');
+  });
+
+  it('returns the page information (meta) for lists', async () => {
+    mockFetch(okResponse([1, 2], { page: 1, pageSize: 20, total: 2 }));
+
+    const result = await request<number[]>('/things');
+
+    expect(result.data).toEqual([1, 2]);
+    expect(result.meta).toEqual({ page: 1, pageSize: 20, total: 2 });
+  });
+
+  it('turns an error answer into an ApiError with the right code', async () => {
+    mockFetch(errorResponse(404, 'NOT_FOUND', 'Route not found'));
+
+    const error = await api.get('/nothing').catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 404, code: 'NOT_FOUND', message: 'Route not found' });
+  });
+
+  it('turns a connection failure into NETWORK_ERROR', async () => {
+    mockFetch(new TypeError('Failed to fetch'));
+
+    await expect(api.get('/health')).rejects.toMatchObject({ code: 'NETWORK_ERROR' });
+  });
+
+  it('turns an answer in a different format into UNKNOWN_ERROR', async () => {
+    mockFetch(new Response(JSON.stringify({ hello: 'world' }), { status: 200 }));
+
+    await expect(api.get('/health')).rejects.toMatchObject({ code: 'UNKNOWN_ERROR' });
+  });
+
+  it('turns an answer that is not JSON into UNKNOWN_ERROR', async () => {
+    mockFetch(new Response('<html>Bad gateway</html>', { status: 502 }));
+
+    await expect(api.get('/health')).rejects.toMatchObject({ status: 502, code: 'UNKNOWN_ERROR' });
+  });
+
+  it('sends the login token only when one is set', async () => {
+    const fake = mockFetch(okResponse({}), okResponse({}));
+
+    await api.get('/me');
+    setAuthToken('abc123');
+    await api.get('/me');
+
+    expect(fake.mock.calls[0][1].headers.Authorization).toBeUndefined();
+    expect(fake.mock.calls[1][1].headers.Authorization).toBe('Bearer abc123');
+  });
+
+  it('sends a JSON body with the right header', async () => {
+    const fake = mockFetch(okResponse({ id: 1 }));
+
+    await api.post('/things', { name: 'Milk' });
+
+    const [, options] = fake.mock.calls[0];
+    expect(options.method).toBe('POST');
+    expect(options.headers['Content-Type']).toBe('application/json');
+    expect(options.body).toBe(JSON.stringify({ name: 'Milk' }));
+  });
+});

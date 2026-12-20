@@ -24,7 +24,10 @@ export function AppLayout() {
 
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 p-4">
-          <Link to="/" className="text-lg font-bold text-primary-700">
+          <Link
+            to="/"
+            className="inline-flex min-h-11 items-center text-lg font-bold text-primary-700"
+          >
             {t('app.name')}
           </Link>
           <LanguageSwitcher />
