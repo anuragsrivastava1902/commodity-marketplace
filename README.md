@@ -23,7 +23,7 @@ A website where farmers, collection centres, traders and dairies can post what t
 |---|---|
 | `docs/` | PRD and implementation plan |
 | `stories/` | Small work items (Jira-like) |
-| `backend/` | API server (coming in story P0.1-S3) |
+| `backend/` | API server (Express + TypeScript) |
 | `frontend/` | Website (coming in story P0.1-S4) |
 | `postman/` | Postman collections for API testing |
 | `.github/workflows/` | Automatic checks that run on GitHub |
