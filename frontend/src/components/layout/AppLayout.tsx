@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 const commonItems = [
@@ -26,6 +28,7 @@ const itemClass = (active: boolean) =>
 export function AppLayout() {
   const { t } = useTranslation();
   const { status, logout } = useAuth();
+  const [askingLogout, setAskingLogout] = useState(false);
   const navItems = [...commonItems, ...(status === 'loggedIn' ? memberItems : [guestItem])];
 
   return (
@@ -63,13 +66,31 @@ export function AppLayout() {
           ))}
           {status === 'loggedIn' && (
             <li className="flex-1">
-              <button type="button" onClick={logout} className={itemClass(false)}>
+              <button
+                type="button"
+                onClick={() => setAskingLogout(true)}
+                className={itemClass(false)}
+              >
                 {t('nav.logout')}
               </button>
             </li>
           )}
         </ul>
       </nav>
+
+      {askingLogout && (
+        <ConfirmDialog
+          title={t('nav.logoutTitle')}
+          text={t('nav.logoutText')}
+          confirmLabel={t('nav.logoutConfirm')}
+          cancelLabel={t('nav.logoutStay')}
+          onCancel={() => setAskingLogout(false)}
+          onConfirm={() => {
+            setAskingLogout(false);
+            logout();
+          }}
+        />
+      )}
 
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 p-4 outline-none">
         <Outlet />

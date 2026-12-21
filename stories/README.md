@@ -32,7 +32,7 @@ Each story has:
 | 0.6 Swagger            | [P0.6-swagger.md](P0.6-swagger.md)                       | P0.6-S1 to P0.6-S3 | Done   |
 | 0.7 GitHub Actions     | [P0.7-github-actions.md](P0.7-github-actions.md)         | P0.7-S1 to P0.7-S3 | Done   |
 | 0.8 Frontend skeleton  | [P0.8-frontend-skeleton.md](P0.8-frontend-skeleton.md)   | P0.8-S1 to P0.8-S5 | Done   |
-| 1.1 Auth               | [P1.1-auth.md](P1.1-auth.md)                             | P1.1-S1 to P1.1-S8 | Done   |
+| 1.1 Auth               | [P1.1-auth.md](P1.1-auth.md)                             | P1.1-S1 to P1.1-S9 | Done   |
 | 1.2 Users and roles    | [P1.2-users-and-roles.md](P1.2-users-and-roles.md)       | P1.2-S1 to P1.2-S5 | Done   |
 | 1.3 Locations          | [P1.3-locations.md](P1.3-locations.md)                   | P1.3-S1 to P1.3-S6 | Done   |
 | 1.4 My business        | [P1.4-organisations.md](P1.4-organisations.md)           | P1.4-S1 to P1.4-S4 | Done   |

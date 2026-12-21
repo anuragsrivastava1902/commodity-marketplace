@@ -97,6 +97,15 @@ describe('login and register pages for a logged in person', () => {
   });
 });
 
+async function logOutWithConfirm() {
+  await userEvent.click(within(menu()).getByRole('button', { name: 'Log out' }));
+  await userEvent.click(
+    within(screen.getByRole('dialog', { name: 'Log out?' })).getByRole('button', {
+      name: 'Log out',
+    }),
+  );
+}
+
 describe('menu', () => {
   it('shows Home, Marketplace and Log in when logged out (no Log out)', () => {
     renderApp('/marketplace');
@@ -129,7 +138,7 @@ describe('menu', () => {
     renderApp('/account');
     await screen.findByRole('heading', { name: 'My account' });
 
-    await userEvent.click(within(menu()).getByRole('button', { name: 'Log out' }));
+    await logOutWithConfirm();
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Village Commodity Marketplace' }),
@@ -144,7 +153,7 @@ describe('menu', () => {
     mockFetch(okResponse({ user: USER }), okResponse(HEALTH_DATA));
     renderApp('/account');
     await screen.findByRole('heading', { name: 'My account' });
-    await userEvent.click(within(menu()).getByRole('button', { name: 'Log out' }));
+    await logOutWithConfirm();
     await screen.findByRole('heading', { level: 1, name: 'Village Commodity Marketplace' });
 
     await userEvent.click(within(menu()).getByRole('link', { name: 'Log in' }));

@@ -41,7 +41,11 @@
     "login": "Log in",
     "account": "My account",
     "logout": "Log out",
-    "business": "My business"
+    "business": "My business",
+    "logoutTitle": "Log out?",
+    "logoutText": "You will need your mobile number and password to log in again.",
+    "logoutConfirm": "Log out",
+    "logoutStay": "Stay logged in"
   },
   "footer": {
     "text": "Helping villages trade farm products."
