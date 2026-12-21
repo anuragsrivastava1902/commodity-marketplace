@@ -403,7 +403,7 @@ What this means for the build:
 6. **Pricing unit for milk:** price per litre, or per kg, or by Fat/SNF? For now: simple price per unit. _(before Step 1.6)_
 7. **Buying and selling as one user:** is the "one-person organisation" idea in Step 1.4 acceptable? _(before Step 1.4)_
 8. **Hosting:** where will this run later? _(before Step 0.7 deploy work, or later)_
-9. **Starting area:** which state/district first? We will seed its locations. _(before Step 1.3)_
+9. **Starting area:** ~~which state/district first?~~ **Decided: Ayodhya district, Uttar Pradesh.** The "Village" level holds **gram panchayats**. The data comes from a file the owner provides (see Step 1.3, story S2).
 
 ---
 
