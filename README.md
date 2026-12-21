@@ -76,15 +76,18 @@ You need **Node.js 20 or newer** and **Git**. (PostgreSQL 16 is needed later, fr
 
 **Login (Step 1.1).** People log in with a **10-digit mobile number** (first digit 5 to 9, no `+91`) and a password (8 to 72 characters, at least 1 letter and 1 number). The website shows `+91` only on screen.
 
-| Endpoint                     | What it does                                                                      |
-| ---------------------------- | --------------------------------------------------------------------------------- |
-| `POST /api/v1/auth/register` | Creates an account and logs the person in (`201`, user and token).                |
-| `POST /api/v1/auth/login`    | Logs in (`200`, user and token). Wrong phone or password: the same `401` message. |
-| `GET /api/v1/auth/me`        | Shows the logged-in user. Needs `Authorization: Bearer <token>`.                  |
+| Endpoint                     | What it does                                                                                                           |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/v1/auth/register` | Creates an account and logs the person in (`201`, user and token).                                                     |
+| `POST /api/v1/auth/login`    | Logs in (`200`, user and token). Wrong phone or password: the same `401` message.                                      |
+| `GET /api/v1/auth/me`        | Shows the logged-in user. Needs `Authorization: Bearer <token>`.                                                       |
+| `GET /api/v1/users`          | **Admin only.** Lists users, newest first. Query: `page`, `pageSize` (at most 100), `search` (name contains the text). |
+| `GET /api/v1/users/me`       | Shows my profile.                                                                                                      |
+| `PUT /api/v1/users/me`       | Changes my name. Only `name` is saved. The phone and role cannot be changed here.                                      |
 
 The token lasts **7 days** (`JWT_EXPIRES_IN`). There is no refresh token yet: when it ends, the person logs in again. The website keeps the token in the browser's `localStorage` (only `frontend/src/auth/tokenStorage.ts` touches it). In Swagger, press **Authorize** and paste the token. In Postman, run **Register** (it makes a new phone number each time), then **Login** and **Me**: the token is saved and sent by itself.
 
-Website pages: `/login`, `/register`, `/account` (needs a login; others go to the login page and come back after they log in).
+Website pages: `/login`, `/register`, `/account` (needs a login; others go to the login page and come back after they log in; here a person changes their name), and `/admin/users` (admins only: all users with search by name and pages; a normal user sees "Not allowed"). Admins get a **Manage users** button on My account.
 
 Other commands:
 
@@ -123,15 +126,16 @@ It is safe to run step 3 again. Anything that already exists is skipped.
 
 Run these from the project folder with `--prefix backend` (for example `npm run db:migrate --prefix backend`), or from inside `backend/`.
 
-| Command          | What it does                                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------------------- |
-| `db:migrate`     | Creates and applies a migration in development (use this after you change `prisma/schema.prisma`) |
-| `db:deploy`      | Applies existing migrations only. Used for CI and production                                      |
-| `db:test:deploy` | Applies existing migrations to the **test** database                                              |
-| `db:generate`    | Rebuilds the Prisma client (also runs after `npm install`)                                        |
-| `db:studio`      | Opens Prisma Studio to look at the data                                                           |
-| `db:reset`       | **Deletes all data** in the development database and rebuilds it from the migrations              |
-| `db:seed`        | Creates the **first admin** from `ADMIN_PHONE`, `ADMIN_NAME`, `ADMIN_PASSWORD` (see below)        |
+| Command          | What it does                                                                                         |
+| ---------------- | ---------------------------------------------------------------------------------------------------- |
+| `db:migrate`     | Creates and applies a migration in development (use this after you change `prisma/schema.prisma`)    |
+| `db:deploy`      | Applies existing migrations only. Used for CI and production                                         |
+| `db:test:deploy` | Applies existing migrations to the **test** database                                                 |
+| `db:generate`    | Rebuilds the Prisma client (also runs after `npm install`)                                           |
+| `db:studio`      | Opens Prisma Studio to look at the data                                                              |
+| `db:reset`       | **Deletes all data** in the development database and rebuilds it from the migrations                 |
+| `db:seed`        | Creates the **first admin** from `ADMIN_PHONE`, `ADMIN_NAME`, `ADMIN_PASSWORD` (see below)           |
+| `db:seed:demo`   | Adds 26 demo users with Indian names (development database only; the fake password is in the script) |
 
 `db:reset` refuses to run when `NODE_ENV=production` or when the database is not on this computer.
 

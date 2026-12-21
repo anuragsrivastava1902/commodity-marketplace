@@ -22,18 +22,18 @@ Each story has:
 
 ## Index
 
-| Step                   | File                                                     | Stories            | Status                   |
-| ---------------------- | -------------------------------------------------------- | ------------------ | ------------------------ |
-| 0.1 Project setup      | [P0.1-project-setup.md](P0.1-project-setup.md)           | P0.1-S1 to P0.1-S5 | Done                     |
-| 0.2 Code quality tools | [P0.2-code-quality-tools.md](P0.2-code-quality-tools.md) | P0.2-S1            | Done                     |
-| 0.3 Backend skeleton   | [P0.3-backend-skeleton.md](P0.3-backend-skeleton.md)     | P0.3-S1 to P0.3-S6 | Done                     |
-| 0.4 Database + Prisma  | [P0.4-database-prisma.md](P0.4-database-prisma.md)       | P0.4-S1 to P0.4-S4 | Done                     |
-| 0.5 Test setup         | [P0.5-test-setup.md](P0.5-test-setup.md)                 | P0.5-S1 to P0.5-S3 | Done                     |
-| 0.6 Swagger            | [P0.6-swagger.md](P0.6-swagger.md)                       | P0.6-S1 to P0.6-S3 | Done                     |
-| 0.7 GitHub Actions     | [P0.7-github-actions.md](P0.7-github-actions.md)         | P0.7-S1 to P0.7-S3 | Done                     |
-| 0.8 Frontend skeleton  | [P0.8-frontend-skeleton.md](P0.8-frontend-skeleton.md)   | P0.8-S1 to P0.8-S5 | Done                     |
-| 1.1 Auth               | [P1.1-auth.md](P1.1-auth.md)                             | P1.1-S1 to P1.1-S8 | Done                     |
-| 1.2 Users and roles    | [P1.2-users-and-roles.md](P1.2-users-and-roles.md)       | P1.2-S1 to P1.2-S5 | In Progress (S1–S4 done) |
+| Step                   | File                                                     | Stories            | Status |
+| ---------------------- | -------------------------------------------------------- | ------------------ | ------ |
+| 0.1 Project setup      | [P0.1-project-setup.md](P0.1-project-setup.md)           | P0.1-S1 to P0.1-S5 | Done   |
+| 0.2 Code quality tools | [P0.2-code-quality-tools.md](P0.2-code-quality-tools.md) | P0.2-S1            | Done   |
+| 0.3 Backend skeleton   | [P0.3-backend-skeleton.md](P0.3-backend-skeleton.md)     | P0.3-S1 to P0.3-S6 | Done   |
+| 0.4 Database + Prisma  | [P0.4-database-prisma.md](P0.4-database-prisma.md)       | P0.4-S1 to P0.4-S4 | Done   |
+| 0.5 Test setup         | [P0.5-test-setup.md](P0.5-test-setup.md)                 | P0.5-S1 to P0.5-S3 | Done   |
+| 0.6 Swagger            | [P0.6-swagger.md](P0.6-swagger.md)                       | P0.6-S1 to P0.6-S3 | Done   |
+| 0.7 GitHub Actions     | [P0.7-github-actions.md](P0.7-github-actions.md)         | P0.7-S1 to P0.7-S3 | Done   |
+| 0.8 Frontend skeleton  | [P0.8-frontend-skeleton.md](P0.8-frontend-skeleton.md)   | P0.8-S1 to P0.8-S5 | Done   |
+| 1.1 Auth               | [P1.1-auth.md](P1.1-auth.md)                             | P1.1-S1 to P1.1-S8 | Done   |
+| 1.2 Users and roles    | [P1.2-users-and-roles.md](P1.2-users-and-roles.md)       | P1.2-S1 to P1.2-S5 | Done   |
 
 Rule: every story that adds or changes behaviour must include its tests (from Step 0.6 on; the frontend has its own tests since Step 0.8).
 
