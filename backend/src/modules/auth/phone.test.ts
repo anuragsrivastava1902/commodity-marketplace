@@ -62,3 +62,10 @@ describe('maskPhone', () => {
     expect(maskPhone('12')).toBe('12');
   });
 });
+
+describe('phoneSchema (missing value)', () => {
+  it('gives the code REQUIRED when the value is missing or not text', () => {
+    expect(phoneSchema.safeParse(undefined).error?.issues[0].message).toBe('REQUIRED');
+    expect(phoneSchema.safeParse(9876543210).error?.issues[0].message).toBe('REQUIRED');
+  });
+});

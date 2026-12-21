@@ -12,7 +12,10 @@ const pkg = JSON.parse(readFileSync(path.resolve(__dirname, '../../package.json'
 };
 
 // One tag per module. Add a line here when a new module gets documentation.
-const tags = [{ name: 'Health', description: 'Check that the API is alive' }];
+const tags = [
+  { name: 'Health', description: 'Check that the API is alive' },
+  { name: 'Auth', description: 'Create an account, log in and see who you are' },
+];
 
 export function buildOpenApiDocument() {
   return new OpenApiGeneratorV3(registry.definitions).generateDocument({

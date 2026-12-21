@@ -10,7 +10,8 @@ export async function createTestUser(
 
   return prisma.user.create({
     data: {
-      phone: `+9199990${String(counter).padStart(5, '0')}`,
+      // A valid phone: 10 digits, the first digit is 9.
+      phone: `99990${String(counter).padStart(5, '0')}`,
       name: `Test User ${counter}`,
       passwordHash: 'not-a-real-hash',
       ...overrides,

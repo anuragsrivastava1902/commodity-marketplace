@@ -36,7 +36,7 @@ export class NotFoundError extends AppError {
 }
 
 export class ConflictError extends AppError {
-  constructor(message = 'This already exists') {
-    super(409, 'CONFLICT', message);
+  constructor(message = 'This already exists', details: unknown[] = []) {
+    super(409, 'CONFLICT', message, details);
   }
 }
