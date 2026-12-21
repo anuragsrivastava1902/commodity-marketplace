@@ -29,6 +29,13 @@ export class ForbiddenError extends AppError {
   }
 }
 
+// 403 with its own code, so the website can say "your account is disabled".
+export class AccountDisabledError extends AppError {
+  constructor(message = 'This account is disabled. Please contact support.') {
+    super(403, 'ACCOUNT_DISABLED', message);
+  }
+}
+
 export class NotFoundError extends AppError {
   constructor(message = 'Not found') {
     super(404, 'NOT_FOUND', message);

@@ -7,3 +7,8 @@ export async function register(req: Request, res: Response) {
   const result = await service.register(req.body);
   return sendSuccess(res, result, 201);
 }
+
+export async function login(req: Request, res: Response) {
+  const result = await service.login(req.body);
+  return sendSuccess(res, result);
+}

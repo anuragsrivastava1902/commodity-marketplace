@@ -1,6 +1,6 @@
 import { registry } from '../../docs/registry';
 import { errorRef } from '../../docs/shared';
-import { authResponseSchema, registerBodySchema } from './auth.schema';
+import { authResponseSchema, loginBodySchema, registerBodySchema } from './auth.schema';
 
 registry.registerPath({
   method: 'post',
@@ -23,6 +23,32 @@ registry.registerPath({
     },
     400: errorRef('ValidationError'),
     409: errorRef('Conflict'),
+    429: errorRef('TooManyRequests'),
+    500: errorRef('InternalError'),
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/v1/auth/login',
+  tags: ['Auth'],
+  summary: 'Log in with phone number and password',
+  description:
+    'Returns the user and a token. Send the token as `Authorization: Bearer <token>` (use the Authorize button here). ' +
+    'A wrong password and an unknown phone number give the **same** 401 answer, so nobody can find out which phones are registered. ' +
+    'A phone in a wrong format gives 400 with the codes of the register endpoint. ' +
+    'If the password is right but the account is disabled, the answer is 403 with the code `ACCOUNT_DISABLED`.',
+  request: {
+    body: { required: true, content: { 'application/json': { schema: loginBodySchema } } },
+  },
+  responses: {
+    200: {
+      description: 'Logged in',
+      content: { 'application/json': { schema: authResponseSchema } },
+    },
+    400: errorRef('ValidationError'),
+    401: errorRef('Unauthorized'),
+    403: errorRef('Forbidden'),
     429: errorRef('TooManyRequests'),
     500: errorRef('InternalError'),
   },

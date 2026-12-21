@@ -1,8 +1,10 @@
 import { Prisma } from '../../generated/prisma/client';
-import { ConflictError } from '../../utils/errors';
+import { AccountDisabledError, ConflictError } from '../../utils/errors';
 import { toPublicUser } from './auth.mapper';
 import * as repository from './auth.repository';
-import type { RegisterBody } from './auth.schema';
+import { logFailedLogin } from './auth.log';
+import type { LoginBody, RegisterBody } from './auth.schema';
+import { authenticateWithPassword, WrongLoginError } from './authenticators/password.authenticator';
 import { hashPassword } from './password';
 import { signAccessToken } from './token';
 
@@ -26,4 +28,23 @@ export async function register({ name, phone, password }: RegisterBody) {
     }
     throw error;
   }
+}
+
+export async function login({ phone, password }: LoginBody) {
+  // The service does not know how the person proves who they are. It asks an authenticator.
+  let user;
+  try {
+    user = await authenticateWithPassword({ phone, password });
+  } catch (error) {
+    if (error instanceof WrongLoginError) logFailedLogin(phone, error.reason);
+    throw error;
+  }
+
+  // We tell a person that the account is disabled only AFTER the password was right.
+  if (!user.isActive) {
+    logFailedLogin(phone, 'ACCOUNT_DISABLED');
+    throw new AccountDisabledError();
+  }
+
+  return { user: toPublicUser(user), accessToken: signAccessToken(user.id) };
 }

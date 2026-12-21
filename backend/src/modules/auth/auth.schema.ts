@@ -29,6 +29,20 @@ export const registerBodySchema = z
   })
   .openapi('RegisterRequest');
 
+// Login does not check how strong the password is. It only checks that something was sent.
+export const loginBodySchema = z
+  .object({
+    phone: phoneSchema,
+    password: z
+      .string({ error: 'REQUIRED' })
+      .min(1, 'REQUIRED')
+      .max(200, 'TOO_LONG')
+      .openapi({ example: 'milk1234' }),
+  })
+  .openapi('LoginRequest');
+
+export type LoginBody = z.infer<typeof loginBodySchema>;
+
 export type RegisterBody = z.infer<typeof registerBodySchema>;
 
 // The user as we show it to the outside. It never has the password.
