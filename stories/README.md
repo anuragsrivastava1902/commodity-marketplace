@@ -40,6 +40,12 @@ Each story has:
 | 1.6 Listings              | [P1.6-listings.md](P1.6-listings.md)                     | P1.6-S1 to P1.6-S9 | Done   |
 | 1.7 Marketplace browse    | [P1.7-marketplace.md](P1.7-marketplace.md)               | P1.7-S1 to P1.7-S6 | Done   |
 
+| 2.1 Price filter | [P2.1-price-filter.md](P2.1-price-filter.md) | P2.1-S1 to P2.1-S3 | To Do |
+| 2.2 Seller profile | [P2.2-seller-profile.md](P2.2-seller-profile.md) | P2.2-S1 to P2.2-S3 | To Do |
+| 2.3 Listing expiry | [P2.3-expiry.md](P2.3-expiry.md) | P2.3-S1 to P2.3-S5 | To Do |
+| 2.4 Closed listings | [P2.4-history.md](P2.4-history.md) | P2.4-S1 to P2.4-S2 | To Do |
+| UI refresh | [UI-ui-refresh.md](UI-ui-refresh.md) | UI-S1 to UI-S4 | To Do (after Phase 2) |
+
 Rule: every story that adds or changes behaviour must include its tests (from Step 0.6 on; the frontend has its own tests since Step 0.8).
 
 Rule: a story that adds or changes an endpoint is not done until Swagger and the Postman collection are updated (see `docs/HOW_TO_DOCUMENT_AN_API.md`).
