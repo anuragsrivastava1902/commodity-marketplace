@@ -17,6 +17,7 @@ const tags = [
   { name: 'Auth', description: 'Create an account, log in and see who you are' },
   { name: 'Users', description: 'Users and profiles (the list is for admins)' },
   { name: 'Locations', description: 'The places: state, district, block and village' },
+  { name: 'Organisations', description: 'My business (name, type, place, phone)' },
 ];
 
 export function buildOpenApiDocument() {

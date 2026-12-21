@@ -472,6 +472,80 @@
           }
         }
       ]
+    },
+    {
+      "name": "Organisations",
+      "item": [
+        {
+          "name": "Set up my business",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Log in first. Set the collection variable villageId to the id of a VILLAGE (see Locations: List children, go down to a block, then its villages).",
+                  "pm.test('Status is 201 (or 409 if you already have a business)', function () { pm.expect(pm.response.code).to.be.oneOf([201, 409]); });",
+                  "if (pm.response.code === 201) {",
+                  "  const org = pm.response.json().data.organisation;",
+                  "  pm.test('I am the owner and the path starts at the state', function () {",
+                  "    pm.expect(org.myRole).to.eql('OWNER');",
+                  "    pm.expect(org.location.path[0].type).to.eql('STATE');",
+                  "  });",
+                  "  pm.collectionVariables.set('organisationId', org.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "A person can have one business for now. The place must be a village that is switched on. A second business gives 409 ALREADY_HAS_ORGANISATION.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/organisations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "organisations"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Shree Ram Dairy\",\n  \"businessType\": \"DAIRY\",\n  \"phone\": \"9876543210\",\n  \"locationId\": \"{{villageId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "My business",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Has the key organisation (a business or null)', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.property('organisation');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Returns your business, or organisation: null when you have not set one up.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/organisations/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "organisations", "me"]
+            }
+          }
+        }
+      ]
     }
   ],
   "auth": {
