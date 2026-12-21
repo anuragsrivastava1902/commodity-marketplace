@@ -82,10 +82,18 @@ describe('admin users page', () => {
   });
 
   it('shows "Loading..." first, and asks for page 1 with 10 users', async () => {
-    const fake = fakeServer(ADMIN, pagedAnswer(25));
+    // The server waits until the test has seen "Loading...", so a fast computer cannot be too quick.
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const answer = pagedAnswer(25);
+    const fake = fakeServer(ADMIN, async (query) => {
+      await gate;
+      return answer(query);
+    });
     renderApp('/admin/users');
 
     expect(await screen.findByText('Loading...')).toBeInTheDocument();
+    release();
     await screen.findByRole('list', { name: 'Users' });
     expect(usersCalls(fake)).toEqual([expect.stringContaining('page=1&pageSize=10')]);
     expect(usersCalls(fake)[0]).not.toContain('search=');
