@@ -130,3 +130,84 @@ model OrganisationMember {
   @@unique([userId])
   @@map("organisation_members")
 }
+
+enum AttributeType {
+  NUMBER
+  CHOICE
+}
+
+// What a commodity is measured in (Litre, Kilogram, Quintal...). Quantity and price use it.
+// It is never deleted; an admin switches it off (isActive = false) instead.
+model Unit {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String
+  nameHi    String?
+  symbol    String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // A unit that a commodity uses cannot be deleted.
+  commodities Commodity[]
+
+  // A second safety. They do not see letter case: the service checks that (Story P1.5-S4).
+  @@unique([name])
+  @@unique([symbol])
+  @@map("units")
+}
+
+// Something that can be traded (Milk, Wheat, Garlic...). Adding one is adding rows, not code.
+// It is never deleted; an admin switches it off (isActive = false) instead.
+model Commodity {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  // A short stable name such as MILK. It is written once and NEVER changed, because listings
+  // and search filters (Steps 1.6 and 2.1) will point to it. Capital letters, digits and _.
+  code      String   @unique
+  name      String   @unique
+  nameHi    String?
+  // The one unit this commodity is traded in. Milk is always in litres.
+  unitId    String   @db.Uuid
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  unit       Unit                 @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  attributes CommodityAttribute[]
+
+  @@index([unitId])
+  @@map("commodities")
+}
+
+// One quality detail that can be filled in for a commodity (Fat %, Moisture %, Grade...).
+// The posting form is built from these rows.
+model CommodityAttribute {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  commodityId String        @db.Uuid
+  // Written once and NEVER changed (listings and filters will use it). Lower case letters,
+  // digits and _. The `type` is also never changed after the attribute is created.
+  key         String
+  name        String
+  nameHi      String?
+  type        AttributeType
+  // Shown after a number, for example %. Only for NUMBER.
+  unitLabel   String?
+  isRequired  Boolean       @default(false)
+  // For NUMBER: the allowed range (exact decimals, never float). For CHOICE they stay empty.
+  min         Decimal?      @db.Decimal(14, 4)
+  max         Decimal?      @db.Decimal(14, 4)
+  // For CHOICE: a list of { value, label, labelHi? }. Checked with Zod in the service.
+  options     Json?
+  sortOrder   Int           @default(0)
+  isActive    Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  // A commodity that has attributes cannot be deleted.
+  commodity Commodity @relation(fields: [commodityId], references: [id], onDelete: Restrict)
+
+  // A second safety. The name check ignoring letter case is done in the service.
+  @@unique([commodityId, key])
+  @@unique([commodityId, name])
+  @@index([commodityId])
+  @@map("commodity_attributes")
+}

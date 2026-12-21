@@ -91,3 +91,80 @@ export async function createTestOrganisation(
   });
   return { organisation, owner };
 }
+
+let unitCounter = 0;
+
+// Creates a unit (Litre, Kilogram...) with fake data. Pass `overrides` to change any field.
+export async function createTestUnit(
+  overrides: Partial<{
+    name: string;
+    nameHi: string | null;
+    symbol: string;
+    isActive: boolean;
+  }> = {},
+) {
+  unitCounter += 1;
+
+  return prisma.unit.create({
+    data: { name: `Test Unit ${unitCounter}`, symbol: `tu${unitCounter}`, ...overrides },
+  });
+}
+
+let commodityCounter = 0;
+
+// Creates a commodity. A unit is made when you do not pass `unitId`.
+export async function createTestCommodity(
+  overrides: Partial<{
+    code: string;
+    name: string;
+    nameHi: string | null;
+    unitId: string;
+    isActive: boolean;
+  }> = {},
+) {
+  commodityCounter += 1;
+  const { unitId, ...fields } = overrides;
+
+  return prisma.commodity.create({
+    data: {
+      code: `TEST_COMMODITY_${commodityCounter}`,
+      name: `Test Commodity ${commodityCounter}`,
+      unitId: unitId ?? (await createTestUnit()).id,
+      ...fields,
+    },
+  });
+}
+
+let attributeCounter = 0;
+
+// Creates a number attribute for a commodity. A commodity is made when you do not pass
+// `commodityId`. Pass `overrides` to change any field (for example `type: 'CHOICE'`).
+export async function createTestAttribute(
+  overrides: Partial<{
+    commodityId: string;
+    key: string;
+    name: string;
+    nameHi: string | null;
+    type: 'NUMBER' | 'CHOICE';
+    unitLabel: string | null;
+    isRequired: boolean;
+    min: string | number | null;
+    max: string | number | null;
+    options: Array<{ value: string; label: string; labelHi?: string }>;
+    sortOrder: number;
+    isActive: boolean;
+  }> = {},
+) {
+  attributeCounter += 1;
+  const { commodityId, ...fields } = overrides;
+
+  return prisma.commodityAttribute.create({
+    data: {
+      commodityId: commodityId ?? (await createTestCommodity()).id,
+      key: `attribute_${attributeCounter}`,
+      name: `Test Attribute ${attributeCounter}`,
+      type: 'NUMBER',
+      ...fields,
+    },
+  });
+}
