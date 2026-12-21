@@ -37,6 +37,28 @@ export const createOrganisationBodySchema = z
 
 export type CreateOrganisationBody = z.infer<typeof createOrganisationBodySchema>;
 
+export const organisationParamsSchema = z.object({ id: idSchema });
+
+// Body of PUT /organisations/:id. Any other field (id, dates, myRole...) is ignored.
+export const updateOrganisationBodySchema = z
+  .object({
+    name: nameSchema.openapi({ example: 'Shree Ram Dairy' }).optional(),
+    businessType: businessTypeSchema.optional(),
+    phone: phoneSchema.optional(),
+    locationId: z
+      .uuid({ error: 'INVALID' })
+      .optional()
+      .openapi({ description: 'The id of a village (a gram panchayat) that is switched on.' }),
+    isActive: z.boolean({ error: 'INVALID' }).optional(),
+  })
+  .refine((body) => Object.values(body).some((value) => value !== undefined), {
+    message: 'NO_CHANGES',
+    path: ['body'],
+  })
+  .openapi('UpdateOrganisationRequest');
+
+export type UpdateOrganisationBody = z.infer<typeof updateOrganisationBodySchema>;
+
 const pathItemSchema = z
   .object({
     id: idSchema,

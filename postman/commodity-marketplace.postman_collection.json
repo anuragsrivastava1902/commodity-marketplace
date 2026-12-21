@@ -544,6 +544,41 @@
               "path": ["api", "v1", "organisations", "me"]
             }
           }
+        },
+        {
+          "name": "Update my business",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Run Set up my business first (it saves organisationId).",
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Name was changed', function () { pm.expect(pm.response.json().data.organisation.name).to.eql('Shree Ram Dairy and Sons'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Shree Ram Dairy and Sons\",\n  \"phone\": \"9876543210\",\n  \"isActive\": true\n}"
+            },
+            "description": "Owner only. Send any of name, businessType, phone, locationId, isActive. A business is never deleted: isActive false switches it off.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/organisations/{{organisationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "organisations", "{{organisationId}}"]
+            }
+          }
         }
       ]
     }

@@ -4,6 +4,8 @@ import {
   createdOrganisationResponseSchema,
   createOrganisationBodySchema,
   myOrganisationResponseSchema,
+  organisationParamsSchema,
+  updateOrganisationBodySchema,
 } from './organisations.schema';
 
 registry.registerPath({
@@ -54,6 +56,41 @@ registry.registerPath({
       content: { 'application/json': { schema: myOrganisationResponseSchema } },
     },
     401: errorRef('Unauthorized'),
+    429: errorRef('TooManyRequests'),
+    500: errorRef('InternalError'),
+  },
+});
+
+registry.registerPath({
+  method: 'put',
+  path: '/api/v1/organisations/{id}',
+  tags: ['Organisations'],
+  summary: 'Change my business (owner only)',
+  description:
+    'Send any of `name`, `businessType`, `phone`, `locationId` and `isActive` (at least one, ' +
+    'else 400 `NO_CHANGES`). Other fields are ignored. A new place must be a village that is ' +
+    'switched on; keeping the same place is always allowed. The same name at the same place ' +
+    '(letter case ignored, the business itself not counted) gives 409 `NAME_TAKEN`. A person ' +
+    'who is not a member gets 404 (the same as for an unknown id); a member who is not an ' +
+    'owner gets 403. A business is never deleted: set `isActive` to false to switch it off.',
+  security: [{ bearerAuth: [] }],
+  request: {
+    params: organisationParamsSchema,
+    body: {
+      content: { 'application/json': { schema: updateOrganisationBodySchema } },
+      required: true,
+    },
+  },
+  responses: {
+    200: {
+      description: 'The updated business',
+      content: { 'application/json': { schema: createdOrganisationResponseSchema } },
+    },
+    400: errorRef('ValidationError'),
+    401: errorRef('Unauthorized'),
+    403: errorRef('Forbidden'),
+    404: errorRef('NotFound'),
+    409: errorRef('Conflict'),
     429: errorRef('TooManyRequests'),
     500: errorRef('InternalError'),
   },
