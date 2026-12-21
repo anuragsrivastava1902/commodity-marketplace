@@ -13,6 +13,7 @@
     "db:migrate": "prisma migrate dev && prisma generate",
     "db:deploy": "prisma migrate deploy",
     "db:check": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code",
+    "db:seed": "tsx scripts/seed-admin.ts",
     "db:reset": "node scripts/guard-dev-db.mjs && prisma migrate reset --force",
     "db:studio": "prisma studio",
     "db:test:deploy": "node scripts/migrate-test-db.mjs",

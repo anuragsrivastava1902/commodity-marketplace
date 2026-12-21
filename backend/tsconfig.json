@@ -8,5 +8,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src", "tests", "vitest.config.mts"]
+  "include": ["src", "tests", "scripts/**/*.ts", "vitest.config.mts"]
 }

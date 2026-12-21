@@ -131,8 +131,18 @@ Run these from the project folder with `--prefix backend` (for example `npm run 
 | `db:generate`    | Rebuilds the Prisma client (also runs after `npm install`)                                        |
 | `db:studio`      | Opens Prisma Studio to look at the data                                                           |
 | `db:reset`       | **Deletes all data** in the development database and rebuilds it from the migrations              |
+| `db:seed`        | Creates the **first admin** from `ADMIN_PHONE`, `ADMIN_NAME`, `ADMIN_PASSWORD` (see below)        |
 
 `db:reset` refuses to run when `NODE_ENV=production` or when the database is not on this computer.
+
+### Create the first admin
+
+1. Add three lines to `backend/.env` (they are only used by this command, the API does not need them): `ADMIN_PHONE` (10 digits, first digit 5 to 9, no `+91`), `ADMIN_NAME`, and `ADMIN_PASSWORD` (8 to 72 characters, at least 1 letter and 1 number). The rules are the same as on the Register page.
+2. Run `npm run db:seed --prefix backend`. It prints the phone with only the last 4 digits and **never prints the password**.
+3. **Remove `ADMIN_PASSWORD` from `backend/.env`.** Then log in on the website or in Swagger with that phone and password.
+
+It is safe to run again: if the admin exists, nothing changes (`Admin already exists`). If a normal user already has that phone, the user becomes an admin and **keeps their own password and name**. It refuses a disabled user. It deletes nothing, so it also works with `NODE_ENV=production` (it needs `tsx`, so install with dev tools on that machine).
+
 Migration files in `backend/prisma/migrations/` are saved in Git. Never edit a migration that has been shared. Create a new one instead.
 
 ## Testing
