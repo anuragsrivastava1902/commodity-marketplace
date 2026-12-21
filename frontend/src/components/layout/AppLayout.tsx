@@ -1,17 +1,29 @@
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useAuth } from '../../auth/AuthContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
-const navItems = [
+const commonItems = [
   { to: '/', key: 'nav.home', end: true },
   { to: '/marketplace', key: 'nav.marketplace', end: false },
-  { to: '/login', key: 'nav.login', end: false },
 ] as const;
+
+// The last menu item depends on whether the person is logged in.
+const guestItem = { to: '/login', key: 'nav.login', end: false } as const;
+const memberItem = { to: '/account', key: 'nav.account', end: false } as const;
+
+const itemClass = (active: boolean) =>
+  'flex min-h-14 w-full items-center justify-center px-2 text-base font-semibold md:min-h-12 ' +
+  (active
+    ? 'border-t-4 border-primary-600 bg-primary-50 text-primary-700 md:border-t-0 md:border-b-4'
+    : 'border-t-4 border-transparent text-muted hover:bg-primary-50 md:border-t-0 md:border-b-4');
 
 // Header, menu, page content and footer. Every page is shown inside this.
 // The menu is a bottom bar on phones and a bar under the header on wider screens.
 export function AppLayout() {
   const { t } = useTranslation();
+  const { status, logout } = useAuth();
+  const navItems = [...commonItems, status === 'loggedIn' ? memberItem : guestItem];
 
   return (
     <div className="flex min-h-screen flex-col pb-16 md:pb-0">
@@ -41,20 +53,18 @@ export function AppLayout() {
         <ul className="mx-auto flex max-w-3xl">
           {navItems.map(({ to, key, end }) => (
             <li key={to} className="flex-1">
-              <NavLink
-                to={to}
-                end={end}
-                className={({ isActive }) =>
-                  'flex min-h-14 items-center justify-center px-2 text-base font-semibold md:min-h-12 ' +
-                  (isActive
-                    ? 'border-t-4 border-primary-600 bg-primary-50 text-primary-700 md:border-t-0 md:border-b-4'
-                    : 'border-t-4 border-transparent text-muted hover:bg-primary-50 md:border-t-0 md:border-b-4')
-                }
-              >
+              <NavLink to={to} end={end} className={({ isActive }) => itemClass(isActive)}>
                 {t(key)}
               </NavLink>
             </li>
           ))}
+          {status === 'loggedIn' && (
+            <li className="flex-1">
+              <button type="button" onClick={logout} className={itemClass(false)}>
+                {t('nav.logout')}
+              </button>
+            </li>
+          )}
         </ul>
       </nav>
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { getErrorMessage } from '../api/errorMessage';
 import { useAuth } from '../auth/AuthContext';
@@ -11,13 +11,11 @@ import { PhoneField } from '../components/form/PhoneField';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { usePageTitle } from '../hooks/usePageTitle';
-import { safeReturnPath } from '../auth/returnPath';
 
 export function Login() {
   const { t } = useTranslation();
   usePageTitle(t('login.title'));
   const { login } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -56,7 +54,7 @@ export function Login() {
     setSubmitting(true);
     try {
       await login({ phone, password });
-      navigate(safeReturnPath(location.state), { replace: true });
+      // GuestRoute sees the new login and sends the person on (see ProtectedRoute.tsx).
     } catch (error) {
       const { fieldCodes: fromServer, other } = splitApiError(error);
       setFieldCodes(fromServer);

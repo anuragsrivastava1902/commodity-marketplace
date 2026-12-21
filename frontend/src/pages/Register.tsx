@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { getErrorMessage } from '../api/errorMessage';
 import { useAuth } from '../auth/AuthContext';
 import { fieldMessage, splitApiError, type FieldCodes } from '../auth/formErrors';
-import { safeReturnPath } from '../auth/returnPath';
 import { validateName, validateNewPassword, validatePhone } from '../auth/validation';
 import { PasswordField } from '../components/form/PasswordField';
 import { PhoneField } from '../components/form/PhoneField';
@@ -17,7 +16,6 @@ export function Register() {
   const { t } = useTranslation();
   usePageTitle(t('register.title'));
   const { register } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -59,7 +57,7 @@ export function Register() {
     setSubmitting(true);
     try {
       await register({ name: name.trim(), phone, password });
-      navigate(safeReturnPath(location.state), { replace: true });
+      // GuestRoute sees the new login and sends the person on (see ProtectedRoute.tsx).
     } catch (error) {
       const { fieldCodes: fromServer, other } = splitApiError(error);
       setFieldCodes(fromServer);

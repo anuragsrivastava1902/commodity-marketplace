@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { getToken } from '../auth/tokenStorage';
-import { errorResponse, HEALTH_DATA, mockFetch, okResponse, renderApp } from '../test/helpers';
+import { errorResponse, mockFetch, okResponse, renderApp } from '../test/helpers';
 
 const USER = { id: 'u1', name: 'Ramesh Kumar', phone: '9876543210', systemRole: 'USER' };
 const RESULT = { user: USER, accessToken: 'new-token' };
@@ -72,15 +72,15 @@ describe('Register page', () => {
     expect(screen.getByText('The name must have at least 2 letters.')).toBeInTheDocument();
   });
 
-  it('sends the trimmed name and the 10 digits, logs in and goes to the home page', async () => {
-    const fake = mockFetch(okResponse(RESULT), okResponse(HEALTH_DATA));
+  it('sends the trimmed name and the 10 digits, logs in and goes to My account', async () => {
+    const fake = mockFetch(okResponse(RESULT));
     renderApp('/register');
 
     await fill({ name: '  Ramesh Kumar  ' });
     await submit();
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Village Commodity Marketplace' }),
+      await screen.findByRole('heading', { level: 1, name: 'My account' }),
     ).toBeInTheDocument();
     expect(fake.mock.calls[0][0]).toBe('http://localhost:4000/api/v1/auth/register');
     expect(JSON.parse(fake.mock.calls[0][1].body)).toEqual({

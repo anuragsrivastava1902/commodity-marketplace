@@ -9,15 +9,23 @@ interface State {
   status: AuthStatus;
   user: authApi.User | null;
   error: unknown;
+  loggedOutByChoice: boolean;
 }
 
-const LOGGED_OUT: State = { status: 'loggedOut', user: null, error: null };
+const LOGGED_OUT: State = {
+  status: 'loggedOut',
+  user: null,
+  error: null,
+  loggedOutByChoice: false,
+};
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   // With a saved token we first have to check it. Without one, nobody is logged in.
   const [state, setState] = useState<State>(() =>
-    getToken() ? { status: 'loading', user: null, error: null } : LOGGED_OUT,
+    getToken()
+      ? { status: 'loading', user: null, error: null, loggedOutByChoice: false }
+      : LOGGED_OUT,
   );
   const [attempt, setAttempt] = useState(0);
 
@@ -44,7 +52,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     authApi
       .getMe(controller.signal)
       .then((user) => {
-        if (!controller.signal.aborted) setState({ status: 'loggedIn', user, error: null });
+        if (!controller.signal.aborted)
+          setState({ status: 'loggedIn', user, error: null, loggedOutByChoice: false });
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
@@ -53,7 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           forgetLogin();
         } else {
           // No connection, or the server has a problem. Keep the token, so a retry can work.
-          setState({ status: 'error', user: null, error });
+          setState({ status: 'error', user: null, error, loggedOutByChoice: false });
         }
       });
 
@@ -63,7 +72,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const startSession = useCallback((result: authApi.AuthResult) => {
     saveToken(result.accessToken);
     setAuthToken(result.accessToken);
-    setState({ status: 'loggedIn', user: result.user, error: null });
+    setState({
+      status: 'loggedIn',
+      user: result.user,
+      error: null,
+      loggedOutByChoice: false,
+    });
   }, []);
 
   const login = useCallback(
@@ -78,11 +92,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     forgetLogin();
+    // Remember that the person chose this, so a protected page sends them home (not to login).
+    setState({ ...LOGGED_OUT, loggedOutByChoice: true });
     navigate('/');
   }, [forgetLogin, navigate]);
 
   const retry = useCallback(() => {
-    setState({ status: 'loading', user: null, error: null });
+    setState({ status: 'loading', user: null, error: null, loggedOutByChoice: false });
     setAttempt((n) => n + 1);
   }, []);
 

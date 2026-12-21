@@ -12,6 +12,8 @@ export interface AuthContextValue {
   status: AuthStatus;
   user: User | null;
   error: unknown;
+  // true right after the person pressed Log out (not when the login ended by itself).
+  loggedOutByChoice: boolean;
   login: (input: LoginInput) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => void;

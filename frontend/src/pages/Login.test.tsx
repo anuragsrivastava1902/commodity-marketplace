@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { getToken } from '../auth/tokenStorage';
-import { errorResponse, HEALTH_DATA, mockFetch, okResponse, renderApp } from '../test/helpers';
+import { errorResponse, mockFetch, okResponse, renderApp } from '../test/helpers';
 
 const USER = { id: 'u1', name: 'Ramesh Kumar', phone: '9876543210', systemRole: 'USER' };
 const RESULT = { user: USER, accessToken: 'new-token' };
@@ -58,14 +58,14 @@ describe('Login page', () => {
     expect(fake).not.toHaveBeenCalled();
   });
 
-  it('sends only the 10 digits (no +91), saves the token and goes to the home page', async () => {
-    const fake = mockFetch(okResponse(RESULT), okResponse(HEALTH_DATA));
+  it('sends only the 10 digits (no +91), saves the token and goes to My account', async () => {
+    const fake = mockFetch(okResponse(RESULT));
     renderApp('/login');
 
     await fillAndSubmit();
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Village Commodity Marketplace' }),
+      await screen.findByRole('heading', { level: 1, name: 'My account' }),
     ).toBeInTheDocument();
     expect(fake.mock.calls[0][0]).toBe('http://localhost:4000/api/v1/auth/login');
     expect(JSON.parse(fake.mock.calls[0][1].body)).toEqual({
@@ -87,13 +87,13 @@ describe('Login page', () => {
   });
 
   it('ignores a "from" address that is not inside the website', async () => {
-    mockFetch(okResponse(RESULT), okResponse(HEALTH_DATA));
+    mockFetch(okResponse(RESULT));
     renderApp({ pathname: '/login', state: { from: '//evil.example.com' } });
 
     await fillAndSubmit();
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Village Commodity Marketplace' }),
+      await screen.findByRole('heading', { level: 1, name: 'My account' }),
     ).toBeInTheDocument();
   });
 
@@ -124,7 +124,7 @@ describe('Login page', () => {
   });
 
   it('shows the no-connection message and lets the person try again', async () => {
-    mockFetch(new TypeError('Failed to fetch'), okResponse(RESULT), okResponse(HEALTH_DATA));
+    mockFetch(new TypeError('Failed to fetch'), okResponse(RESULT));
     renderApp('/login');
 
     await fillAndSubmit();
@@ -133,7 +133,7 @@ describe('Login page', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Village Commodity Marketplace' }),
+      await screen.findByRole('heading', { level: 1, name: 'My account' }),
     ).toBeInTheDocument();
   });
 

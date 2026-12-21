@@ -1,5 +1,7 @@
 import { Route, Routes } from 'react-router-dom';
+import { GuestRoute, ProtectedRoute } from './auth/ProtectedRoute';
 import { AppLayout } from './components/layout/AppLayout';
+import { Account } from './pages/Account';
 import { Home } from './pages/Home';
 import { Login } from './pages/Login';
 import { Marketplace } from './pages/Marketplace';
@@ -13,8 +15,13 @@ export function AppRoutes() {
       <Route element={<AppLayout />}>
         <Route index element={<Home />} />
         <Route path="marketplace" element={<Marketplace />} />
-        <Route path="login" element={<Login />} />
-        <Route path="register" element={<Register />} />
+        <Route element={<GuestRoute />}>
+          <Route path="login" element={<Login />} />
+          <Route path="register" element={<Register />} />
+        </Route>
+        <Route element={<ProtectedRoute />}>
+          <Route path="account" element={<Account />} />
+        </Route>
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

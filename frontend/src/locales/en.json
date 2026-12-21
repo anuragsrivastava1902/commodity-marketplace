@@ -38,7 +38,9 @@
     "main": "Main menu",
     "home": "Home",
     "marketplace": "Marketplace",
-    "login": "Log in"
+    "login": "Log in",
+    "account": "My account",
+    "logout": "Log out"
   },
   "footer": {
     "text": "Helping villages trade farm products."
@@ -102,5 +104,10 @@
     "submit": "Create account",
     "haveAccount": "Already have an account?",
     "logIn": "Log in"
+  },
+  "account": {
+    "title": "My account",
+    "name": "Name",
+    "phone": "Mobile number"
   }
 }

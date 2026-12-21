@@ -74,6 +74,18 @@ You need **Node.js 20 or newer** and **Git**. (PostgreSQL 16 is needed later, fr
 | `RATE_LIMIT_ENABLED` | `true` (default) slows down people who try many passwords (login: 10 failed tries per 15 minutes for the same IP and phone) or make many accounts (register: 20 per hour per IP). Answer: `429 TOO_MANY_REQUESTS`. |
 | `TRUST_PROXY`        | How many proxy servers are in front of the API (default `0`). **Set it correctly when you host the API behind a proxy or load balancer**, otherwise all people look like one IP and the limits hit everybody.      |
 
+**Login (Step 1.1).** People log in with a **10-digit mobile number** (first digit 5 to 9, no `+91`) and a password (8 to 72 characters, at least 1 letter and 1 number). The website shows `+91` only on screen.
+
+| Endpoint                     | What it does                                                                      |
+| ---------------------------- | --------------------------------------------------------------------------------- |
+| `POST /api/v1/auth/register` | Creates an account and logs the person in (`201`, user and token).                |
+| `POST /api/v1/auth/login`    | Logs in (`200`, user and token). Wrong phone or password: the same `401` message. |
+| `GET /api/v1/auth/me`        | Shows the logged-in user. Needs `Authorization: Bearer <token>`.                  |
+
+The token lasts **7 days** (`JWT_EXPIRES_IN`). There is no refresh token yet: when it ends, the person logs in again. The website keeps the token in the browser's `localStorage` (only `frontend/src/auth/tokenStorage.ts` touches it). In Swagger, press **Authorize** and paste the token. In Postman, run **Register** (it makes a new phone number each time), then **Login** and **Me**: the token is saved and sent by itself.
+
+Website pages: `/login`, `/register`, `/account` (needs a login; others go to the login page and come back after they log in).
+
 Other commands:
 
 | Command               | What it does                          |
