@@ -7,6 +7,7 @@ import { AdminLocations } from './pages/AdminLocations';
 import { AdminUsers } from './pages/AdminUsers';
 import { Home } from './pages/Home';
 import { Login } from './pages/Login';
+import { MyBusiness } from './pages/MyBusiness';
 import { Marketplace } from './pages/Marketplace';
 import { NotFound } from './pages/NotFound';
 import { Register } from './pages/Register';
@@ -24,6 +25,7 @@ export function AppRoutes() {
         </Route>
         <Route element={<ProtectedRoute />}>
           <Route path="account" element={<Account />} />
+          <Route path="business" element={<MyBusiness />} />
           <Route element={<AdminRoute />}>
             <Route path="admin/users" element={<AdminUsers />} />
             <Route path="admin/locations" element={<AdminLocations />} />

@@ -106,14 +106,19 @@ describe('menu', () => {
     expect(within(menu()).queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument();
   });
 
-  it('shows Home, Marketplace, My account and Log out when logged in', async () => {
+  it('shows Home, Marketplace, My business, My account and Log out when logged in', async () => {
     saveToken('saved-token');
     mockFetch(okResponse({ user: USER }));
     renderApp('/marketplace');
 
     expect(await within(menu()).findByRole('link', { name: 'My account' })).toBeInTheDocument();
     const links = within(menu()).getAllByRole('link');
-    expect(links.map((l) => l.textContent)).toEqual(['Home', 'Marketplace', 'My account']);
+    expect(links.map((l) => l.textContent)).toEqual([
+      'Home',
+      'Marketplace',
+      'My business',
+      'My account',
+    ]);
     expect(within(menu()).queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument();
     expect(within(menu()).getByRole('button', { name: 'Log out' })).toHaveClass('min-h-14');
   });

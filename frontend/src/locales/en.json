@@ -40,7 +40,8 @@
     "marketplace": "Marketplace",
     "login": "Log in",
     "account": "My account",
-    "logout": "Log out"
+    "logout": "Log out",
+    "business": "My business"
   },
   "footer": {
     "text": "Helping villages trade farm products."
@@ -113,7 +114,10 @@
     "save": "Save",
     "saved": "Saved.",
     "manageUsers": "Manage users",
-    "manageLocations": "Manage places"
+    "manageLocations": "Manage places",
+    "businessTitle": "Selling something?",
+    "businessText": "Set up your business to sell. If you only want to buy, you can skip this.",
+    "manageBusiness": "My business"
   },
   "admin": {
     "notAllowedTitle": "Not allowed",
@@ -190,6 +194,61 @@
         "PARENT_WRONG_TYPE": "This place cannot be added here.",
         "PARENT_REQUIRED": "This place cannot be added here.",
         "PARENT_NOT_ALLOWED": "This place cannot be added here.",
+        "NO_CHANGES": "There is nothing to save."
+      }
+    }
+  },
+  "business": {
+    "title": "My business",
+    "setupTitle": "Set up your business",
+    "intro": "Buyers will see this name.",
+    "buyerNote": "If you only want to buy, you do not need a business.",
+    "name": "Business name",
+    "type": "Business type",
+    "place": "Place",
+    "phone": "Business mobile number",
+    "phoneHint": "Buyers can use this number to reach you.",
+    "active": "Active (switched on)",
+    "create": "Set up business",
+    "save": "Save",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "off": "Off",
+    "created": "Your business was set up.",
+    "saved": "Saved.",
+    "role": {
+      "OWNER": "Owner",
+      "MEMBER": "Member"
+    },
+    "types": {
+      "FARMER": "Farmer",
+      "COLLECTION_CENTRE": "Collection centre",
+      "TRADER": "Trader",
+      "WHOLESALER": "Wholesaler",
+      "DAIRY": "Dairy",
+      "PROCESSING_COMPANY": "Processing company"
+    },
+    "errors": {
+      "name": {
+        "REQUIRED": "Please type the business name.",
+        "TOO_SHORT": "The name must have at least 2 letters.",
+        "TOO_LONG": "The name must have at most 100 letters.",
+        "NAME_TAKEN": "A business with this name already exists at this place.",
+        "INVALID": "Please type a correct name."
+      },
+      "businessType": {
+        "REQUIRED": "Please choose the business type.",
+        "INVALID": "Please choose the business type."
+      },
+      "locationId": {
+        "REQUIRED": "Please choose your village.",
+        "INVALID": "Please choose your village.",
+        "LOCATION_NOT_FOUND": "This place was not found.",
+        "LOCATION_MUST_BE_VILLAGE": "Please choose a village.",
+        "LOCATION_INACTIVE": "This place is switched off. Please choose another."
+      },
+      "form": {
+        "ALREADY_HAS_ORGANISATION": "You already have a business.",
         "NO_CHANGES": "There is nothing to save."
       }
     }

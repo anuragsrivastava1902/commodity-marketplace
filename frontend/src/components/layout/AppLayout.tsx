@@ -10,7 +10,10 @@ const commonItems = [
 
 // The last menu item depends on whether the person is logged in.
 const guestItem = { to: '/login', key: 'nav.login', end: false } as const;
-const memberItem = { to: '/account', key: 'nav.account', end: false } as const;
+const memberItems = [
+  { to: '/business', key: 'nav.business', end: false },
+  { to: '/account', key: 'nav.account', end: false },
+] as const;
 
 const itemClass = (active: boolean) =>
   'flex min-h-14 w-full items-center justify-center px-2 text-base font-semibold md:min-h-12 ' +
@@ -23,7 +26,7 @@ const itemClass = (active: boolean) =>
 export function AppLayout() {
   const { t } = useTranslation();
   const { status, logout } = useAuth();
-  const navItems = [...commonItems, status === 'loggedIn' ? memberItem : guestItem];
+  const navItems = [...commonItems, ...(status === 'loggedIn' ? memberItems : [guestItem])];
 
   return (
     <div className="flex min-h-screen flex-col pb-16 md:pb-0">
