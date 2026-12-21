@@ -1,0 +1,2588 @@
+{
+  "_source": "Panchayati Raj Department, Government of Uttar Pradesh: \"Gram Panchayat level details\" for Ayodhya district (printed page, 21 December 2026). Only the block and gram panchayat names are used. The licence has not been checked yet. The names of the gram panchayats are English only (no Hindi names in the source). Letter case was made the same; the spelling was kept.",
+  "states": [
+    {
+      "name": "Uttar Pradesh",
+      "nameHi": "उत्तर प्रदेश",
+      "districts": [
+        {
+          "name": "Ayodhya",
+          "nameHi": "अयोध्या",
+          "blocks": [
+            {
+              "name": "Amaniganj",
+              "nameHi": "अमानीगंज",
+              "villages": [
+                {
+                  "name": "Adilpur"
+                },
+                {
+                  "name": "Akma"
+                },
+                {
+                  "name": "Amava Suphi"
+                },
+                {
+                  "name": "Atesar"
+                },
+                {
+                  "name": "Baghauda"
+                },
+                {
+                  "name": "Bahbarmau"
+                },
+                {
+                  "name": "Bakchuna"
+                },
+                {
+                  "name": "Barauli"
+                },
+                {
+                  "name": "Bavan"
+                },
+                {
+                  "name": "Bhakhauli"
+                },
+                {
+                  "name": "Bheekhee Ka Purwa"
+                },
+                {
+                  "name": "Birauli Jham"
+                },
+                {
+                  "name": "Bodepur"
+                },
+                {
+                  "name": "Chamrupur"
+                },
+                {
+                  "name": "Chandaura"
+                },
+                {
+                  "name": "Chaudhari Pur"
+                },
+                {
+                  "name": "Chitaura"
+                },
+                {
+                  "name": "Deeli Sariya"
+                },
+                {
+                  "name": "Devgaon"
+                },
+                {
+                  "name": "Devra"
+                },
+                {
+                  "name": "Dhamthua"
+                },
+                {
+                  "name": "Dharauli"
+                },
+                {
+                  "name": "Dooli Askaran"
+                },
+                {
+                  "name": "Dudee"
+                },
+                {
+                  "name": "Ebbrahimpur"
+                },
+                {
+                  "name": "Echhohee"
+                },
+                {
+                  "name": "Emamganj"
+                },
+                {
+                  "name": "Gadauli"
+                },
+                {
+                  "name": "Gaddopur"
+                },
+                {
+                  "name": "Gahnag"
+                },
+                {
+                  "name": "Gaunhaniya"
+                },
+                {
+                  "name": "Ghatauli"
+                },
+                {
+                  "name": "Ghodval"
+                },
+                {
+                  "name": "Itaunja"
+                },
+                {
+                  "name": "Jagdishpur"
+                },
+                {
+                  "name": "Jairajpur"
+                },
+                {
+                  "name": "Jhavra"
+                },
+                {
+                  "name": "Jignahi"
+                },
+                {
+                  "name": "Kandaikala"
+                },
+                {
+                  "name": "Katghara"
+                },
+                {
+                  "name": "Kaurah"
+                },
+                {
+                  "name": "Khandasa"
+                },
+                {
+                  "name": "Kithava"
+                },
+                {
+                  "name": "Kotdeeh"
+                },
+                {
+                  "name": "Kotiya"
+                },
+                {
+                  "name": "Kundakhakala"
+                },
+                {
+                  "name": "Mahuvaa"
+                },
+                {
+                  "name": "Majh Gaon"
+                },
+                {
+                  "name": "Manjhanpur"
+                },
+                {
+                  "name": "Manudeeh"
+                },
+                {
+                  "name": "Mewapur Mu"
+                },
+                {
+                  "name": "Misrauli"
+                },
+                {
+                  "name": "Mohali"
+                },
+                {
+                  "name": "Mohammadpur"
+                },
+                {
+                  "name": "Nandauli"
+                },
+                {
+                  "name": "Orava"
+                },
+                {
+                  "name": "Padkiya"
+                },
+                {
+                  "name": "Pakadpur"
+                },
+                {
+                  "name": "Palpur"
+                },
+                {
+                  "name": "Pithla"
+                },
+                {
+                  "name": "Pura Urf Sumerpur"
+                },
+                {
+                  "name": "Pure Lal Khan"
+                },
+                {
+                  "name": "Rampur Gauhaniya"
+                },
+                {
+                  "name": "Ranikpur"
+                },
+                {
+                  "name": "Rasulpur Lilaha"
+                },
+                {
+                  "name": "Rautavan"
+                },
+                {
+                  "name": "Raypattee"
+                },
+                {
+                  "name": "Sarauli"
+                },
+                {
+                  "name": "Taldholi"
+                },
+                {
+                  "name": "Tandava"
+                },
+                {
+                  "name": "Tikti"
+                },
+                {
+                  "name": "Tindauli"
+                },
+                {
+                  "name": "Tulapur"
+                },
+                {
+                  "name": "Umerhar"
+                },
+                {
+                  "name": "Vakauli"
+                },
+                {
+                  "name": "Vinayakpur"
+                }
+              ]
+            },
+            {
+              "name": "Bikapur",
+              "nameHi": "बीकापुर",
+              "villages": [
+                {
+                  "name": "Amawan"
+                },
+                {
+                  "name": "Askaranpur"
+                },
+                {
+                  "name": "Asrewa"
+                },
+                {
+                  "name": "Baburiha Kaundha"
+                },
+                {
+                  "name": "Bachhram Pur"
+                },
+                {
+                  "name": "Bainti Kala"
+                },
+                {
+                  "name": "Basantpur"
+                },
+                {
+                  "name": "Basdev Pur"
+                },
+                {
+                  "name": "Bhaeravpur Tikra"
+                },
+                {
+                  "name": "Bharahu Khata"
+                },
+                {
+                  "name": "Bhawapur"
+                },
+                {
+                  "name": "Bhikhisaray"
+                },
+                {
+                  "name": "Bodahari"
+                },
+                {
+                  "name": "Chandpur"
+                },
+                {
+                  "name": "Chaure Chandouli"
+                },
+                {
+                  "name": "Chawardhar"
+                },
+                {
+                  "name": "Dasrath Pur"
+                },
+                {
+                  "name": "Dayal Jote"
+                },
+                {
+                  "name": "Dehriyawan"
+                },
+                {
+                  "name": "Deva Pur"
+                },
+                {
+                  "name": "Dhenuawa"
+                },
+                {
+                  "name": "Dhretha Dasrathpur"
+                },
+                {
+                  "name": "Gandai"
+                },
+                {
+                  "name": "Govind Pur"
+                },
+                {
+                  "name": "Gundhoor"
+                },
+                {
+                  "name": "Harinath Pur"
+                },
+                {
+                  "name": "Jainpur"
+                },
+                {
+                  "name": "Jalalpur Mafi"
+                },
+                {
+                  "name": "Jamoli Khurd"
+                },
+                {
+                  "name": "Jeruwa"
+                },
+                {
+                  "name": "Kalyanpur"
+                },
+                {
+                  "name": "Karan Pur"
+                },
+                {
+                  "name": "Kataree"
+                },
+                {
+                  "name": "Khajurahat"
+                },
+                {
+                  "name": "Khewli"
+                },
+                {
+                  "name": "Khiddirpur"
+                },
+                {
+                  "name": "Kodaila"
+                },
+                {
+                  "name": "Koncha"
+                },
+                {
+                  "name": "Luftabad Bachhauli"
+                },
+                {
+                  "name": "Majha Sonura"
+                },
+                {
+                  "name": "Majrudeen Pur"
+                },
+                {
+                  "name": "Malethu Kanak"
+                },
+                {
+                  "name": "Manapur"
+                },
+                {
+                  "name": "Mangaree"
+                },
+                {
+                  "name": "Marue Shay Singh"
+                },
+                {
+                  "name": "Mau"
+                },
+                {
+                  "name": "Maurawan"
+                },
+                {
+                  "name": "Mhavan"
+                },
+                {
+                  "name": "Mitanpur"
+                },
+                {
+                  "name": "Mumarich Nagar"
+                },
+                {
+                  "name": "Newna Purab"
+                },
+                {
+                  "name": "Pali Purab"
+                },
+                {
+                  "name": "Paroma"
+                },
+                {
+                  "name": "Patu Pur"
+                },
+                {
+                  "name": "Puhunpi"
+                },
+                {
+                  "name": "Ram Nagar"
+                },
+                {
+                  "name": "Rampur Bhagan"
+                },
+                {
+                  "name": "Rasul Pur"
+                },
+                {
+                  "name": "Ratan Pur Tendua"
+                },
+                {
+                  "name": "Rundoli Pacham Pali"
+                },
+                {
+                  "name": "Sahajpur"
+                },
+                {
+                  "name": "Sahawan"
+                },
+                {
+                  "name": "Saray Bhanooli"
+                },
+                {
+                  "name": "Saray Khargi"
+                },
+                {
+                  "name": "Sherpur"
+                },
+                {
+                  "name": "Shivtar"
+                },
+                {
+                  "name": "Son Khari"
+                },
+                {
+                  "name": "Son Varsha"
+                },
+                {
+                  "name": "Sonwarsa Mafi"
+                },
+                {
+                  "name": "Sulhepur"
+                },
+                {
+                  "name": "Tajpur"
+                },
+                {
+                  "name": "Toromafi"
+                },
+                {
+                  "name": "Umrni Pipree"
+                },
+                {
+                  "name": "Vankat"
+                },
+                {
+                  "name": "Wahiuddinpur"
+                }
+              ]
+            },
+            {
+              "name": "Haringatanganj",
+              "nameHi": "हरिंगटनगंज",
+              "villages": [
+                {
+                  "name": "Acchora"
+                },
+                {
+                  "name": "Adil Pur"
+                },
+                {
+                  "name": "Aharan Suvansh"
+                },
+                {
+                  "name": "Baswar Buzurg"
+                },
+                {
+                  "name": "Baswar Khurd"
+                },
+                {
+                  "name": "Bhitari"
+                },
+                {
+                  "name": "Bhulaipur Nidhiyawa"
+                },
+                {
+                  "name": "Chamaila"
+                },
+                {
+                  "name": "Chandipur Nagarha"
+                },
+                {
+                  "name": "Chikhari"
+                },
+                {
+                  "name": "Deeh Bharthi"
+                },
+                {
+                  "name": "Deokali Mafi"
+                },
+                {
+                  "name": "Devgiri"
+                },
+                {
+                  "name": "Dewan Para"
+                },
+                {
+                  "name": "Dhema Vaisya"
+                },
+                {
+                  "name": "Dhemashivbaxarai"
+                },
+                {
+                  "name": "Dihpure Birbal"
+                },
+                {
+                  "name": "Ganesh Pur"
+                },
+                {
+                  "name": "Gangapur"
+                },
+                {
+                  "name": "Gayasuddin Pur"
+                },
+                {
+                  "name": "Ghatam Pur"
+                },
+                {
+                  "name": "Ghurehata"
+                },
+                {
+                  "name": "Girdharamau"
+                },
+                {
+                  "name": "Halle Dwarikapur"
+                },
+                {
+                  "name": "Hardoiya"
+                },
+                {
+                  "name": "Hariram Pur"
+                },
+                {
+                  "name": "Jakha"
+                },
+                {
+                  "name": "Jalalpur Bhaggu"
+                },
+                {
+                  "name": "Jamua"
+                },
+                {
+                  "name": "Johan"
+                },
+                {
+                  "name": "Kadanpur"
+                },
+                {
+                  "name": "Kanauwa"
+                },
+                {
+                  "name": "Keshavpur Chilbili"
+                },
+                {
+                  "name": "Khad Bhadiya"
+                },
+                {
+                  "name": "Laxmanpur Grant"
+                },
+                {
+                  "name": "Malethu Buzurg"
+                },
+                {
+                  "name": "Malethu Khurd"
+                },
+                {
+                  "name": "Mukimpur"
+                },
+                {
+                  "name": "Nimdi"
+                },
+                {
+                  "name": "Niyamatpur"
+                },
+                {
+                  "name": "Paliya Lohani"
+                },
+                {
+                  "name": "Paliya Partapshah"
+                },
+                {
+                  "name": "Paraspur Sathra"
+                },
+                {
+                  "name": "Paratajpur"
+                },
+                {
+                  "name": "Parsuhi"
+                },
+                {
+                  "name": "Paruwa"
+                },
+                {
+                  "name": "Rajaura"
+                },
+                {
+                  "name": "Rampur Johan"
+                },
+                {
+                  "name": "Ranapur"
+                },
+                {
+                  "name": "Rewna"
+                },
+                {
+                  "name": "Ruru Khas"
+                },
+                {
+                  "name": "Sagar Patti"
+                },
+                {
+                  "name": "Salahipur"
+                },
+                {
+                  "name": "Semra"
+                },
+                {
+                  "name": "Sendhutara"
+                },
+                {
+                  "name": "Shahabad Grant"
+                },
+                {
+                  "name": "Shankarpur"
+                },
+                {
+                  "name": "Sidhaura"
+                },
+                {
+                  "name": "Sohwal Saloni"
+                },
+                {
+                  "name": "Uruva Vaishya"
+                }
+              ]
+            },
+            {
+              "name": "Masodha",
+              "nameHi": "मसौधा",
+              "villages": [
+                {
+                  "name": "Abanpur Saroha"
+                },
+                {
+                  "name": "Abbusaray"
+                },
+                {
+                  "name": "Amauna"
+                },
+                {
+                  "name": "Antpur"
+                },
+                {
+                  "name": "Aruwawa"
+                },
+                {
+                  "name": "Babhangawan"
+                },
+                {
+                  "name": "Ballipur"
+                },
+                {
+                  "name": "Banveerpur"
+                },
+                {
+                  "name": "Barwa"
+                },
+                {
+                  "name": "Bhadarsa Bahar"
+                },
+                {
+                  "name": "Bhadokhar"
+                },
+                {
+                  "name": "Bhaipur"
+                },
+                {
+                  "name": "Bhikhanpur"
+                },
+                {
+                  "name": "Bichiya"
+                },
+                {
+                  "name": "Birauli"
+                },
+                {
+                  "name": "Chandpur Harvansh"
+                },
+                {
+                  "name": "Chandpur Kail"
+                },
+                {
+                  "name": "Chhatirwa"
+                },
+                {
+                  "name": "Dabha Samer"
+                },
+                {
+                  "name": "Dasauli"
+                },
+                {
+                  "name": "Daulat Pur"
+                },
+                {
+                  "name": "Dharmadaspur"
+                },
+                {
+                  "name": "Dost Pur"
+                },
+                {
+                  "name": "Fatehpur Sariaya"
+                },
+                {
+                  "name": "Firojpur"
+                },
+                {
+                  "name": "Firojpur Uparhar"
+                },
+                {
+                  "name": "Gaddoo Pur"
+                },
+                {
+                  "name": "Ganja"
+                },
+                {
+                  "name": "Ghatampur"
+                },
+                {
+                  "name": "Gohniya"
+                },
+                {
+                  "name": "Gopalpur"
+                },
+                {
+                  "name": "Hansa Pur"
+                },
+                {
+                  "name": "Hazipur Singhpur"
+                },
+                {
+                  "name": "Hunsepur"
+                },
+                {
+                  "name": "Jagdishpur"
+                },
+                {
+                  "name": "Jalalabad"
+                },
+                {
+                  "name": "Janaura"
+                },
+                {
+                  "name": "Kadipur"
+                },
+                {
+                  "name": "Kail"
+                },
+                {
+                  "name": "Kallyan Pur"
+                },
+                {
+                  "name": "Kandaila"
+                },
+                {
+                  "name": "Khanpur Masodha"
+                },
+                {
+                  "name": "Khojanpur"
+                },
+                {
+                  "name": "Kot Saray"
+                },
+                {
+                  "name": "Madhopur"
+                },
+                {
+                  "name": "Madhupur"
+                },
+                {
+                  "name": "Mahawan"
+                },
+                {
+                  "name": "Mainuddinpur"
+                },
+                {
+                  "name": "Malikpur"
+                },
+                {
+                  "name": "Mana Pur"
+                },
+                {
+                  "name": "Mau Yaduvanspur"
+                },
+                {
+                  "name": "Mirzapur Mafi"
+                },
+                {
+                  "name": "Mirzapur Nimauli"
+                },
+                {
+                  "name": "Mohiuddin Pur"
+                },
+                {
+                  "name": "Mumtaj Nagar"
+                },
+                {
+                  "name": "Naipura"
+                },
+                {
+                  "name": "Nandi Gram"
+                },
+                {
+                  "name": "Nazivpur"
+                },
+                {
+                  "name": "Paharganj"
+                },
+                {
+                  "name": "Paliya Goa"
+                },
+                {
+                  "name": "Paliya Risali"
+                },
+                {
+                  "name": "Palya Shahvadi"
+                },
+                {
+                  "name": "Para Kail"
+                },
+                {
+                  "name": "Pipri"
+                },
+                {
+                  "name": "Pora"
+                },
+                {
+                  "name": "Purehusain Khan"
+                },
+                {
+                  "name": "Ragghupur"
+                },
+                {
+                  "name": "Raipur"
+                },
+                {
+                  "name": "Raithuwa"
+                },
+                {
+                  "name": "Rajapur Mafi"
+                },
+                {
+                  "name": "Sakhupara"
+                },
+                {
+                  "name": "Salarpur"
+                },
+                {
+                  "name": "Samsuddinpur"
+                },
+                {
+                  "name": "Saraiya"
+                },
+                {
+                  "name": "Sariyawa"
+                },
+                {
+                  "name": "Sathari"
+                },
+                {
+                  "name": "Shivdaspur"
+                },
+                {
+                  "name": "Sirhir"
+                },
+                {
+                  "name": "Sofiapara"
+                },
+                {
+                  "name": "Tajpur Koura"
+                },
+                {
+                  "name": "Toniya"
+                },
+                {
+                  "name": "Usru"
+                },
+                {
+                  "name": "Usru Amauna"
+                },
+                {
+                  "name": "Vinayakpur"
+                }
+              ]
+            },
+            {
+              "name": "Mawai",
+              "nameHi": "मवई",
+              "villages": [
+                {
+                  "name": "Asharaf Nager"
+                },
+                {
+                  "name": "Ashrafpur"
+                },
+                {
+                  "name": "Babupur"
+                },
+                {
+                  "name": "Baroli"
+                },
+                {
+                  "name": "Bartara"
+                },
+                {
+                  "name": "Basodi"
+                },
+                {
+                  "name": "Bhatmau Narayanpur"
+                },
+                {
+                  "name": "Bhawanipur"
+                },
+                {
+                  "name": "Bibipur"
+                },
+                {
+                  "name": "Bihara"
+                },
+                {
+                  "name": "Chandramau Beram"
+                },
+                {
+                  "name": "Chandramau Manga"
+                },
+                {
+                  "name": "Dawarikapur"
+                },
+                {
+                  "name": "Deveit"
+                },
+                {
+                  "name": "Dilwal"
+                },
+                {
+                  "name": "Dullapur"
+                },
+                {
+                  "name": "Ganeshpur"
+                },
+                {
+                  "name": "Hansrajpur"
+                },
+                {
+                  "name": "Holpur"
+                },
+                {
+                  "name": "Hunhuna"
+                },
+                {
+                  "name": "Jesukhpur"
+                },
+                {
+                  "name": "Kasari"
+                },
+                {
+                  "name": "Kodra"
+                },
+                {
+                  "name": "Kushhari"
+                },
+                {
+                  "name": "Mairamau"
+                },
+                {
+                  "name": "Majanpur"
+                },
+                {
+                  "name": "Makhdumpur"
+                },
+                {
+                  "name": "Mawai"
+                },
+                {
+                  "name": "Mohmmadpur"
+                },
+                {
+                  "name": "Nagra"
+                },
+                {
+                  "name": "Naurojpur Bagheri"
+                },
+                {
+                  "name": "Nevra"
+                },
+                {
+                  "name": "Newajpur"
+                },
+                {
+                  "name": "Nogwadeeh"
+                },
+                {
+                  "name": "Nurpur"
+                },
+                {
+                  "name": "Ohramau Sahjana"
+                },
+                {
+                  "name": "Pachlo"
+                },
+                {
+                  "name": "Patranga"
+                },
+                {
+                  "name": "Rajanpur"
+                },
+                {
+                  "name": "Rampur Janak"
+                },
+                {
+                  "name": "Ranimau"
+                },
+                {
+                  "name": "Rasid Patti"
+                },
+                {
+                  "name": "Ratanpur"
+                },
+                {
+                  "name": "Rencha"
+                },
+                {
+                  "name": "Sahbachak"
+                },
+                {
+                  "name": "Sandwa"
+                },
+                {
+                  "name": "Sedpur"
+                },
+                {
+                  "name": "Semsi"
+                },
+                {
+                  "name": "Sevdara"
+                },
+                {
+                  "name": "Sherpur"
+                },
+                {
+                  "name": "Siphiya Kotwa"
+                },
+                {
+                  "name": "Sultanpur"
+                },
+                {
+                  "name": "Sunwa"
+                },
+                {
+                  "name": "Ter"
+                },
+                {
+                  "name": "Umapur"
+                }
+              ]
+            },
+            {
+              "name": "Maya Bazar",
+              "nameHi": "माया बाज़ार",
+              "villages": [
+                {
+                  "name": "Aanapur Saraiya"
+                },
+                {
+                  "name": "Alapur"
+                },
+                {
+                  "name": "Alnabhari"
+                },
+                {
+                  "name": "Amari"
+                },
+                {
+                  "name": "Amauni"
+                },
+                {
+                  "name": "Amsin"
+                },
+                {
+                  "name": "Ankaripur"
+                },
+                {
+                  "name": "Arwat"
+                },
+                {
+                  "name": "Babua Pur"
+                },
+                {
+                  "name": "Baihari"
+                },
+                {
+                  "name": "Bandanpur"
+                },
+                {
+                  "name": "Bangawan"
+                },
+                {
+                  "name": "Baraipara"
+                },
+                {
+                  "name": "Beershahpur"
+                },
+                {
+                  "name": "Belvari Khan"
+                },
+                {
+                  "name": "Benva"
+                },
+                {
+                  "name": "Bera"
+                },
+                {
+                  "name": "Beraspur"
+                },
+                {
+                  "name": "Bhairi Pur"
+                },
+                {
+                  "name": "Bhitoura"
+                },
+                {
+                  "name": "Bhoya"
+                },
+                {
+                  "name": "Bikapur"
+                },
+                {
+                  "name": "Bodhipur"
+                },
+                {
+                  "name": "Chhatra"
+                },
+                {
+                  "name": "Chirkitha"
+                },
+                {
+                  "name": "Dalpatpur"
+                },
+                {
+                  "name": "Deva Pur"
+                },
+                {
+                  "name": "Deva Suryabhan Pur"
+                },
+                {
+                  "name": "Devgiriya"
+                },
+                {
+                  "name": "Devra Daudpur"
+                },
+                {
+                  "name": "Dharupur"
+                },
+                {
+                  "name": "Durgapur Rampurwa"
+                },
+                {
+                  "name": "Gokul Pur"
+                },
+                {
+                  "name": "Gouhniya"
+                },
+                {
+                  "name": "Hardi"
+                },
+                {
+                  "name": "Isa Pur"
+                },
+                {
+                  "name": "Ishasaray Uparhar"
+                },
+                {
+                  "name": "Jagdishpur Arwat"
+                },
+                {
+                  "name": "Jamunipur"
+                },
+                {
+                  "name": "Jarhi"
+                },
+                {
+                  "name": "Kajipur Gardar"
+                },
+                {
+                  "name": "Kalyanpur Barouli"
+                },
+                {
+                  "name": "Kanakpur"
+                },
+                {
+                  "name": "Kasba"
+                },
+                {
+                  "name": "Kazipur Viswa"
+                },
+                {
+                  "name": "Keshavpur"
+                },
+                {
+                  "name": "Khirauni"
+                },
+                {
+                  "name": "Kumhiya"
+                },
+                {
+                  "name": "Lal Pur"
+                },
+                {
+                  "name": "Majha Kajipur"
+                },
+                {
+                  "name": "Malkhanpur"
+                },
+                {
+                  "name": "Manapara"
+                },
+                {
+                  "name": "Maya Bhikhi"
+                },
+                {
+                  "name": "Medanipur"
+                },
+                {
+                  "name": "Mohammadpur Kasba"
+                },
+                {
+                  "name": "New Kabirpur"
+                },
+                {
+                  "name": "Pakraila"
+                },
+                {
+                  "name": "Pamparpur"
+                },
+                {
+                  "name": "Pousra"
+                },
+                {
+                  "name": "Rajapur"
+                },
+                {
+                  "name": "Rajpaliya"
+                },
+                {
+                  "name": "Rakaura"
+                },
+                {
+                  "name": "Rama Pur"
+                },
+                {
+                  "name": "Ramnagar Misrouli"
+                },
+                {
+                  "name": "Rampur Baihari"
+                },
+                {
+                  "name": "Rampur Maya"
+                },
+                {
+                  "name": "Rampur Puvaree"
+                },
+                {
+                  "name": "Raova Lohangpur"
+                },
+                {
+                  "name": "Ratanpur"
+                },
+                {
+                  "name": "Rehadi"
+                },
+                {
+                  "name": "Revari"
+                },
+                {
+                  "name": "Rmpur Puwari"
+                },
+                {
+                  "name": "Ruhiyawa"
+                },
+                {
+                  "name": "Samantha"
+                },
+                {
+                  "name": "Samda"
+                },
+                {
+                  "name": "Sarai Sagar"
+                },
+                {
+                  "name": "Saraiya"
+                },
+                {
+                  "name": "Sarangpur"
+                },
+                {
+                  "name": "Sherva Ghat"
+                },
+                {
+                  "name": "Silouni"
+                },
+                {
+                  "name": "Tandouli"
+                },
+                {
+                  "name": "Trilokpur"
+                },
+                {
+                  "name": "Uniyar"
+                }
+              ]
+            },
+            {
+              "name": "Milkipur",
+              "nameHi": "मिल्कीपुर",
+              "villages": [
+                {
+                  "name": "Adhiyari"
+                },
+                {
+                  "name": "Agaraba"
+                },
+                {
+                  "name": "Ahirauli Saloni"
+                },
+                {
+                  "name": "Ajrauli"
+                },
+                {
+                  "name": "Alipur Khajuri"
+                },
+                {
+                  "name": "Armarupipur"
+                },
+                {
+                  "name": "Asthana"
+                },
+                {
+                  "name": "Balar Mau"
+                },
+                {
+                  "name": "Barayipara"
+                },
+                {
+                  "name": "Bariyarpur"
+                },
+                {
+                  "name": "Basanwa Mu It Gaon"
+                },
+                {
+                  "name": "Bhadokhra"
+                },
+                {
+                  "name": "Bhagi Pur"
+                },
+                {
+                  "name": "Chirauli"
+                },
+                {
+                  "name": "Dasauli"
+                },
+                {
+                  "name": "Deoriya"
+                },
+                {
+                  "name": "Dhamthua"
+                },
+                {
+                  "name": "Dhanaicha"
+                },
+                {
+                  "name": "Dhaurahara"
+                },
+                {
+                  "name": "Diligirdhar"
+                },
+                {
+                  "name": "Dobhiyara"
+                },
+                {
+                  "name": "Gokula"
+                },
+                {
+                  "name": "Gothwara"
+                },
+                {
+                  "name": "Goyadi"
+                },
+                {
+                  "name": "Gujra Mau"
+                },
+                {
+                  "name": "Gurauli Fattesingh"
+                },
+                {
+                  "name": "Hisamuddin Pur"
+                },
+                {
+                  "name": "Inayat Nagar"
+                },
+                {
+                  "name": "Isaulibhari"
+                },
+                {
+                  "name": "Itgaon"
+                },
+                {
+                  "name": "Joriyam"
+                },
+                {
+                  "name": "Kahua"
+                },
+                {
+                  "name": "Kalandarpur"
+                },
+                {
+                  "name": "Karm Danda"
+                },
+                {
+                  "name": "Khajuri Mirza Pur"
+                },
+                {
+                  "name": "Khanpur"
+                },
+                {
+                  "name": "Khiharan"
+                },
+                {
+                  "name": "Kinauli"
+                },
+                {
+                  "name": "Kinhupur"
+                },
+                {
+                  "name": "Kuchera"
+                },
+                {
+                  "name": "Kumbhi"
+                },
+                {
+                  "name": "Kurawan"
+                },
+                {
+                  "name": "Mahulara"
+                },
+                {
+                  "name": "Majnai"
+                },
+                {
+                  "name": "Marui Ganeshpur"
+                },
+                {
+                  "name": "Mawai Kala"
+                },
+                {
+                  "name": "Mawai Khurd"
+                },
+                {
+                  "name": "Mehdauna"
+                },
+                {
+                  "name": "Milkipur"
+                },
+                {
+                  "name": "Mitaura"
+                },
+                {
+                  "name": "Mithe Gaon"
+                },
+                {
+                  "name": "Mugishpur"
+                },
+                {
+                  "name": "Narinda Bhada"
+                },
+                {
+                  "name": "Paliya Mafi"
+                },
+                {
+                  "name": "Paliya Mu Kuchera"
+                },
+                {
+                  "name": "Para Brahamnan"
+                },
+                {
+                  "name": "Paradhamthua"
+                },
+                {
+                  "name": "Parakhani"
+                },
+                {
+                  "name": "Parsawan"
+                },
+                {
+                  "name": "Rampurwa"
+                },
+                {
+                  "name": "Sahulara"
+                },
+                {
+                  "name": "Sarai Dhanethi"
+                },
+                {
+                  "name": "Sari"
+                },
+                {
+                  "name": "Sarurpur"
+                },
+                {
+                  "name": "Sewara"
+                },
+                {
+                  "name": "Shivnath Pur"
+                },
+                {
+                  "name": "Sidhauna"
+                },
+                {
+                  "name": "Sidsid"
+                },
+                {
+                  "name": "Sodhiyawan"
+                },
+                {
+                  "name": "Surwara"
+                },
+                {
+                  "name": "Taksara"
+                },
+                {
+                  "name": "Taradeeh Tarauli"
+                },
+                {
+                  "name": "Tarmakhas"
+                },
+                {
+                  "name": "Tendha"
+                },
+                {
+                  "name": "Tikra"
+                },
+                {
+                  "name": "Uchhah Pali"
+                },
+                {
+                  "name": "Udhui"
+                },
+                {
+                  "name": "Upadhyaypur"
+                }
+              ]
+            },
+            {
+              "name": "Pura Bazar",
+              "nameHi": "पूरा बाज़ार",
+              "villages": [
+                {
+                  "name": "Aimi Alapur"
+                },
+                {
+                  "name": "Ajana"
+                },
+                {
+                  "name": "Akvara"
+                },
+                {
+                  "name": "Alavalpur"
+                },
+                {
+                  "name": "Ashapur"
+                },
+                {
+                  "name": "Asifbag"
+                },
+                {
+                  "name": "Baisingh"
+                },
+                {
+                  "name": "Bhadauli Bujurg"
+                },
+                {
+                  "name": "Bhagwabhit"
+                },
+                {
+                  "name": "Bhikhapur"
+                },
+                {
+                  "name": "Charera"
+                },
+                {
+                  "name": "Dadera"
+                },
+                {
+                  "name": "Datauli"
+                },
+                {
+                  "name": "Devgarh"
+                },
+                {
+                  "name": "Devkali"
+                },
+                {
+                  "name": "Durgapur"
+                },
+                {
+                  "name": "Dwarikapur"
+                },
+                {
+                  "name": "Fatehpur"
+                },
+                {
+                  "name": "Gangauli"
+                },
+                {
+                  "name": "Haibatpur"
+                },
+                {
+                  "name": "Haisa"
+                },
+                {
+                  "name": "Jalaluddin Nagar"
+                },
+                {
+                  "name": "Kachhauli"
+                },
+                {
+                  "name": "Kadipur"
+                },
+                {
+                  "name": "Karma Kodari"
+                },
+                {
+                  "name": "Khanpur"
+                },
+                {
+                  "name": "Khushiyal Ganj"
+                },
+                {
+                  "name": "Kudhakeshavpur"
+                },
+                {
+                  "name": "Kusmaha"
+                },
+                {
+                  "name": "Madna"
+                },
+                {
+                  "name": "Maheshpur"
+                },
+                {
+                  "name": "Majha Baretha"
+                },
+                {
+                  "name": "Makhakhapur"
+                },
+                {
+                  "name": "Mitrasen Pur"
+                },
+                {
+                  "name": "Mohitisimpur"
+                },
+                {
+                  "name": "Mudadiha"
+                },
+                {
+                  "name": "Nara"
+                },
+                {
+                  "name": "Narayanpur"
+                },
+                {
+                  "name": "Nariyava"
+                },
+                {
+                  "name": "Parakhan"
+                },
+                {
+                  "name": "Pilkhava"
+                },
+                {
+                  "name": "Purakhepur"
+                },
+                {
+                  "name": "Rahimpur Dugva"
+                },
+                {
+                  "name": "Rajepur"
+                },
+                {
+                  "name": "Ramdant Pur Atrawa"
+                },
+                {
+                  "name": "Rampur Halwara"
+                },
+                {
+                  "name": "Rampur Sardha"
+                },
+                {
+                  "name": "Ranopaali"
+                },
+                {
+                  "name": "Rasda"
+                },
+                {
+                  "name": "Rasulabad"
+                },
+                {
+                  "name": "Roshan Nagar"
+                },
+                {
+                  "name": "Sahinawa"
+                },
+                {
+                  "name": "Samaha Kala"
+                },
+                {
+                  "name": "Samahakhurd"
+                },
+                {
+                  "name": "Samaisa"
+                },
+                {
+                  "name": "Sanethu"
+                },
+                {
+                  "name": "Sarai Rashi"
+                },
+                {
+                  "name": "Saraychaimal"
+                },
+                {
+                  "name": "Sarethi"
+                },
+                {
+                  "name": "Shahjahanpur"
+                },
+                {
+                  "name": "Shahnevajpur"
+                },
+                {
+                  "name": "Shantipur"
+                },
+                {
+                  "name": "Sirsinda"
+                },
+                {
+                  "name": "Sukapur Itaura"
+                },
+                {
+                  "name": "Tahirpur Barouli"
+                },
+                {
+                  "name": "Takpura"
+                },
+                {
+                  "name": "Tihura"
+                },
+                {
+                  "name": "Tihura Manjha"
+                }
+              ]
+            },
+            {
+              "name": "Rudauli",
+              "nameHi": "रुदौली",
+              "villages": [
+                {
+                  "name": "Aithar"
+                },
+                {
+                  "name": "Akhtiyarpur"
+                },
+                {
+                  "name": "Alhwana"
+                },
+                {
+                  "name": "Amhata"
+                },
+                {
+                  "name": "Amraigaon"
+                },
+                {
+                  "name": "Ashumau"
+                },
+                {
+                  "name": "Badela"
+                },
+                {
+                  "name": "Bahorikpur"
+                },
+                {
+                  "name": "Bahras"
+                },
+                {
+                  "name": "Bangavan"
+                },
+                {
+                  "name": "Banmau"
+                },
+                {
+                  "name": "Barawa"
+                },
+                {
+                  "name": "Bari"
+                },
+                {
+                  "name": "Betouli"
+                },
+                {
+                  "name": "Bhaisauli"
+                },
+                {
+                  "name": "Bhelsar"
+                },
+                {
+                  "name": "Bhitora"
+                },
+                {
+                  "name": "Bhouli"
+                },
+                {
+                  "name": "Bichala"
+                },
+                {
+                  "name": "Bidhar"
+                },
+                {
+                  "name": "Bikaval"
+                },
+                {
+                  "name": "Dafiyapur"
+                },
+                {
+                  "name": "Dashratmau"
+                },
+                {
+                  "name": "Eehar"
+                },
+                {
+                  "name": "Fagauli Kurmiyan"
+                },
+                {
+                  "name": "Fattapur Khurd"
+                },
+                {
+                  "name": "Firojpur Makdumi"
+                },
+                {
+                  "name": "Firojpur Pawaran"
+                },
+                {
+                  "name": "Ganoli"
+                },
+                {
+                  "name": "Garaunda"
+                },
+                {
+                  "name": "Gogava"
+                },
+                {
+                  "name": "Gohanna"
+                },
+                {
+                  "name": "Goriyamau"
+                },
+                {
+                  "name": "Halimnagar"
+                },
+                {
+                  "name": "Hariharpur Valiya"
+                },
+                {
+                  "name": "Hayatnagar"
+                },
+                {
+                  "name": "Icholiya"
+                },
+                {
+                  "name": "Jakholi"
+                },
+                {
+                  "name": "Jalalpur"
+                },
+                {
+                  "name": "Jaleelpur"
+                },
+                {
+                  "name": "Jamuniyamau"
+                },
+                {
+                  "name": "Jaryal Kala"
+                },
+                {
+                  "name": "Junedpur"
+                },
+                {
+                  "name": "Kaithi"
+                },
+                {
+                  "name": "Karimpur"
+                },
+                {
+                  "name": "Khairanpur"
+                },
+                {
+                  "name": "Khairi"
+                },
+                {
+                  "name": "Khandpipra"
+                },
+                {
+                  "name": "Khedipur"
+                },
+                {
+                  "name": "Khurdaha"
+                },
+                {
+                  "name": "Kolwa"
+                },
+                {
+                  "name": "Kopakap"
+                },
+                {
+                  "name": "Kopepur"
+                },
+                {
+                  "name": "Kotra"
+                },
+                {
+                  "name": "Kudasadat"
+                },
+                {
+                  "name": "Laluapur"
+                },
+                {
+                  "name": "Lohtisariya"
+                },
+                {
+                  "name": "Mahmudmau"
+                },
+                {
+                  "name": "Mamrejnagar"
+                },
+                {
+                  "name": "Mangi Chandpur"
+                },
+                {
+                  "name": "Mathanewada"
+                },
+                {
+                  "name": "Matoli"
+                },
+                {
+                  "name": "Meenapur Fangouli"
+                },
+                {
+                  "name": "Meera Mau"
+                },
+                {
+                  "name": "Misa"
+                },
+                {
+                  "name": "Mohmidpur"
+                },
+                {
+                  "name": "Muzaffarpur"
+                },
+                {
+                  "name": "Naroli"
+                },
+                {
+                  "name": "Nevti"
+                },
+                {
+                  "name": "Pakriyagaon"
+                },
+                {
+                  "name": "Palpur"
+                },
+                {
+                  "name": "Para Paharpur"
+                },
+                {
+                  "name": "Parsau"
+                },
+                {
+                  "name": "Pastamafi"
+                },
+                {
+                  "name": "Phelsanda"
+                },
+                {
+                  "name": "Puraw"
+                },
+                {
+                  "name": "Rahimganj"
+                },
+                {
+                  "name": "Ram Sarandaspur"
+                },
+                {
+                  "name": "Rasoolpur Newada"
+                },
+                {
+                  "name": "Raujagaon"
+                },
+                {
+                  "name": "Sahani"
+                },
+                {
+                  "name": "Sandari"
+                },
+                {
+                  "name": "Sarai Hamid"
+                },
+                {
+                  "name": "Saraiahmad"
+                },
+                {
+                  "name": "Saraimugal"
+                },
+                {
+                  "name": "Saraipeer"
+                },
+                {
+                  "name": "Saretha"
+                },
+                {
+                  "name": "Sewan"
+                },
+                {
+                  "name": "Shahbajpur"
+                },
+                {
+                  "name": "Shahpur"
+                },
+                {
+                  "name": "Sithouli"
+                },
+                {
+                  "name": "Talgaon"
+                },
+                {
+                  "name": "Tandakhulasa"
+                },
+                {
+                  "name": "Tandasufi"
+                },
+                {
+                  "name": "Tikar"
+                },
+                {
+                  "name": "Udhraura"
+                },
+                {
+                  "name": "Wajidpur"
+                }
+              ]
+            },
+            {
+              "name": "Sohawal",
+              "nameHi": "सोहावल",
+              "villages": [
+                {
+                  "name": "Agathua"
+                },
+                {
+                  "name": "Arthar"
+                },
+                {
+                  "name": "Babhaniyavan"
+                },
+                {
+                  "name": "Baidrapur"
+                },
+                {
+                  "name": "Baraikala"
+                },
+                {
+                  "name": "Bhitaura"
+                },
+                {
+                  "name": "Chirramuhammadpur"
+                },
+                {
+                  "name": "Dakhin Para"
+                },
+                {
+                  "name": "Deramusi"
+                },
+                {
+                  "name": "Devai"
+                },
+                {
+                  "name": "Devrakot"
+                },
+                {
+                  "name": "Dhannipur"
+                },
+                {
+                  "name": "Dinkarpur"
+                },
+                {
+                  "name": "Gaura Brahmnan"
+                },
+                {
+                  "name": "Gondwa"
+                },
+                {
+                  "name": "Goopinath Pur"
+                },
+                {
+                  "name": "Hajipur Barsandi"
+                },
+                {
+                  "name": "Harbandhan Pur"
+                },
+                {
+                  "name": "Ibbrahim Pur Dewali"
+                },
+                {
+                  "name": "Ibbrahimpur Kandie"
+                },
+                {
+                  "name": "Ismail Nagar Sihora"
+                },
+                {
+                  "name": "Jaganpur"
+                },
+                {
+                  "name": "Kalafarpur"
+                },
+                {
+                  "name": "Kapasi"
+                },
+                {
+                  "name": "Kareru"
+                },
+                {
+                  "name": "Katrauli"
+                },
+                {
+                  "name": "Khirauni"
+                },
+                {
+                  "name": "Kola"
+                },
+                {
+                  "name": "Kot Deeh Saraiyan"
+                },
+                {
+                  "name": "Kurdrkha Khurd"
+                },
+                {
+                  "name": "Lahrapur"
+                },
+                {
+                  "name": "Lakhaouri"
+                },
+                {
+                  "name": "Maholi"
+                },
+                {
+                  "name": "Majnawa"
+                },
+                {
+                  "name": "Mangalsi"
+                },
+                {
+                  "name": "Meerpurkanta"
+                },
+                {
+                  "name": "Moeyakapoor Pur"
+                },
+                {
+                  "name": "Mustafabad"
+                },
+                {
+                  "name": "Panditpur"
+                },
+                {
+                  "name": "Pilkhawan"
+                },
+                {
+                  "name": "Pirkhuli"
+                },
+                {
+                  "name": "Pranapur"
+                },
+                {
+                  "name": "Rahim Pur Badauli"
+                },
+                {
+                  "name": "Ram Nagar"
+                },
+                {
+                  "name": "Rampur Grant"
+                },
+                {
+                  "name": "Rasul Pur Sakrawal"
+                },
+                {
+                  "name": "Raunahi"
+                },
+                {
+                  "name": "Salhepur Nimaicha"
+                },
+                {
+                  "name": "Sanaha"
+                },
+                {
+                  "name": "Sara Bishunpur"
+                },
+                {
+                  "name": "Saranga Pur"
+                },
+                {
+                  "name": "Saraynamu"
+                },
+                {
+                  "name": "Shekhpur Jaafar"
+                },
+                {
+                  "name": "Sihaita Lohani"
+                },
+                {
+                  "name": "Sivar"
+                },
+                {
+                  "name": "Sohawal"
+                },
+                {
+                  "name": "Sokhanva"
+                },
+                {
+                  "name": "Surwari"
+                },
+                {
+                  "name": "Tahseenpur"
+                },
+                {
+                  "name": "Tandwa"
+                },
+                {
+                  "name": "Theunga"
+                },
+                {
+                  "name": "Uchitpur"
+                }
+              ]
+            },
+            {
+              "name": "Tarun",
+              "nameHi": "तारुन",
+              "villages": [
+                {
+                  "name": "Baharpur"
+                },
+                {
+                  "name": "Balapur"
+                },
+                {
+                  "name": "Ballikripal Pur"
+                },
+                {
+                  "name": "Balrampur"
+                },
+                {
+                  "name": "Bara"
+                },
+                {
+                  "name": "Barawan"
+                },
+                {
+                  "name": "Barehata"
+                },
+                {
+                  "name": "Bela"
+                },
+                {
+                  "name": "Belgra"
+                },
+                {
+                  "name": "Beni Gaddopur"
+                },
+                {
+                  "name": "Bhadaar Khurd"
+                },
+                {
+                  "name": "Bhopa Duhiya"
+                },
+                {
+                  "name": "Chakrasen Pur"
+                },
+                {
+                  "name": "Charawa"
+                },
+                {
+                  "name": "Chitavan"
+                },
+                {
+                  "name": "Dadupur"
+                },
+                {
+                  "name": "Daudaha"
+                },
+                {
+                  "name": "Dhamhar"
+                },
+                {
+                  "name": "Dhaurahara Kuti"
+                },
+                {
+                  "name": "Dostgram Pur"
+                },
+                {
+                  "name": "Fatehpur Kamasin"
+                },
+                {
+                  "name": "Garauli"
+                },
+                {
+                  "name": "Gauhani Khurd"
+                },
+                {
+                  "name": "Gaura"
+                },
+                {
+                  "name": "Gayaspur"
+                },
+                {
+                  "name": "Ghuree Tikar"
+                },
+                {
+                  "name": "Gothaura"
+                },
+                {
+                  "name": "Gurauli"
+                },
+                {
+                  "name": "Haidarganj"
+                },
+                {
+                  "name": "Hathigo"
+                },
+                {
+                  "name": "Husenpur"
+                },
+                {
+                  "name": "Imliya"
+                },
+                {
+                  "name": "Jajawara"
+                },
+                {
+                  "name": "Jana"
+                },
+                {
+                  "name": "Jay Singh Mau"
+                },
+                {
+                  "name": "Kakooli"
+                },
+                {
+                  "name": "Kakrahi"
+                },
+                {
+                  "name": "Kallyanpur Chitwna"
+                },
+                {
+                  "name": "Kanakpur Jhagrooli"
+                },
+                {
+                  "name": "Kandharpur"
+                },
+                {
+                  "name": "Karaundi"
+                },
+                {
+                  "name": "Katauna"
+                },
+                {
+                  "name": "Kela Lal Khan"
+                },
+                {
+                  "name": "Kesharuwa Bujurg"
+                },
+                {
+                  "name": "Kevlaapur"
+                },
+                {
+                  "name": "Khapra Deeh"
+                },
+                {
+                  "name": "Khemipur Nidhiyawa"
+                },
+                {
+                  "name": "Kichooti"
+                },
+                {
+                  "name": "Koro Raghavpur"
+                },
+                {
+                  "name": "Kuaan Dand"
+                },
+                {
+                  "name": "Maahan Mau"
+                },
+                {
+                  "name": "Mahrie Mohmadpur"
+                },
+                {
+                  "name": "Maihar Kabirpur"
+                },
+                {
+                  "name": "Malawan"
+                },
+                {
+                  "name": "Manau Pur"
+                },
+                {
+                  "name": "Mijhauli"
+                },
+                {
+                  "name": "Naagpali"
+                },
+                {
+                  "name": "Narayan Pur"
+                },
+                {
+                  "name": "Nasratpur"
+                },
+                {
+                  "name": "Netwari Chatur Pur"
+                },
+                {
+                  "name": "Odi Ratnath Pur"
+                },
+                {
+                  "name": "Pachgawan"
+                },
+                {
+                  "name": "Pachhiyana"
+                },
+                {
+                  "name": "Pali Achal Pur"
+                },
+                {
+                  "name": "Para Gareeb Shah"
+                },
+                {
+                  "name": "Para Hathigo"
+                },
+                {
+                  "name": "Para Ram"
+                },
+                {
+                  "name": "Parmanandpur"
+                },
+                {
+                  "name": "Parsawan Mahola"
+                },
+                {
+                  "name": "Pedra"
+                },
+                {
+                  "name": "Phakharpur"
+                },
+                {
+                  "name": "Pichoora"
+                },
+                {
+                  "name": "Purab Patti"
+                },
+                {
+                  "name": "Puroshottam Pur"
+                },
+                {
+                  "name": "Rakhauna"
+                },
+                {
+                  "name": "Ram Daas Pur"
+                },
+                {
+                  "name": "Rampur Ahirooli"
+                },
+                {
+                  "name": "Rampur Pratap"
+                },
+                {
+                  "name": "Rooharee"
+                },
+                {
+                  "name": "Sahsipur"
+                },
+                {
+                  "name": "Saray Manodhar"
+                },
+                {
+                  "name": "Sawar Dheer"
+                },
+                {
+                  "name": "Shiv Rampur"
+                },
+                {
+                  "name": "Sihipur"
+                },
+                {
+                  "name": "Sihoriya"
+                },
+                {
+                  "name": "Sirsa Niyajpur"
+                },
+                {
+                  "name": "Sonaura Gaupur"
+                },
+                {
+                  "name": "Tarapur"
+                },
+                {
+                  "name": "Tardeeh"
+                },
+                {
+                  "name": "Tarun"
+                },
+                {
+                  "name": "Thariya Kala"
+                },
+                {
+                  "name": "Tikari"
+                },
+                {
+                  "name": "Uchagaon"
+                },
+                {
+                  "name": "Vedapur"
+                },
+                {
+                  "name": "Vesu Pali"
+                },
+                {
+                  "name": "Vijeanpur Sajhara"
+                },
+                {
+                  "name": "Yadav Pur"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -26,3 +26,9 @@ backend/src/generated/
 
 # Personal learning notes (not saved in Git)
 explainer/
+
+# Private source files with personal data (for example the Ayodhya panchayat PDF).
+# Only the small README of the folder is saved in Git.
+backend/private-data/*
+!backend/private-data/README.md
+
