@@ -2,15 +2,19 @@ import type { ZodType } from 'zod';
 import { registry } from '../../docs/registry';
 import { errorRef } from '../../docs/shared';
 import {
+  attributeParamsSchema,
+  attributeResponseSchema,
   commoditiesListResponseSchema,
   commodityParamsSchema,
   commodityResponseSchema,
+  createAttributeBodySchema,
   createCommodityBodySchema,
   createUnitBodySchema,
   listQuerySchema,
   unitParamsSchema,
   unitResponseSchema,
   unitsListResponseSchema,
+  updateAttributeBodySchema,
   updateCommodityBodySchema,
   updateUnitBodySchema,
 } from './commodities.schema';
@@ -171,6 +175,57 @@ registry.registerPath({
     200: {
       description: 'The updated commodity',
       content: { 'application/json': { schema: commodityResponseSchema } },
+    },
+    ...writeErrors,
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/v1/commodities/{id}/attributes',
+  tags: ['Commodities'],
+  summary: 'Add a quality detail to a commodity (admin only)',
+  description:
+    'The `key` (lower case letters, digits and `_`) and the `type` are written once and never ' +
+    'changed. Rules by type: a `NUMBER` may have `min`, `max` (min not above max: `MIN_ABOVE_MAX`, ' +
+    'up to 4 decimals) and `unitLabel`, and must not have `options` (`OPTIONS_NOT_ALLOWED`). A ' +
+    '`CHOICE` needs `options` (at least 2: `OPTIONS_TOO_FEW`, each `value` unique: ' +
+    '`OPTION_VALUE_TAKEN`) and must not have `min`, `max` (`RANGE_NOT_ALLOWED`) or `unitLabel` ' +
+    '(`UNIT_LABEL_NOT_ALLOWED`). Same key: 409 `KEY_TAKEN`; same name (letter case ignored): 409 ' +
+    '`NAME_TAKEN`. Without `sortOrder` the new detail goes to the end. Adding to a switched-off ' +
+    'commodity is allowed. Example NUMBER: `{ "key": "fat_percent", "name": "Fat %", "type": ' +
+    '"NUMBER", "unitLabel": "%", "isRequired": true, "min": 0, "max": 15 }`. Example CHOICE: ' +
+    '`{ "key": "grade", "name": "Grade", "type": "CHOICE", "options": [{ "value": "a", "label": ' +
+    '"A" }, { "value": "b", "label": "B" }] }`.',
+  security: [{ bearerAuth: [] }],
+  request: { params: commodityParamsSchema, body: jsonBody(createAttributeBodySchema) },
+  responses: {
+    201: {
+      description: 'The new detail',
+      content: { 'application/json': { schema: attributeResponseSchema } },
+    },
+    ...writeErrors,
+  },
+});
+
+registry.registerPath({
+  method: 'put',
+  path: '/api/v1/commodities/{id}/attributes/{attributeId}',
+  tags: ['Commodities'],
+  summary: 'Change or switch off a quality detail (admin only)',
+  description:
+    'Send any of `name`, `nameHi`, `unitLabel`, `isRequired`, `min`, `max`, `options`, ' +
+    '`sortOrder` and `isActive` (at least one, else 400 `NO_CHANGES`). The `key` and the `type` ' +
+    'cannot be changed (ignored if sent). `options` replaces the whole list. The same type rules ' +
+    'as for adding apply, using the saved type. An attribute id that belongs to another ' +
+    'commodity gives 404. Step 1.6 will decide how old listing values are treated when a range ' +
+    'or a choice changes. There is no delete.',
+  security: [{ bearerAuth: [] }],
+  request: { params: attributeParamsSchema, body: jsonBody(updateAttributeBodySchema) },
+  responses: {
+    200: {
+      description: 'The updated detail',
+      content: { 'application/json': { schema: attributeResponseSchema } },
     },
     ...writeErrors,
   },

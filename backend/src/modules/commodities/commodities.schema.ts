@@ -1,6 +1,7 @@
 import { z } from '../../docs/registry';
 import { successResponseSchema } from '../../docs/shared';
 import { nameHiSchema, nameSchema } from '../auth/name';
+import { commonProblems, typeProblems, type TypedFields } from './attributeRules';
 
 const idSchema = z.uuid().openapi({ example: '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b' });
 
@@ -164,4 +165,120 @@ export const unitParamsSchema = z.object({ id: idSchema });
 export const unitResponseSchema = successResponseSchema(
   'UnitResponse',
   z.object({ unit: unitSchema }),
+);
+
+// ---- Attributes (quality details) ----
+
+export const attributeParamsSchema = z.object({ id: idSchema, attributeId: idSchema });
+
+// A number that fits the database column (up to 4 decimals, not huge). Never a float surprise.
+const decimalPlaces = (x: number) => {
+  const text = String(x);
+  return text.includes('e') ? 99 : (text.split('.')[1] ?? '').length;
+};
+const rangeNumber = z
+  .number({ error: 'INVALID' })
+  .finite('INVALID')
+  .refine((x) => Math.abs(x) <= 1_000_000_000, 'INVALID')
+  .refine((x) => decimalPlaces(x) <= 4, 'TOO_MANY_DECIMALS');
+
+const attributeKeySchema = z
+  .string({ error: 'REQUIRED' })
+  .trim()
+  .min(2, 'TOO_SHORT')
+  .max(40, 'TOO_LONG')
+  .regex(/^[a-z][a-z0-9_]*$/, 'INVALID')
+  .openapi({
+    example: 'fat_percent',
+    description: 'Lower case letters, digits and _. Written once and never changed.',
+  });
+
+const optionInputSchema = z
+  .object({
+    value: z
+      .string({ error: 'REQUIRED' })
+      .trim()
+      .min(1, 'REQUIRED')
+      .max(40, 'TOO_LONG')
+      .regex(/^[a-z0-9_]+$/, 'INVALID')
+      .openapi({ example: 'cow' }),
+    label: z
+      .string({ error: 'REQUIRED' })
+      .trim()
+      .min(1, 'REQUIRED')
+      .max(100, 'TOO_LONG')
+      .openapi({ example: 'Cow' }),
+    labelHi: nameHiSchema.optional().openapi({ example: 'गाय' }),
+  })
+  .openapi('AttributeOptionInput');
+
+const optionsSchema = z
+  .array(optionInputSchema, { error: 'INVALID' })
+  .max(50, 'TOO_MANY')
+  .openapi({ description: 'For a CHOICE: at least 2 options. Each `value` is unique.' });
+
+const unitLabelSchema = z
+  .string({ error: 'INVALID' })
+  .trim()
+  .max(20, 'TOO_LONG')
+  .nullable()
+  .transform((value) => (value ? value : null))
+  .openapi({ example: '%', description: 'Shown after a number. Only for NUMBER.' });
+
+const sortOrderSchema = z
+  .number({ error: 'INVALID' })
+  .int('INVALID')
+  .min(0, 'INVALID')
+  .max(10_000, 'INVALID');
+
+type Rules = { type?: 'NUMBER' | 'CHOICE' } & TypedFields;
+
+// Adds each problem as a Zod issue with the code as the message and the field as the path.
+function addProblems(ctx: z.RefinementCtx, problems: { field: string; code: string }[]) {
+  for (const p of problems) {
+    ctx.addIssue({ code: 'custom', message: p.code, path: p.field.split('.') });
+  }
+}
+
+export const createAttributeBodySchema = z
+  .object({
+    key: attributeKeySchema,
+    name: nameSchema.openapi({ example: 'Fat %' }),
+    nameHi: nameHiSchema.optional(),
+    type: z.enum(['NUMBER', 'CHOICE'], { error: missingOrInvalid }),
+    unitLabel: unitLabelSchema.optional(),
+    isRequired: z.boolean({ error: 'INVALID' }).optional(),
+    min: rangeNumber.nullable().optional(),
+    max: rangeNumber.nullable().optional(),
+    options: optionsSchema.optional(),
+    sortOrder: sortOrderSchema.optional(),
+  })
+  .superRefine((body: Rules, ctx) => {
+    addProblems(ctx, [...typeProblems(body.type!, body, true), ...commonProblems(body)]);
+  })
+  .openapi('CreateAttributeRequest');
+export type CreateAttributeBody = z.infer<typeof createAttributeBodySchema>;
+
+// `key` and `type` are not here: they cannot be changed, so they are ignored if sent.
+// The rules that need the saved type (NUMBER or CHOICE) are checked in the service.
+export const updateAttributeBodySchema = z
+  .object({
+    name: nameSchema.openapi({ example: 'Fat %' }).optional(),
+    nameHi: nameHiSchema.optional(),
+    unitLabel: unitLabelSchema.optional(),
+    isRequired: z.boolean({ error: 'INVALID' }).optional(),
+    min: rangeNumber.nullable().optional(),
+    max: rangeNumber.nullable().optional(),
+    options: optionsSchema.optional(),
+    sortOrder: sortOrderSchema.optional(),
+    isActive: z.boolean({ error: 'INVALID' }).optional(),
+  })
+  .refine(hasAChange, { message: 'NO_CHANGES', path: ['body'] })
+  .superRefine((body, ctx) => addProblems(ctx, commonProblems(body)))
+  .openapi('UpdateAttributeRequest');
+export type UpdateAttributeBody = z.infer<typeof updateAttributeBodySchema>;
+
+export const attributeResponseSchema = successResponseSchema(
+  'AttributeResponse',
+  z.object({ attribute: attributeSchema }),
 );

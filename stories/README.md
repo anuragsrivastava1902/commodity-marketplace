@@ -36,7 +36,7 @@ Each story has:
 | 1.2 Users and roles       | [P1.2-users-and-roles.md](P1.2-users-and-roles.md)       | P1.2-S1 to P1.2-S5 | Done                     |
 | 1.3 Locations             | [P1.3-locations.md](P1.3-locations.md)                   | P1.3-S1 to P1.3-S6 | Done                     |
 | 1.4 My business           | [P1.4-organisations.md](P1.4-organisations.md)           | P1.4-S1 to P1.4-S4 | Done                     |
-| 1.5 Units and commodities | [P1.5-commodities.md](P1.5-commodities.md)               | P1.5-S1 to P1.5-S6 | In Progress (S1–S4 done) |
+| 1.5 Units and commodities | [P1.5-commodities.md](P1.5-commodities.md)               | P1.5-S1 to P1.5-S6 | In Progress (S1–S5 done) |
 
 Rule: every story that adds or changes behaviour must include its tests (from Step 0.6 on; the frontend has its own tests since Step 0.8).
 

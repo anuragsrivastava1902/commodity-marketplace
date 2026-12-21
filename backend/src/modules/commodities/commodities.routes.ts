@@ -2,15 +2,20 @@ import { Router } from 'express';
 import { requireAuth, requireRole } from '../../middleware/auth';
 import { validate } from '../../middleware/validate';
 import {
+  createAttribute,
   createCommodity,
   getCommodity,
   listCommodities,
+  updateAttribute,
   updateCommodity,
 } from './commodities.controller';
 import {
+  attributeParamsSchema,
   commodityParamsSchema,
+  createAttributeBodySchema,
   createCommodityBodySchema,
   listQuerySchema,
+  updateAttributeBodySchema,
   updateCommodityBodySchema,
 } from './commodities.schema';
 
@@ -34,6 +39,22 @@ router.put(
   requireRole('ADMIN'),
   validate({ params: commodityParamsSchema, body: updateCommodityBodySchema }),
   updateCommodity,
+);
+
+// The quality details of a commodity. Admins only. There is no delete: switch off instead.
+router.post(
+  '/:id/attributes',
+  requireAuth,
+  requireRole('ADMIN'),
+  validate({ params: commodityParamsSchema, body: createAttributeBodySchema }),
+  createAttribute,
+);
+router.put(
+  '/:id/attributes/:attributeId',
+  requireAuth,
+  requireRole('ADMIN'),
+  validate({ params: attributeParamsSchema, body: updateAttributeBodySchema }),
+  updateAttribute,
 );
 
 export default router;

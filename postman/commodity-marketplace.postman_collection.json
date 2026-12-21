@@ -790,6 +790,113 @@
               "path": ["api", "v1", "commodities", "{{commodityId}}"]
             }
           }
+        },
+        {
+          "name": "Add number attribute (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('attributeId', pm.response.json().data.attribute.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Admin only. Add Commodity first. The key and the type are written once. Saves attributeId.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"moisture_percent\",\n  \"name\": \"Moisture %\",\n  \"nameHi\": \"नमी %\",\n  \"type\": \"NUMBER\",\n  \"unitLabel\": \"%\",\n  \"min\": 0,\n  \"max\": 30\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/commodities/{{commodityId}}/attributes",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "commodities", "{{commodityId}}", "attributes"]
+            }
+          }
+        },
+        {
+          "name": "Add choice attribute (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Admin only. A choice needs at least 2 options.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"grade\",\n  \"name\": \"Grade\",\n  \"type\": \"CHOICE\",\n  \"options\": [\n    {\n      \"value\": \"a\",\n      \"label\": \"A\"\n    },\n    {\n      \"value\": \"b\",\n      \"label\": \"B\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/commodities/{{commodityId}}/attributes",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "commodities", "{{commodityId}}", "attributes"]
+            }
+          }
+        },
+        {
+          "name": "Change attribute (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Admin only. The key and the type cannot change. isActive false switches it off.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"max\": 25,\n  \"isRequired\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/commodities/{{commodityId}}/attributes/{{attributeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": [
+                "api",
+                "v1",
+                "commodities",
+                "{{commodityId}}",
+                "attributes",
+                "{{attributeId}}"
+              ]
+            }
+          }
         }
       ]
     }
