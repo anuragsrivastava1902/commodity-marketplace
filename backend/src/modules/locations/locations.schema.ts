@@ -1,6 +1,6 @@
 import { z } from '../../docs/registry';
 import { successResponseSchema } from '../../docs/shared';
-import { nameSchema } from '../auth/name';
+import { nameHiSchema, nameSchema } from '../auth/name';
 
 const locationTypeSchema = z
   .enum(['STATE', 'DISTRICT', 'BLOCK', 'VILLAGE'])
@@ -70,19 +70,6 @@ export const locationResponseSchema = successResponseSchema(
 
 // The same rule as every name (trimmed, 2 to 100 characters), with an example for a place.
 const placeNameSchema = nameSchema.openapi({ example: 'Rudauli' });
-
-// A Hindi name: optional. An empty text or null means "no Hindi name".
-const nameHiSchema = z
-  .string({ error: 'INVALID' })
-  .trim()
-  .max(100, 'TOO_LONG')
-  .nullable()
-  .transform((value) => (value ? value : null))
-  .openapi({
-    description: 'Hindi name. null or an empty text removes it.',
-    example: 'रुदौली',
-    maxLength: 100,
-  });
 
 // Body of POST /locations. `type` and `parentId` are set here and cannot be changed later.
 export const createLocationBodySchema = z

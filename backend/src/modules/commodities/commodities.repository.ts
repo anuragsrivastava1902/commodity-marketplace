@@ -40,3 +40,58 @@ export function findCommodities(includeInactive: boolean) {
 export function findCommodityById(id: string, includeInactive: boolean) {
   return prisma.commodity.findUnique({ where: { id }, include: withDetails(includeInactive) });
 }
+
+export type Tx = Prisma.TransactionClient;
+
+// Makes other requests with the SAME lock name wait until this transaction ends. Without it, two
+// admins could both pass the "is the name free?" check and both save it (the database rule does
+// not see letter case). The lock is released at the end of the transaction.
+export async function lock(tx: Tx, name: string) {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`commodities:${name}`}))`;
+}
+
+// Locks one unit row so that "switch a unit off" and "give a commodity this unit" cannot both
+// pass their checks at the same moment. `share` is for the one who only needs the unit to stay
+// as it is; the other one takes the exclusive lock.
+export async function lockUnitRow(tx: Tx, id: string, mode: 'share' | 'exclusive') {
+  const rows =
+    mode === 'share'
+      ? await tx.$queryRaw<{ id: string }[]>`SELECT id FROM units WHERE id = ${id}::uuid FOR SHARE`
+      : await tx.$queryRaw<
+          { id: string }[]
+        >`SELECT id FROM units WHERE id = ${id}::uuid FOR UPDATE`;
+  return rows.length > 0;
+}
+
+// Is there another unit with this name or symbol (letter case ignored)?
+export async function unitFieldExists(
+  tx: Tx,
+  field: 'name' | 'symbol',
+  value: string,
+  exceptId?: string,
+) {
+  const found = await tx.unit.findFirst({
+    where: {
+      [field]: { equals: value, mode: 'insensitive' },
+      ...(exceptId ? { id: { not: exceptId } } : {}),
+    },
+    select: { id: true },
+  });
+  return found !== null;
+}
+
+export async function commodityFieldExists(
+  tx: Tx,
+  field: 'name' | 'code',
+  value: string,
+  exceptId?: string,
+) {
+  const found = await tx.commodity.findFirst({
+    where: {
+      [field]: field === 'code' ? value : { equals: value, mode: 'insensitive' },
+      ...(exceptId ? { id: { not: exceptId } } : {}),
+    },
+    select: { id: true },
+  });
+  return found !== null;
+}

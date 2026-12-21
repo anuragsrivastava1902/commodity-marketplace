@@ -1,11 +1,18 @@
+import type { ZodType } from 'zod';
 import { registry } from '../../docs/registry';
 import { errorRef } from '../../docs/shared';
 import {
   commoditiesListResponseSchema,
   commodityParamsSchema,
   commodityResponseSchema,
+  createCommodityBodySchema,
+  createUnitBodySchema,
   listQuerySchema,
+  unitParamsSchema,
+  unitResponseSchema,
   unitsListResponseSchema,
+  updateCommodityBodySchema,
+  updateUnitBodySchema,
 } from './commodities.schema';
 
 const readErrors = {
@@ -72,5 +79,99 @@ registry.registerPath({
     },
     ...readErrors,
     404: errorRef('NotFound'),
+  },
+});
+
+const writeErrors = {
+  400: errorRef('ValidationError'),
+  401: errorRef('Unauthorized'),
+  403: errorRef('Forbidden'),
+  404: errorRef('NotFound'),
+  409: errorRef('Conflict'),
+  429: errorRef('TooManyRequests'),
+  500: errorRef('InternalError'),
+};
+
+const jsonBody = (schema: ZodType) => ({
+  content: { 'application/json': { schema } },
+  required: true,
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/v1/units',
+  tags: ['Commodities'],
+  summary: 'Add a unit (admin only)',
+  description:
+    'The same name (letter case ignored) gives 409 `NAME_TAKEN`; the same symbol gives 409 ' +
+    '`SYMBOL_TAKEN`.',
+  security: [{ bearerAuth: [] }],
+  request: { body: jsonBody(createUnitBodySchema) },
+  responses: {
+    201: {
+      description: 'The new unit',
+      content: { 'application/json': { schema: unitResponseSchema } },
+    },
+    ...writeErrors,
+  },
+});
+
+registry.registerPath({
+  method: 'put',
+  path: '/api/v1/units/{id}',
+  tags: ['Commodities'],
+  summary: 'Change or switch off a unit (admin only)',
+  description:
+    'Send any of `name`, `nameHi`, `symbol` and `isActive` (at least one, else 400 `NO_CHANGES`). ' +
+    'Switching off a unit that an active commodity uses gives 409 `UNIT_IN_USE`. There is no delete.',
+  security: [{ bearerAuth: [] }],
+  request: { params: unitParamsSchema, body: jsonBody(updateUnitBodySchema) },
+  responses: {
+    200: {
+      description: 'The updated unit',
+      content: { 'application/json': { schema: unitResponseSchema } },
+    },
+    ...writeErrors,
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/v1/commodities',
+  tags: ['Commodities'],
+  summary: 'Add a commodity (admin only)',
+  description:
+    'The `code` (capital letters, digits and `_`) is written once and never changed. The same ' +
+    'code gives 409 `CODE_TAKEN`; the same name (letter case ignored) gives 409 `NAME_TAKEN`. ' +
+    'The unit must exist (404 `UNIT_NOT_FOUND`) and be switched on (400 `UNIT_INACTIVE`).',
+  security: [{ bearerAuth: [] }],
+  request: { body: jsonBody(createCommodityBodySchema) },
+  responses: {
+    201: {
+      description: 'The new commodity',
+      content: { 'application/json': { schema: commodityResponseSchema } },
+    },
+    ...writeErrors,
+  },
+});
+
+registry.registerPath({
+  method: 'put',
+  path: '/api/v1/commodities/{id}',
+  tags: ['Commodities'],
+  summary: 'Change or switch off a commodity (admin only)',
+  description:
+    'Send any of `name`, `nameHi`, `unitId` and `isActive` (at least one, else 400 `NO_CHANGES`). ' +
+    'The `code` cannot be changed (it is ignored if sent). A new unit must be switched on; ' +
+    'keeping the same unit is always allowed. The unit may be changed now because no listings ' +
+    'exist yet; Step 1.6 will refuse it once listings exist. There is no delete.',
+  security: [{ bearerAuth: [] }],
+  request: { params: commodityParamsSchema, body: jsonBody(updateCommodityBodySchema) },
+  responses: {
+    200: {
+      description: 'The updated commodity',
+      content: { 'application/json': { schema: commodityResponseSchema } },
+    },
+    ...writeErrors,
   },
 });

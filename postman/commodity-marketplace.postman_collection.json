@@ -656,6 +656,140 @@
               "path": ["api", "v1", "commodities", "{{commodityId}}"]
             }
           }
+        },
+        {
+          "name": "Add unit (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('unitId', pm.response.json().data.unit.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Admin token needed. Saves unitId.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bag\",\n  \"nameHi\": \"बोरी\",\n  \"symbol\": \"bag\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/units",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "units"]
+            }
+          }
+        },
+        {
+          "name": "Change unit (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Admin only. Any of name, nameHi, symbol, isActive.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nameHi\": \"बोरा\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/units/{{unitId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "units", "{{unitId}}"]
+            }
+          }
+        },
+        {
+          "name": "Add commodity (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('commodityId', pm.response.json().data.commodity.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Admin token needed. The code is written once and never changed. Saves commodityId.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"JAGGERY\",\n  \"name\": \"Jaggery\",\n  \"nameHi\": \"गुड़\",\n  \"unitId\": \"{{unitId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/commodities",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "commodities"]
+            }
+          }
+        },
+        {
+          "name": "Change commodity (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Admin only. Any of name, nameHi, unitId, isActive. The code cannot change.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jaggery (Gur)\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/commodities/{{commodityId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "commodities", "{{commodityId}}"]
+            }
+          }
         }
       ]
     }
