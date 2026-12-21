@@ -168,3 +168,35 @@ export async function createTestAttribute(
     },
   });
 }
+
+// Creates a listing. A business (with a village), a commodity and a village for the stock are
+// made when you do not pass them. Pass `overrides` to change any field.
+export async function createTestListing(
+  overrides: Partial<{
+    organisationId: string;
+    commodityId: string;
+    locationId: string;
+    quantityTotal: number | string;
+    quantityAvailable: number | string;
+    pricePerUnit: number | string;
+    description: string | null;
+    status: 'DRAFT' | 'ACTIVE' | 'PARTIALLY_FULFILLED' | 'SOLD' | 'EXPIRED' | 'CANCELLED';
+    publishedAt: Date | null;
+  }> = {},
+) {
+  const organisation = overrides.organisationId
+    ? await prisma.organisation.findUniqueOrThrow({ where: { id: overrides.organisationId } })
+    : (await createTestOrganisation()).organisation;
+
+  return prisma.listing.create({
+    data: {
+      organisationId: organisation.id,
+      commodityId: overrides.commodityId ?? (await createTestCommodity()).id,
+      locationId: overrides.locationId ?? organisation.locationId,
+      quantityTotal: 100,
+      quantityAvailable: overrides.quantityTotal ?? 100,
+      pricePerUnit: 50,
+      ...overrides,
+    },
+  });
+}

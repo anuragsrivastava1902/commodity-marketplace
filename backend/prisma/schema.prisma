@@ -27,6 +27,8 @@ model User {
 
   // At most one business per person for now (see OrganisationMember.userId).
   organisationMemberships OrganisationMember[]
+  // A person who changed a listing's status. A person with history cannot be deleted.
+  listingEvents           ListingEvent[]
 
   @@map("users")
 }
@@ -60,6 +62,8 @@ model Location {
   children      Location[]     @relation("LocationTree")
   // The businesses that are at this place. A place that is in use cannot be deleted.
   organisations Organisation[]
+  // The listings whose stock is at this place (a village). A place in use cannot be deleted.
+  listings      Listing[]
 
   // WARNING: in PostgreSQL two rows with parentId = NULL are never "equal", so this rule does
   // NOT stop two states with the same name. The service must check that (Story P1.3-S4).
@@ -103,6 +107,8 @@ model Organisation {
   // A place that has businesses cannot be deleted.
   location Location             @relation(fields: [locationId], references: [id], onDelete: Restrict)
   members  OrganisationMember[]
+  // A business that has listings cannot be deleted.
+  listings Listing[]
 
   // A second safety. It does not see letter case ("Shree Dairy" and "SHREE DAIRY"): the
   // service checks that (Story P1.4-S2).
@@ -173,6 +179,8 @@ model Commodity {
 
   unit       Unit                 @relation(fields: [unitId], references: [id], onDelete: Restrict)
   attributes CommodityAttribute[]
+  // A commodity that has listings cannot be deleted.
+  listings   Listing[]
 
   @@index([unitId])
   @@map("commodities")
@@ -203,11 +211,97 @@ model CommodityAttribute {
   updatedAt   DateTime      @updatedAt
 
   // A commodity that has attributes cannot be deleted.
-  commodity Commodity @relation(fields: [commodityId], references: [id], onDelete: Restrict)
+  commodity     Commodity          @relation(fields: [commodityId], references: [id], onDelete: Restrict)
+  // An attribute that a listing has a value for cannot be deleted.
+  listingValues ListingAttribute[]
 
   // A second safety. The name check ignoring letter case is done in the service.
   @@unique([commodityId, key])
   @@unique([commodityId, name])
   @@index([commodityId])
   @@map("commodity_attributes")
+}
+
+// The life of a listing. Only DRAFT, ACTIVE and CANCELLED happen in Step 1.6. PARTIALLY_FULFILLED
+// and SOLD come with orders (Phase 3) and EXPIRED with expiry dates (Step 2.3).
+enum ListingStatus {
+  DRAFT
+  ACTIVE
+  PARTIALLY_FULFILLED
+  SOLD
+  EXPIRED
+  CANCELLED
+}
+
+// One "for sale" post of a business. It is NEVER deleted: a seller cancels it (status CANCELLED),
+// because trade history must not be lost.
+// It has NO unit field on purpose: the unit is always the unit of its commodity (milk is always
+// in litres). That is why a commodity's unit cannot change once it has listings.
+// Database rules (check rules, written in the migration because Prisma cannot describe them):
+// quantityTotal > 0, quantityAvailable >= 0, quantityAvailable <= quantityTotal, pricePerUnit > 0.
+model Listing {
+  id                String        @id @default(uuid(7)) @db.Uuid
+  organisationId    String        @db.Uuid
+  commodityId       String        @db.Uuid
+  // The village where the stock is and where the buyer collects it.
+  locationId        String        @db.Uuid
+  // Quantity in the unit of the commodity. Exact decimals, never float.
+  quantityTotal     Decimal       @db.Decimal(14, 3)
+  quantityAvailable Decimal       @db.Decimal(14, 3)
+  // Price for ONE unit of the commodity.
+  pricePerUnit      Decimal       @db.Decimal(12, 2)
+  description       String?
+  status            ListingStatus @default(DRAFT)
+  publishedAt       DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  organisation Organisation       @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  commodity    Commodity          @relation(fields: [commodityId], references: [id], onDelete: Restrict)
+  location     Location           @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  attributes   ListingAttribute[]
+  events       ListingEvent[]
+
+  // "My listings" (newest first), the browse page by commodity, and by status.
+  @@index([organisationId, createdAt])
+  @@index([commodityId, status])
+  @@index([status])
+  @@index([locationId])
+  @@map("listings")
+}
+
+// The quality value a seller gave for one attribute of one listing. Exactly one of numberValue
+// and choiceValue is filled (check rule in the migration). Old values are never changed silently
+// when an admin changes the rules of an attribute.
+model ListingAttribute {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  listingId   String   @db.Uuid
+  attributeId String   @db.Uuid
+  numberValue Decimal? @db.Decimal(14, 4)
+  // The `value` of one of the options of a CHOICE attribute.
+  choiceValue String?
+
+  listing   Listing            @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  attribute CommodityAttribute @relation(fields: [attributeId], references: [id], onDelete: Restrict)
+
+  @@unique([listingId, attributeId])
+  @@index([attributeId])
+  @@map("listing_attributes")
+}
+
+// One row for every status change of a listing (and one for its creation, with no fromStatus).
+model ListingEvent {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  listingId   String         @db.Uuid
+  fromStatus  ListingStatus?
+  toStatus    ListingStatus
+  changedById String         @db.Uuid
+  createdAt   DateTime       @default(now())
+
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  changedBy User    @relation(fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([listingId, createdAt])
+  @@index([changedById])
+  @@map("listing_events")
 }
