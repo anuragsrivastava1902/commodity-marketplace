@@ -1,0 +1,136 @@
+import { api, request, type PageMeta } from './client';
+import type { BusinessType } from './organisations';
+import type { LocationType } from './locations';
+
+export const LISTING_STATUSES = [
+  'DRAFT',
+  'ACTIVE',
+  'PARTIALLY_FULFILLED',
+  'SOLD',
+  'EXPIRED',
+  'CANCELLED',
+] as const;
+export type ListingStatus = (typeof LISTING_STATUSES)[number];
+
+interface PlaceItem {
+  id: string;
+  name: string;
+  nameHi: string | null;
+  type: LocationType;
+}
+
+export interface ListingValue {
+  key: string;
+  name: string;
+  nameHi: string | null;
+  type: 'NUMBER' | 'CHOICE';
+  unitLabel: string | null;
+  value: number | string;
+  // The label of the chosen option (empty when the option was removed later).
+  label: string | null;
+  labelHi: string | null;
+}
+
+// One listing, as the server sends it. The unit is always the unit of the commodity.
+export interface Listing {
+  id: string;
+  status: ListingStatus;
+  commodity: { id: string; code: string; name: string; nameHi: string | null };
+  unit: { name: string; nameHi: string | null; symbol: string };
+  quantityTotal: number;
+  quantityAvailable: number;
+  pricePerUnit: number;
+  location: PlaceItem & { path: PlaceItem[] };
+  description: string | null;
+  attributes: ListingValue[];
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ListingEvent {
+  id: string;
+  fromStatus: ListingStatus | null;
+  toStatus: ListingStatus;
+  changedBy: { id: string; name: string };
+  createdAt: string;
+}
+
+export interface ValueInput {
+  key: string;
+  // A number for a NUMBER attribute, the option value for a CHOICE attribute.
+  value: number | string;
+}
+
+export interface NewBusinessInput {
+  name: string;
+  businessType: BusinessType;
+  phone: string;
+}
+
+export interface CreateListingInput {
+  commodityId: string;
+  quantity: number;
+  pricePerUnit: number;
+  locationId?: string;
+  description?: string;
+  attributes: ValueInput[];
+  // Only for a person who has no business yet: it is created together with the listing.
+  business?: NewBusinessInput;
+}
+
+// Send only what changed. `description: null` removes the note.
+export interface UpdateListingInput {
+  quantity?: number;
+  pricePerUnit?: number;
+  locationId?: string;
+  description?: string | null;
+  attributes?: ValueInput[];
+}
+
+export async function createListing(input: CreateListingInput, signal?: AbortSignal) {
+  return (await api.post<{ listing: Listing }>('/listings', input, signal)).listing;
+}
+
+export async function updateListing(id: string, input: UpdateListingInput, signal?: AbortSignal) {
+  return (await api.put<{ listing: Listing }>(`/listings/${encodeURIComponent(id)}`, input, signal))
+    .listing;
+}
+
+export async function publishListing(id: string, signal?: AbortSignal) {
+  return (
+    await api.post<{ listing: Listing }>(`/listings/${encodeURIComponent(id)}/publish`, {}, signal)
+  ).listing;
+}
+
+export async function cancelListing(id: string, signal?: AbortSignal) {
+  return (
+    await api.post<{ listing: Listing }>(`/listings/${encodeURIComponent(id)}/cancel`, {}, signal)
+  ).listing;
+}
+
+export async function getListing(id: string, signal?: AbortSignal) {
+  return (await api.get<{ listing: Listing }>(`/listings/${encodeURIComponent(id)}`, signal))
+    .listing;
+}
+
+export async function getListingHistory(id: string, signal?: AbortSignal) {
+  return (
+    await api.get<{ events: ListingEvent[] }>(`/listings/${encodeURIComponent(id)}/history`, signal)
+  ).events;
+}
+
+export interface ListingsPage {
+  listings: Listing[];
+  meta: PageMeta;
+}
+
+export async function getMyListings(
+  { page, pageSize, status }: { page: number; pageSize: number; status: ListingStatus[] },
+  signal?: AbortSignal,
+): Promise<ListingsPage> {
+  const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+  if (status.length > 0) query.set('status', status.join(','));
+  const { data, meta } = await request<Listing[]>(`/listings/mine?${query.toString()}`, { signal });
+  return { listings: data, meta: meta ?? { page, pageSize, total: data.length } };
+}

@@ -45,7 +45,8 @@
     "logoutTitle": "Log out?",
     "logoutText": "You will need your mobile number and password to log in again.",
     "logoutConfirm": "Log out",
-    "logoutStay": "Stay logged in"
+    "logoutStay": "Stay logged in",
+    "sell": "Sell"
   },
   "footer": {
     "text": "Helping villages trade farm products."
@@ -351,6 +352,129 @@
       "UNIT_LABEL_NOT_ALLOWED": "A label is only for the type Number.",
       "TOO_MANY": "There are too many.",
       "COMMODITY_HAS_LISTINGS": "This commodity already has listings, so its unit cannot be changed."
+    }
+  },
+  "listings": {
+    "title": "My listings",
+    "postStock": "Post stock",
+    "empty": "You have not posted anything yet.",
+    "loadFailed": "Try again",
+    "showMore": "Show more",
+    "back": "My listings",
+    "notFound": "Listing not found",
+    "notFoundText": "This listing does not exist, or it is not yours.",
+    "filterLabel": "Show",
+    "filter": {
+      "ALL": "All",
+      "DRAFT": "Drafts",
+      "ACTIVE": "Active",
+      "CANCELLED": "Cancelled"
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "PARTIALLY_FULFILLED": "Partly sold",
+      "SOLD": "Sold",
+      "EXPIRED": "Expired",
+      "CANCELLED": "Cancelled"
+    },
+    "quantityLine": "{{quantity}} {{unit}}",
+    "priceLine": "₹{{price}} per {{unit}}",
+    "available": "{{quantity}} {{unit}} still available",
+    "village": "Village",
+    "open": "Open",
+    "note": "Note",
+    "form": {
+      "postTitle": "Post stock",
+      "editTitle": "Change listing",
+      "commodity": "Commodity",
+      "chooseCommodity": "Choose a commodity",
+      "commodityLocked": "The commodity cannot be changed.",
+      "quantity": "Quantity",
+      "price": "Price",
+      "priceHint": "Price for one {{unit}}",
+      "place": "Village of the stock",
+      "placeHint": "Where the buyer collects it.",
+      "description": "Note (optional)",
+      "descriptionHint": "Up to 500 letters.",
+      "qualityTitle": "Quality details",
+      "required": "Required",
+      "optional": "Optional",
+      "range": "From {{min}} to {{max}}",
+      "rangeFrom": "At least {{min}}",
+      "rangeTo": "At most {{max}}",
+      "notGiven": "Not given",
+      "saveDraft": "Save as draft",
+      "savePublish": "Save and publish",
+      "save": "Save changes",
+      "cancel": "Cancel",
+      "noChanges": "Nothing was changed.",
+      "chooseCommodityFirst": "Choose a commodity to see its quality details.",
+      "noCommodities": "There is nothing to sell yet. Please try again later."
+    },
+    "seller": {
+      "sellingAs": "Selling as {{name}}",
+      "willSellAs": "You will sell as {{name}}, {{type}}, phone {{phone}}.",
+      "change": "Change",
+      "keep": "Use these details",
+      "note": "You can change this later in My business.",
+      "name": "Business name",
+      "type": "Business type",
+      "phone": "Business phone",
+      "off": "Your business is switched off. Switch it on in My business to post stock.",
+      "goToBusiness": "Go to My business"
+    },
+    "notice": {
+      "created": "Saved as a draft. You can publish it when you are ready.",
+      "published": "Published. It is now Active.",
+      "saved": "Saved.",
+      "cancelled": "This listing is cancelled.",
+      "publishFailed": "Saved as a draft, but it could not be published: {{reason}}"
+    },
+    "detail": {
+      "history": "History",
+      "historyLine": "{{to}}",
+      "historyFrom": "{{from}} to {{to}}",
+      "first": "Created as {{to}}",
+      "by": "by {{name}}",
+      "edit": "Edit",
+      "publish": "Publish",
+      "cancelListing": "Cancel listing",
+      "qualityTitle": "Quality details",
+      "noValues": "No quality details were given.",
+      "published": "Published on {{date}}"
+    },
+    "cancelDialog": {
+      "title": "Cancel this listing?",
+      "text": "A cancelled listing cannot be brought back.",
+      "confirm": "Cancel listing",
+      "keep": "Keep it"
+    },
+    "errors": {
+      "REQUIRED": "Please fill this in.",
+      "TOO_SHORT": "This is too short.",
+      "TOO_LONG": "This is too long.",
+      "INVALID": "This is not correct.",
+      "TOO_LOW": "This is too low.",
+      "TOO_HIGH": "This is too high.",
+      "TOO_MANY_DECIMALS": "Too many numbers after the point.",
+      "TOO_MANY": "There are too many.",
+      "INVALID_CHOICE": "Please choose one of the options.",
+      "ATTRIBUTE_NOT_ALLOWED": "This detail is not used for this commodity.",
+      "DUPLICATE": "This is given twice.",
+      "COMMODITY_NOT_FOUND": "This commodity was not found.",
+      "COMMODITY_INACTIVE": "This commodity is switched off.",
+      "LOCATION_NOT_FOUND": "This place was not found.",
+      "LOCATION_MUST_BE_VILLAGE": "Please choose a village.",
+      "LOCATION_INACTIVE": "This place is switched off. Please choose another.",
+      "NAME_TAKEN": "A business with this name already exists at this place.",
+      "NO_BUSINESS": "You need a business to post stock.",
+      "BUSINESS_INACTIVE": "Your business is switched off. Switch it on in My business.",
+      "LISTING_NOT_EDITABLE": "This listing cannot be changed any more.",
+      "QUANTITY_BELOW_SOLD": "The quantity cannot be below what is already sold.",
+      "INVALID_STATUS_CHANGE": "This listing has already changed. Please open it again.",
+      "NO_CHANGES": "There is nothing to save.",
+      "NOT_FOUND": "This listing was not found."
     }
   }
 }

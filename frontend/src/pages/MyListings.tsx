@@ -1,0 +1,167 @@
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { getErrorMessage } from '../api/errorMessage';
+import { getMyListings, type Listing, type ListingStatus } from '../api/listings';
+import { StatusBadge } from '../components/listings/StatusBadge';
+import { useListingText } from '../components/listings/problems';
+import { Button } from '../components/ui/Button';
+import { ButtonLink } from '../components/ui/ButtonLink';
+import { Card } from '../components/ui/Card';
+import { usePageTitle } from '../hooks/usePageTitle';
+
+const PAGE_SIZE = 10;
+
+const FILTERS = {
+  ALL: [],
+  DRAFT: ['DRAFT'],
+  ACTIVE: ['ACTIVE', 'PARTIALLY_FULFILLED'],
+  CANCELLED: ['CANCELLED'],
+} as const satisfies Record<string, ListingStatus[]>;
+type FilterKey = keyof typeof FILTERS;
+
+type Result =
+  | { key: string; status: 'ok'; listings: Listing[]; total: number }
+  | { key: string; status: 'error'; error: unknown };
+
+export function ListingCard({ listing }: { listing: Listing }) {
+  const { t } = useTranslation();
+  const text = useListingText();
+  const unit = text.unit(listing);
+
+  return (
+    <li>
+      <Card>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <h2 className="text-lg font-bold">{text.name(listing.commodity)}</h2>
+          <StatusBadge status={listing.status} />
+        </div>
+        <p className="mt-1">
+          {t('listings.quantityLine', { quantity: listing.quantityTotal, unit })} ·{' '}
+          {t('listings.priceLine', { price: listing.pricePerUnit, unit })}
+        </p>
+        <p className="mt-1 text-sm text-muted">{text.place(listing.location)}</p>
+        <div className="mt-3">
+          <Link
+            to={`/listings/${listing.id}`}
+            className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
+          >
+            {t('listings.open')}
+            <span className="sr-only"> {text.name(listing.commodity)}</span>
+          </Link>
+        </div>
+      </Card>
+    </li>
+  );
+}
+
+// My listings: newest first, a filter by status, and "Show more".
+export function MyListings() {
+  const { t } = useTranslation();
+  usePageTitle(t('listings.title'));
+  const [filter, setFilter] = useState<FilterKey>('ALL');
+  const [pages, setPages] = useState(1);
+  const [attempt, setAttempt] = useState(0);
+  const [shown, setShown] = useState<Result | null>(null);
+  const key = `${filter}:${pages}:${attempt}`;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getMyListings(
+      { page: 1, pageSize: PAGE_SIZE * pages, status: [...FILTERS[filter]] },
+      controller.signal,
+    )
+      .then((page) => {
+        if (!controller.signal.aborted) {
+          setShown({ key, status: 'ok', listings: page.listings, total: page.meta.total });
+        }
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) setShown({ key, status: 'error', error });
+      });
+    return () => controller.abort();
+  }, [key, filter, pages]);
+
+  const result = shown;
+  const failed = result?.status === 'error' && result.key === key;
+  const listings = result?.status === 'ok' ? result.listings : [];
+  const total = result?.status === 'ok' ? result.total : 0;
+  const loading = result === null || (result.key !== key && result.status !== 'ok');
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">{t('listings.title')}</h1>
+        <ButtonLink to="/listings/new">{t('listings.postStock')}</ButtonLink>
+      </div>
+
+      <div className="mt-4">
+        <label htmlFor="listing-filter" className="block font-semibold">
+          {t('listings.filterLabel')}
+        </label>
+        <select
+          id="listing-filter"
+          value={filter}
+          onChange={(event) => {
+            setFilter(event.target.value as FilterKey);
+            setPages(1);
+          }}
+          className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+        >
+          {(Object.keys(FILTERS) as FilterKey[]).map((f) => (
+            <option key={f} value={f}>
+              {t(`listings.filter.${f}`)}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {loading && (
+        <p role="status" className="mt-4 text-muted">
+          {t('common.loading')}
+        </p>
+      )}
+
+      {failed && (
+        <Card className="mt-4" role="alert">
+          <p className="font-semibold">{getErrorMessage(t, result.error)}</p>
+          <div className="mt-3">
+            <Button variant="secondary" onClick={() => setAttempt((n) => n + 1)}>
+              {t('common.tryAgain')}
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {!loading && !failed && listings.length === 0 && (
+        <Card className="mt-4">
+          <p>{t('listings.empty')}</p>
+        </Card>
+      )}
+
+      {listings.length > 0 && (
+        <ul className="mt-4 space-y-3">
+          {listings.map((listing) => (
+            <ListingCard key={listing.id} listing={listing} />
+          ))}
+        </ul>
+      )}
+
+      {listings.length > 0 && listings.length < total && (
+        <div className="mt-4">
+          <Button variant="secondary" onClick={() => setPages((n) => n + 1)} className="w-full">
+            {t('listings.showMore')}
+          </Button>
+        </div>
+      )}
+      <p className="mt-6">
+        <Link
+          to="/business"
+          className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
+        >
+          {t('nav.business')}
+        </Link>
+      </p>
+    </>
+  );
+}

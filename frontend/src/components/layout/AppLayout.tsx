@@ -10,10 +10,12 @@ const commonItems = [
   { to: '/marketplace', key: 'nav.marketplace', end: false },
 ] as const;
 
+// Five items at most: six do not fit on a 360px phone. My business is reached from My account
+// and from My listings.
 // The last menu item depends on whether the person is logged in.
 const guestItem = { to: '/login', key: 'nav.login', end: false } as const;
 const memberItems = [
-  { to: '/business', key: 'nav.business', end: false },
+  { to: '/listings', key: 'nav.sell', end: false },
   { to: '/account', key: 'nav.account', end: false },
 ] as const;
 

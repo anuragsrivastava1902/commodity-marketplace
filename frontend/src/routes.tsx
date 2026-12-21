@@ -7,10 +7,13 @@ import { AdminCommodities } from './pages/AdminCommodities';
 import { AdminLocations } from './pages/AdminLocations';
 import { AdminUsers } from './pages/AdminUsers';
 import { Home } from './pages/Home';
+import { ListingDetail } from './pages/ListingDetail';
 import { Login } from './pages/Login';
 import { MyBusiness } from './pages/MyBusiness';
 import { Marketplace } from './pages/Marketplace';
 import { NotFound } from './pages/NotFound';
+import { MyListings } from './pages/MyListings';
+import { PostStock } from './pages/PostStock';
 import { Register } from './pages/Register';
 
 // All pages of the website. Every page is shown inside AppLayout.
@@ -27,6 +30,9 @@ export function AppRoutes() {
         <Route element={<ProtectedRoute />}>
           <Route path="account" element={<Account />} />
           <Route path="business" element={<MyBusiness />} />
+          <Route path="listings" element={<MyListings />} />
+          <Route path="listings/new" element={<PostStock />} />
+          <Route path="listings/:id" element={<ListingDetail />} />
           <Route element={<AdminRoute />}>
             <Route path="admin/users" element={<AdminUsers />} />
             <Route path="admin/locations" element={<AdminLocations />} />

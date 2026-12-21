@@ -520,7 +520,7 @@ describe('My business: loading, errors, languages', () => {
 });
 
 describe('Menu and My account', () => {
-  it('has the My business link in the menu and a card on My account with a button', async () => {
+  it('has a card on My account with a button (My business is not in the menu: it would not fit)', async () => {
     fakeServer(null);
     renderApp('/account');
 
@@ -533,10 +533,10 @@ describe('Menu and My account', () => {
       .find((a) => a.className.includes('w-full'));
     expect(button).toHaveAttribute('href', '/business');
     expect(
-      within(screen.getByRole('navigation', { name: 'Main menu' })).getByRole('link', {
+      within(screen.getByRole('navigation', { name: 'Main menu' })).queryByRole('link', {
         name: 'My business',
       }),
-    ).toHaveAttribute('href', '/business');
+    ).not.toBeInTheDocument();
   });
 
   it('a person who only wants to buy causes no request for a business on My account', async () => {
