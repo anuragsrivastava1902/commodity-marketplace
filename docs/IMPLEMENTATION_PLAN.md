@@ -401,7 +401,7 @@ What this means for the build:
 4. **Who can see listings?** Anyone, or only logged-in users? Are seller phone numbers visible to everyone or only after an enquiry? _(before Step 1.7)_
 5. **Does an admin approve new users/listings,** or can anyone post immediately? _(before Step 1.6)_
 6. **Pricing unit for milk:** price per litre, or per kg, or by Fat/SNF? For now: simple price per unit. _(before Step 1.6)_
-7. **Buying and selling as one user:** is the "one-person organisation" idea in Step 1.4 acceptable? _(before Step 1.4)_
+7. **Buying and selling as one user:** ~~is the "one-person organisation" idea in Step 1.4 acceptable?~~ **Proposed: yes**, but the person creates it with a short form right after sign-up, not automatically (it needs a place). See Step 1.4 decision 1. _(confirm before Step 1.4, story S5)_
 8. **Hosting:** where will this run later? _(before Step 0.7 deploy work, or later)_
 9. **Starting area:** ~~which state/district first?~~ **Decided: Ayodhya district, Uttar Pradesh.** The "Village" level holds **gram panchayats**. The data comes from a file the owner provides (see Step 1.3, story S2).
 
