@@ -133,5 +133,15 @@
     "disabled": "Disabled",
     "joined": "Joined {{date}}",
     "listLabel": "Users"
+  },
+  "locations": {
+    "select": "Select...",
+    "empty": "No places added yet",
+    "level": {
+      "STATE": "State",
+      "DISTRICT": "District",
+      "BLOCK": "Block",
+      "VILLAGE": "Village"
+    }
   }
 }

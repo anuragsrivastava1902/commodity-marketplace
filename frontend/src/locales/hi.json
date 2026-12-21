@@ -133,5 +133,15 @@
     "disabled": "बंद",
     "joined": "जुड़े: {{date}}",
     "listLabel": "उपयोगकर्ता"
+  },
+  "locations": {
+    "select": "चुनें...",
+    "empty": "अभी कोई जगह नहीं जोड़ी गई",
+    "level": {
+      "STATE": "राज्य",
+      "DISTRICT": "ज़िला",
+      "BLOCK": "ब्लॉक",
+      "VILLAGE": "गाँव"
+    }
   }
 }
