@@ -49,7 +49,10 @@
   },
   "login": {
     "title": "Log in",
-    "comingSoon": "Login is coming soon."
+    "submit": "Log in",
+    "wrongCredentials": "The mobile number or the password is wrong.",
+    "newHere": "New here?",
+    "createAccount": "Create an account"
   },
   "notFound": {
     "title": "Page not found",
@@ -58,6 +61,46 @@
   },
   "auth": {
     "checking": "Checking your login...",
-    "startupError": "We could not check your login."
+    "startupError": "We could not check your login.",
+    "countryCode": "+91",
+    "fields": {
+      "name": "Your name",
+      "phone": "Mobile number",
+      "password": "Password"
+    },
+    "phoneHint": "Type your 10-digit mobile number.",
+    "passwordHint": "At least 8 characters, with at least 1 letter and 1 number.",
+    "showPassword": "Show",
+    "hidePassword": "Hide",
+    "pleaseWait": "Please wait...",
+    "errors": {
+      "name": {
+        "REQUIRED": "Please type your name.",
+        "TOO_SHORT": "The name must have at least 2 letters.",
+        "TOO_LONG": "The name must have at most 100 letters.",
+        "INVALID": "Please type a correct name."
+      },
+      "phone": {
+        "REQUIRED": "Please type your mobile number.",
+        "PHONE_MUST_BE_10_DIGITS": "The mobile number must have exactly 10 digits.",
+        "PHONE_MUST_START_5_TO_9": "The mobile number must start with 5, 6, 7, 8 or 9.",
+        "PHONE_TAKEN": "This mobile number is already registered.",
+        "INVALID": "Please type a correct mobile number."
+      },
+      "password": {
+        "REQUIRED": "Please type your password.",
+        "TOO_SHORT": "The password must have at least 8 characters.",
+        "TOO_LONG": "The password is too long.",
+        "NO_LETTER": "The password must have at least 1 letter.",
+        "NO_NUMBER": "The password must have at least 1 number.",
+        "INVALID": "Please type a correct password."
+      }
+    }
+  },
+  "register": {
+    "title": "Create an account",
+    "submit": "Create account",
+    "haveAccount": "Already have an account?",
+    "logIn": "Log in"
   }
 }

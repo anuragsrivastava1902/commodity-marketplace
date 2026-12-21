@@ -5,7 +5,8 @@ import { AuthProvider } from '../auth/AuthProvider';
 import { AppRoutes } from '../routes';
 
 // Shows the whole website at the given address (no real browser needed).
-export function renderApp(path = '/') {
+// `path` can also be { pathname, state } to test a page that was reached from another page.
+export function renderApp(path: string | { pathname: string; state?: unknown } = '/') {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <AuthProvider>
