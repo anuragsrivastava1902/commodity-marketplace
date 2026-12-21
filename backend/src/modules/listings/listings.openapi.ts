@@ -6,6 +6,8 @@ import {
   listingHistoryResponseSchema,
   listingParamsSchema,
   listingResponseSchema,
+  myListingsQuerySchema,
+  myListingsResponseSchema,
   updateListingBodySchema,
 } from './listings.schema';
 
@@ -127,6 +129,53 @@ registry.registerPath({
       description: 'The events',
       content: { 'application/json': { schema: listingHistoryResponseSchema } },
     },
+    401: errorRef('Unauthorized'),
+    404: errorRef('NotFound'),
+    429: errorRef('TooManyRequests'),
+    500: errorRef('InternalError'),
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/listings/mine',
+  tags: ['Listings'],
+  summary: 'My listings (the listings of my business, newest first)',
+  description:
+    'With `page` and `pageSize`, an optional `status` (one, or several with commas, for example ' +
+    '`DRAFT,ACTIVE`; a wrong one gives 400 `INVALID`) and an optional `commodityId`. A person ' +
+    'with no business gets an empty list, not an error. The answer has `meta` with `page`, ' +
+    '`pageSize` and `total`. Every item has the same shape as in `POST /listings`.',
+  security: [{ bearerAuth: [] }],
+  request: { query: myListingsQuerySchema },
+  responses: {
+    200: {
+      description: 'A page of listings',
+      content: { 'application/json': { schema: myListingsResponseSchema } },
+    },
+    400: errorRef('ValidationError'),
+    401: errorRef('Unauthorized'),
+    429: errorRef('TooManyRequests'),
+    500: errorRef('InternalError'),
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/listings/{id}',
+  tags: ['Listings'],
+  summary: 'One listing (owner business only for now)',
+  description:
+    'Only the business that owns the listing can read it. Everyone else, and a made-up id, gets ' +
+    '404. Step 1.7 will open Active listings to everybody.',
+  security: [{ bearerAuth: [] }],
+  request: { params: listingParamsSchema },
+  responses: {
+    200: {
+      description: 'The listing',
+      content: { 'application/json': { schema: listingResponseSchema } },
+    },
+    400: errorRef('ValidationError'),
     401: errorRef('Unauthorized'),
     404: errorRef('NotFound'),
     429: errorRef('TooManyRequests'),

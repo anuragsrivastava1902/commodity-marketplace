@@ -33,3 +33,50 @@ export function findActiveAttributes(tx: Tx, commodityId: string) {
     orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
   });
 }
+
+export interface PathRow {
+  startId: string;
+  id: string;
+  name: string;
+  nameHi: string | null;
+  type: 'STATE' | 'DISTRICT' | 'BLOCK' | 'VILLAGE';
+}
+
+// The place path (state down to the village) of MANY villages in ONE recursive query, so a page of
+// listings does not ask the database once per listing. Returns a map: village id -> path.
+export async function findPaths(ids: string[]) {
+  const paths = new Map<string, PathRow[]>();
+  if (ids.length === 0) return paths;
+  const rows = await prisma.$queryRaw<PathRow[]>`
+    WITH RECURSIVE chain AS (
+      SELECT id AS "startId", id, name, "nameHi", type, "parentId", 0 AS depth
+      FROM locations WHERE id = ANY(${ids}::uuid[])
+      UNION ALL
+      SELECT c."startId", l.id, l.name, l."nameHi", l.type, l."parentId", c.depth + 1
+      FROM locations l JOIN chain c ON l.id = c."parentId"
+      WHERE c.depth < 10
+    )
+    SELECT "startId", id, name, "nameHi", type FROM chain ORDER BY "startId", depth DESC
+  `;
+  for (const row of rows) {
+    const list = paths.get(row.startId) ?? [];
+    list.push(row);
+    paths.set(row.startId, list);
+  }
+  return paths;
+}
+
+export async function findPage(where: Prisma.ListingWhereInput, skip: number, take: number) {
+  const [items, total] = await Promise.all([
+    prisma.listing.findMany({
+      where,
+      include: withDetails,
+      // Newest first. The id makes the order stable when two listings have the same time.
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      skip,
+      take,
+    }),
+    prisma.listing.count({ where }),
+  ]);
+  return { items, total };
+}

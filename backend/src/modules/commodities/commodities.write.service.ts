@@ -157,6 +157,15 @@ export async function updateCommodity(id: string, input: UpdateCommodityBody) {
       }
       // Keeping the same unit is always fine, even if it was switched off since.
       if (input.unitId !== undefined && input.unitId !== current.unitId) {
+        // Once a commodity has ANY listing (any status), its unit is fixed: 500 old listings in
+        // litres must not turn into kilograms. The row lock waits for a listing that is being
+        // saved right now, so the count below cannot miss it.
+        await repository.lockCommodityRow(tx, id);
+        if ((await tx.listing.count({ where: { commodityId: id } })) > 0) {
+          throw new ConflictError('This commodity has listings, so its unit cannot be changed', [
+            { field: 'unitId', code: 'COMMODITY_HAS_LISTINGS' },
+          ]);
+        }
         await assertUnitIsUsable(tx, input.unitId);
       }
 

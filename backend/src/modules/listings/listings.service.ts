@@ -1,6 +1,7 @@
 import { prisma } from '../../config/prisma';
 import { Prisma } from '../../generated/prisma/client';
 import { AppError, ConflictError, ValidationError } from '../../utils/errors';
+import { buildMeta, getPagination } from '../../utils/pagination';
 import { findPath } from '../locations/locations.repository';
 import { toListing } from './listings.mapper';
 import * as organisations from '../organisations/organisations.repository';
@@ -8,9 +9,14 @@ import {
   assertVillageIsUsable,
   createOrganisationInTransaction,
 } from '../organisations/organisations.service';
-import { businessInactive, lockAndLoadOwnListing, noBusiness } from './listings.access';
+import {
+  businessInactive,
+  LISTING_NOT_FOUND,
+  lockAndLoadOwnListing,
+  noBusiness,
+} from './listings.access';
 import * as repository from './listings.repository';
-import type { CreateListingBody, UpdateListingBody } from './listings.schema';
+import type { CreateListingBody, MyListingsQuery, UpdateListingBody } from './listings.schema';
 import { isEditable } from './listingStatus';
 import {
   checkListingValues,
@@ -227,4 +233,42 @@ export async function updateListing(userId: string, id: string, input: UpdateLis
     await tx.listing.update({ where: { id }, data });
   });
   return { listing: await describeListing(id) };
+}
+
+// ---------- Reading ----------
+
+// The listings of the business of this person, newest first. A person with no business gets an
+// empty list (a normal state: "nothing posted yet"), not an error.
+export async function listMyListings(userId: string, query: MyListingsQuery) {
+  const { page, pageSize } = query;
+  const membership = await organisations.findMembershipOfUser(userId);
+  if (!membership) return { listings: [], meta: buildMeta({ page, pageSize }, 0) };
+
+  const { skip, take } = getPagination({ page, pageSize });
+  const { items, total } = await repository.findPage(
+    {
+      organisationId: membership.organisationId,
+      ...(query.status ? { status: { in: query.status } } : {}),
+      ...(query.commodityId ? { commodityId: query.commodityId } : {}),
+    },
+    skip,
+    take,
+  );
+  const paths = await repository.findPaths([...new Set(items.map((item) => item.locationId))]);
+
+  return {
+    listings: items.map((item) => toListing(item, paths.get(item.locationId) ?? [])),
+    meta: buildMeta({ page, pageSize }, total),
+  };
+}
+
+// One listing. For now only the business that owns it can read it (Step 1.7 will open Active
+// listings to everybody: that rule will be added HERE, in one place). Everyone else gets 404.
+export async function getListing(userId: string, id: string) {
+  const row = await repository.findListing(id);
+  const membership = await organisations.findMembershipOfUser(userId);
+  if (!row || !membership || row.organisationId !== membership.organisationId) {
+    throw LISTING_NOT_FOUND();
+  }
+  return { listing: toListing(row, await findPath(row.locationId)) };
 }

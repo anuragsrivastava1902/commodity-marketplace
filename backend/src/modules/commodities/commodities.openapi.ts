@@ -167,8 +167,9 @@ registry.registerPath({
   description:
     'Send any of `name`, `nameHi`, `unitId` and `isActive` (at least one, else 400 `NO_CHANGES`). ' +
     'The `code` cannot be changed (it is ignored if sent). A new unit must be switched on; ' +
-    'keeping the same unit is always allowed. The unit may be changed now because no listings ' +
-    'exist yet; Step 1.6 will refuse it once listings exist. There is no delete.',
+    'keeping the same unit is always allowed. **Once the commodity has any listing (any ' +
+    'status) its unit cannot be changed**: 409 `COMMODITY_HAS_LISTINGS` in field `unitId`. ' +
+    'Other fields can still change. There is no delete.',
   security: [{ bearerAuth: [] }],
   request: { params: commodityParamsSchema, body: jsonBody(updateCommodityBodySchema) },
   responses: {

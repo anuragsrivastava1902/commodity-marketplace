@@ -349,7 +349,8 @@
       "OPTION_VALUE_TAKEN": "Two choices have the same value.",
       "RANGE_NOT_ALLOWED": "A range is only for the type Number.",
       "UNIT_LABEL_NOT_ALLOWED": "A label is only for the type Number.",
-      "TOO_MANY": "There are too many."
+      "TOO_MANY": "There are too many.",
+      "COMMODITY_HAS_LISTINGS": "This commodity already has listings, so its unit cannot be changed."
     }
   }
 }

@@ -1110,6 +1110,68 @@
               "path": ["api", "v1", "listings", "{{listingId}}", "history"]
             }
           }
+        },
+        {
+          "name": "My listings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Login needed. The listings of my business, newest first. Filters: status (one, or several with commas), commodityId; page and pageSize. A person with no business gets an empty list.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/mine?page=1&pageSize=20&status=DRAFT,ACTIVE",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "mine"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "status",
+                  "value": "DRAFT,ACTIVE"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get one listing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Owner business only for now. Everyone else gets 404.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}"]
+            }
+          }
         }
       ]
     }

@@ -95,3 +95,10 @@ export async function commodityFieldExists(
   });
   return found !== null;
 }
+
+// Locks ONE commodity row until the end of the transaction. A listing that is being saved holds a
+// "key share" lock on its commodity row (the database takes it for the link), and this lock waits
+// for it. So "change the unit" and "save a listing of this commodity" cannot slip past each other.
+export async function lockCommodityRow(tx: Tx, id: string) {
+  await tx.$executeRaw`SELECT id FROM commodities WHERE id = ${id}::uuid FOR UPDATE`;
+}

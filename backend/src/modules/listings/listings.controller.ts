@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { sendSuccess } from '../../utils/response';
 import * as service from './listings.service';
-import type { CreateListingBody, UpdateListingBody } from './listings.schema';
+import type { CreateListingBody, MyListingsQuery, UpdateListingBody } from './listings.schema';
 import * as status from './listings.status.service';
 
 const idOf = (req: Request) => (req.validated?.params as { id: string }).id;
@@ -32,4 +32,16 @@ export async function cancelListing(req: Request, res: Response) {
 
 export async function getHistory(req: Request, res: Response) {
   return sendSuccess(res, await status.getHistory(userOf(req), idOf(req)));
+}
+
+export async function listMyListings(req: Request, res: Response) {
+  const { listings, meta } = await service.listMyListings(
+    userOf(req),
+    req.validated?.query as MyListingsQuery,
+  );
+  return sendSuccess(res, listings, 200, meta);
+}
+
+export async function getListing(req: Request, res: Response) {
+  return sendSuccess(res, await service.getListing(userOf(req), idOf(req)));
 }

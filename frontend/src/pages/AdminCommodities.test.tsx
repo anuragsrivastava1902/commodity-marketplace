@@ -463,6 +463,29 @@ describe('Manage commodities: add and change a commodity', () => {
     expect(screen.getByText('Fresh Milk')).toBeInTheDocument();
   });
 
+  it('shows COMMODITY_HAS_LISTINGS under the unit box, in English and in Hindi', async () => {
+    const server = await openPage({
+      onWrite: () =>
+        serverProblem(409, 'CONFLICT', [{ field: 'unitId', code: 'COMMODITY_HAS_LISTINGS' }]),
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Change Milk' }));
+    await pick('Change Milk', 'Unit', 'Kilogram (kg)');
+
+    await userEvent.click(form('Change Milk').getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(field('Change Milk', 'Unit')).toHaveAccessibleDescription(
+        'This commodity already has listings, so its unit cannot be changed.',
+      ),
+    );
+    expect(server.writes[0].body).toEqual({ unitId: 'kg' });
+
+    await i18n.changeLanguage('hi');
+    expect(
+      within(screen.getByRole('form', { name: 'Milk बदलें' })).getByLabelText('इकाई'),
+    ).toHaveAccessibleDescription(expect.stringContaining('इकाई बदली नहीं जा सकती'));
+  });
+
   it('switches a commodity off and shows the Off badge', async () => {
     const server = await openPage();
     await userEvent.click(screen.getByRole('button', { name: 'Change Wheat' }));

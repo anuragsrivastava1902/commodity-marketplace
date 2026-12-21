@@ -1,5 +1,9 @@
 import { z } from '../../docs/registry';
-import { successResponseSchema } from '../../docs/shared';
+import {
+  listResponseSchema,
+  paginationQuerySchema,
+  successResponseSchema,
+} from '../../docs/shared';
 import { nameSchema } from '../auth/name';
 import { phoneSchema } from '../auth/phone';
 import { businessTypeSchema } from '../organisations/organisations.schema';
@@ -168,3 +172,36 @@ export const listingHistoryResponseSchema = successResponseSchema(
   'ListingHistoryResponse',
   z.object({ events: z.array(listingEventSchema) }),
 );
+
+// ---- Query of GET /listings/mine ----
+
+const STATUS_LIST = new Set<string>(STATUSES);
+
+export const myListingsQuerySchema = paginationQuerySchema.extend({
+  status: z
+    .string({ error: 'INVALID' })
+    .trim()
+    .optional()
+    .transform((value, ctx) => {
+      if (!value) return undefined;
+      const wanted = value.split(',').map((part) => part.trim());
+      if (wanted.some((part) => !STATUS_LIST.has(part))) {
+        ctx.issues.push({ code: 'custom', message: 'INVALID', input: value });
+        return undefined;
+      }
+      return [...new Set(wanted)] as (typeof STATUSES)[number][];
+    })
+    .openapi({
+      type: 'string',
+      example: 'DRAFT,ACTIVE',
+      description: 'One status, or several separated by commas.',
+    }),
+  commodityId: z
+    .uuid({ error: 'INVALID' })
+    .optional()
+    .openapi({ description: 'Only this commodity.' }),
+});
+
+export type MyListingsQuery = z.infer<typeof myListingsQuerySchema>;
+
+export const myListingsResponseSchema = listResponseSchema('MyListingsResponse', listingSchema);
