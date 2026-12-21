@@ -18,6 +18,7 @@ const tags = [
   { name: 'Users', description: 'Users and profiles (the list is for admins)' },
   { name: 'Locations', description: 'The places: state, district, block and village' },
   { name: 'Organisations', description: 'My business (name, type, place, phone)' },
+  { name: 'Commodities', description: 'Units, commodities and their quality details' },
 ];
 
 export function buildOpenApiDocument() {

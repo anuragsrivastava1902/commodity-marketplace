@@ -581,6 +581,83 @@
           }
         }
       ]
+    },
+    {
+      "name": "Commodities",
+      "item": [
+        {
+          "name": "List units",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Any logged in person. Admin: add ?includeInactive=true.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/units",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "units"]
+            }
+          }
+        },
+        {
+          "name": "List commodities",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Each commodity has its unit and its quality details (attributes). Admin: add ?includeInactive=true.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/commodities",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "commodities"]
+            }
+          }
+        },
+        {
+          "name": "Get one commodity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Set the collection variable commodityId first (take an id from List commodities).",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/commodities/{{commodityId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "commodities", "{{commodityId}}"]
+            }
+          }
+        }
+      ]
     }
   ],
   "auth": {

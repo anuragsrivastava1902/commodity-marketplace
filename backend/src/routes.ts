@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import authRoutes from './modules/auth/auth.routes';
+import commoditiesRoutes from './modules/commodities/commodities.routes';
+import unitsRoutes from './modules/commodities/units.routes';
 import healthRoutes from './modules/health/health.routes';
 import locationsRoutes from './modules/locations/locations.routes';
 import organisationsRoutes from './modules/organisations/organisations.routes';
@@ -13,5 +15,7 @@ router.use('/auth', authRoutes);
 router.use('/users', usersRoutes);
 router.use('/locations', locationsRoutes);
 router.use('/organisations', organisationsRoutes);
+router.use('/units', unitsRoutes);
+router.use('/commodities', commoditiesRoutes);
 
 export default router;

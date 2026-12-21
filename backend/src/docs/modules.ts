@@ -4,3 +4,4 @@ import '../modules/auth/auth.openapi';
 import '../modules/users/users.openapi';
 import '../modules/locations/locations.openapi';
 import '../modules/organisations/organisations.openapi';
+import '../modules/commodities/commodities.openapi';
