@@ -27,3 +27,40 @@ model User {
 
   @@map("users")
 }
+
+// The levels of the place tree. The order is fixed: STATE > DISTRICT > BLOCK > VILLAGE.
+// A "village" here is a gram panchayat (see stories/P1.3-locations.md).
+enum LocationType {
+  STATE
+  DISTRICT
+  BLOCK
+  VILLAGE
+}
+
+// One place in the tree. A state has no parent. The other levels point to their parent.
+// The rule "a district's parent is a state, a block's parent is a district..." is checked in
+// the service (the database does not know the levels).
+model Location {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  name      String
+  nameHi    String?
+  type      LocationType
+  parentId  String?      @db.Uuid
+  isActive  Boolean      @default(true)
+  // Official code (for example from LGD). Only for a later import. Many places can have none.
+  code      String?      @unique
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  // A place that has children cannot be deleted.
+  parent   Location?  @relation("LocationTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children Location[] @relation("LocationTree")
+
+  // WARNING: in PostgreSQL two rows with parentId = NULL are never "equal", so this rule does
+  // NOT stop two states with the same name. The service must check that (Story P1.3-S4).
+  @@unique([parentId, name])
+  // The main read is "the children of X".
+  @@index([parentId])
+  @@index([type])
+  @@map("locations")
+}

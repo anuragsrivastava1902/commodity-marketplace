@@ -25,3 +25,29 @@ export async function createTestUser(
     },
   });
 }
+
+let locationCounter = 0;
+
+// Creates a place with fake data. Pass `overrides` to change any field.
+// Make a tree like this: const state = await createTestLocation({ type: 'STATE' });
+//                        const district = await createTestLocation({ type: 'DISTRICT', parentId: state.id });
+export async function createTestLocation(
+  overrides: Partial<{
+    name: string;
+    nameHi: string | null;
+    type: 'STATE' | 'DISTRICT' | 'BLOCK' | 'VILLAGE';
+    parentId: string | null;
+    isActive: boolean;
+    code: string | null;
+  }> = {},
+) {
+  locationCounter += 1;
+
+  return prisma.location.create({
+    data: {
+      name: `Place ${locationCounter}`,
+      type: 'STATE',
+      ...overrides,
+    },
+  });
+}
