@@ -4,7 +4,14 @@ let counter = 0;
 
 // Creates a user with fake data. Pass `overrides` to change any field.
 export async function createTestUser(
-  overrides: Partial<{ phone: string; name: string; passwordHash: string }> = {},
+  overrides: Partial<{
+    phone: string;
+    name: string;
+    passwordHash: string;
+    systemRole: 'USER' | 'ADMIN';
+    isActive: boolean;
+    createdAt: Date;
+  }> = {},
 ) {
   counter += 1;
 

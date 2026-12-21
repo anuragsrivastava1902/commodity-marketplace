@@ -15,6 +15,7 @@ const pkg = JSON.parse(readFileSync(path.resolve(__dirname, '../../package.json'
 const tags = [
   { name: 'Health', description: 'Check that the API is alive' },
   { name: 'Auth', description: 'Create an account, log in and see who you are' },
+  { name: 'Users', description: 'Users and profiles (the list is for admins)' },
 ];
 
 export function buildOpenApiDocument() {

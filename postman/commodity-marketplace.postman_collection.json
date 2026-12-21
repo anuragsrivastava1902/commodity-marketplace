@@ -182,6 +182,59 @@
           }
         }
       ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// The token must belong to an ADMIN (see the README: npm run db:seed). A normal user gets 403.",
+                  "pm.test('Status is 200 (admin token)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Has a list, the page information and no password', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data).to.be.an('array');",
+                  "  pm.expect(body.meta).to.have.keys('page', 'pageSize', 'total');",
+                  "  pm.expect(JSON.stringify(body)).to.not.include('passwordHash');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Admin only. Log in as an admin first (Auth > Login with the admin phone and password). Change the search, page and pageSize in the address.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users?page=1&pageSize=20&search=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Name contains this text",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   ],
   "auth": {
