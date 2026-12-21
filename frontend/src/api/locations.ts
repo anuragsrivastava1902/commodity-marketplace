@@ -44,3 +44,26 @@ export function getChildren(
 export function getLocation(id: string, signal?: AbortSignal) {
   return api.get<LocationPath>(`/locations/${encodeURIComponent(id)}`, signal);
 }
+
+// Admin only. `type` and `parentId` are set when a place is created and never change later.
+export async function createLocation(
+  input: { name: string; nameHi: string | null; type: LocationType; parentId: string | null },
+  signal?: AbortSignal,
+) {
+  const data = await api.post<{ location: Location }>('/locations', input, signal);
+  return data.location;
+}
+
+// Admin only. Send only what changed. `nameHi: null` removes the Hindi name.
+export async function updateLocation(
+  id: string,
+  input: { name?: string; nameHi?: string | null; isActive?: boolean },
+  signal?: AbortSignal,
+) {
+  const data = await api.put<{ location: Location }>(
+    `/locations/${encodeURIComponent(id)}`,
+    input,
+    signal,
+  );
+  return data.location;
+}

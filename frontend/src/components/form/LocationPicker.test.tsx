@@ -370,6 +370,30 @@ describe('LocationPicker', () => {
     expect(fake.mock.calls.length).toBe(calls);
   });
 
+  it('asks again for the children of a parent when reload.count changes', async () => {
+    const fake = fakeServer();
+    const { rerender } = render(
+      <LocationPicker value="up" onChange={() => {}} reload={{ parentId: 'up', count: 0 }} />,
+    );
+    await waitFor(() => expect(box('District')).toHaveValue(''));
+    await waitFor(() => expect(optionNames('District')).toEqual(['Select...', 'Ayodhya', 'Gonda']));
+    CHILDREN.up = [AYODHYA, GONDA, place('lucknow', 'Lucknow', 'DISTRICT', 'up')];
+
+    try {
+      rerender(
+        <LocationPicker value="up" onChange={() => {}} reload={{ parentId: 'up', count: 1 }} />,
+      );
+      await waitFor(() =>
+        expect(optionNames('District')).toEqual(['Select...', 'Ayodhya', 'Gonda', 'Lucknow']),
+      );
+      expect(childCalls(fake).filter((url) => url.includes('parentId=up'))).toHaveLength(2);
+      // The states were not asked for again.
+      expect(childCalls(fake).filter((url) => !url.includes('parentId'))).toHaveLength(1);
+    } finally {
+      CHILDREN.up = [AYODHYA, GONDA];
+    }
+  });
+
   it('disabled disables every box', async () => {
     fakeServer();
     render(<Harness initial="rudauli" disabled />);

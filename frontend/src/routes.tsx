@@ -3,6 +3,7 @@ import { AdminRoute } from './auth/AdminRoute';
 import { GuestRoute, ProtectedRoute } from './auth/ProtectedRoute';
 import { AppLayout } from './components/layout/AppLayout';
 import { Account } from './pages/Account';
+import { AdminLocations } from './pages/AdminLocations';
 import { AdminUsers } from './pages/AdminUsers';
 import { Home } from './pages/Home';
 import { Login } from './pages/Login';
@@ -25,6 +26,7 @@ export function AppRoutes() {
           <Route path="account" element={<Account />} />
           <Route element={<AdminRoute />}>
             <Route path="admin/users" element={<AdminUsers />} />
+            <Route path="admin/locations" element={<AdminLocations />} />
           </Route>
         </Route>
         <Route path="*" element={<NotFound />} />

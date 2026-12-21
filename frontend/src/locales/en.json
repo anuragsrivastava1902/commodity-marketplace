@@ -112,7 +112,8 @@
     "phoneHint": "Your mobile number cannot be changed here.",
     "save": "Save",
     "saved": "Saved.",
-    "manageUsers": "Manage users"
+    "manageUsers": "Manage users",
+    "manageLocations": "Manage places"
   },
   "admin": {
     "notAllowedTitle": "Not allowed",
@@ -142,6 +143,55 @@
       "DISTRICT": "District",
       "BLOCK": "Block",
       "VILLAGE": "Village"
+    },
+    "admin": {
+      "title": "Places",
+      "intro": "Choose a place to see what is inside it. Leave the boxes empty to see the states.",
+      "listTitle": {
+        "STATE": "States",
+        "DISTRICT": "Districts",
+        "BLOCK": "Blocks",
+        "VILLAGE": "Villages"
+      },
+      "addTitle": {
+        "STATE": "Add state",
+        "DISTRICT": "Add district",
+        "BLOCK": "Add block",
+        "VILLAGE": "Add village"
+      },
+      "name": "Name",
+      "nameHi": "Hindi name (optional)",
+      "nameHiHint": "Type the name in Hindi letters.",
+      "active": "Active (people can choose this place)",
+      "add": "Add",
+      "save": "Save",
+      "cancel": "Cancel",
+      "edit": "Edit",
+      "editPlace": "Edit {{name}}",
+      "off": "Off",
+      "added": "The place was added.",
+      "savedOne": "The place was saved.",
+      "editing": "Editing {{name}}"
+    },
+    "errors": {
+      "name": {
+        "REQUIRED": "Please type the name.",
+        "TOO_SHORT": "The name must have at least 2 letters.",
+        "TOO_LONG": "The name must have at most 100 letters.",
+        "NAME_TAKEN": "A place with this name already exists here.",
+        "INVALID": "Please type a correct name."
+      },
+      "nameHi": {
+        "TOO_LONG": "The Hindi name must have at most 100 letters.",
+        "INVALID": "Please type a correct Hindi name."
+      },
+      "form": {
+        "PARENT_INACTIVE": "The place above is switched off. Switch it on first.",
+        "PARENT_WRONG_TYPE": "This place cannot be added here.",
+        "PARENT_REQUIRED": "This place cannot be added here.",
+        "PARENT_NOT_ALLOWED": "This place cannot be added here.",
+        "NO_CHANGES": "There is nothing to save."
+      }
     }
   }
 }

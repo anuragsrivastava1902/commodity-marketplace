@@ -31,6 +31,9 @@ interface LocationPickerProps {
   // Admin only: also list places that are switched off.
   includeInactive?: boolean;
   disabled?: boolean;
+  // Change `count` to ask the server again for the children of `parentId` (null = the states),
+  // for example after the admin page added a place there.
+  reload?: { parentId: string | null; count: number };
   // Text shown under the boxes when the choice is wrong. Marks the last box as invalid.
   error?: string;
 }
@@ -53,6 +56,7 @@ export function LocationPicker({
   maxLevel = 'VILLAGE',
   includeInactive = false,
   disabled = false,
+  reload,
   error,
 }: LocationPickerProps) {
   const { t, i18n } = useTranslation();
@@ -70,6 +74,18 @@ export function LocationPicker({
   const [pathAttempt, setPathAttempt] = useState(0);
   const [pathError, setPathError] = useState<unknown>(null);
   const [pathLoading, setPathLoading] = useState(value !== null);
+
+  // A newer `reload.count` forgets the saved list of that parent, so it is asked for again.
+  const [reloadSeen, setReloadSeen] = useState(reload?.count ?? 0);
+  if (reload && reload.count !== reloadSeen) {
+    setReloadSeen(reload.count);
+    const key = reload.parentId ?? rootKey;
+    setCache((old) => {
+      const copy = { ...old };
+      delete copy[key];
+      return copy;
+    });
+  }
 
   if (value !== syncedValue) {
     setSyncedValue(value);

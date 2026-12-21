@@ -119,11 +119,14 @@ export function Account() {
         </form>
       </Card>
 
-      {/* Only admins see this. The server checks the role again. */}
+      {/* Only admins see these. The server checks the role again. */}
       {user.systemRole === 'ADMIN' && (
-        <div className="mt-4">
+        <div className="mt-4 space-y-3">
           <ButtonLink to="/admin/users" variant="secondary" className="w-full">
             {t('account.manageUsers')}
+          </ButtonLink>
+          <ButtonLink to="/admin/locations" variant="secondary" className="w-full">
+            {t('account.manageLocations')}
           </ButtonLink>
         </div>
       )}

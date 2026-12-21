@@ -91,7 +91,7 @@ You need **Node.js 20 or newer** and **Git**. (PostgreSQL 16 is needed later, fr
 
 The token lasts **7 days** (`JWT_EXPIRES_IN`). There is no refresh token yet: when it ends, the person logs in again. The website keeps the token in the browser's `localStorage` (only `frontend/src/auth/tokenStorage.ts` touches it). In Swagger, press **Authorize** and paste the token. In Postman, run **Register** (it makes a new phone number each time), then **Login** and **Me**: the token is saved and sent by itself.
 
-Website pages: `/login`, `/register`, `/account` (needs a login; others go to the login page and come back after they log in; here a person changes their name), and `/admin/users` (admins only: all users with search by name and pages; a normal user sees "Not allowed"). Admins get a **Manage users** button on My account.
+Website pages: `/login`, `/register`, `/account` (needs a login; others go to the login page and come back after they log in; here a person changes their name), and `/admin/users` (admins only: all users with search by name and pages; a normal user sees "Not allowed"). Admins get a **Manage users** and a **Manage places** button on My account. `/admin/locations` (admins only) lets an admin browse the places (State, District, Block, then the villages of a block), add a place, rename it, add a Hindi name, and switch it off or on. The choice boxes at the top are the reusable `LocationPicker` component.
 
 Other commands:
 

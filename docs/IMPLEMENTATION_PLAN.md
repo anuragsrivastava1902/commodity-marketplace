@@ -250,9 +250,9 @@ Each step has: **what we do** and **how we know it is done**.
 
 **Step 1.3 — Locations**
 
-- Location tree table + seed of a small starter set (one state, a few districts/blocks/villages).
-- `GET /locations?parentId=` for dropdowns; admin can add locations.
-- Frontend: "Select state → district → block → village" dropdown component, reused everywhere.
+- Location tree table (state, district, block, village) and a seed of **Ayodhya district, Uttar Pradesh** (11 blocks and 835 gram panchayats): `npm run db:seed:locations`.
+- `GET /locations?parentId=` for dropdowns and `GET /locations/:id` with the full path; admins add (`POST`) and change (`PUT`) places. Places are switched off, never deleted.
+- Frontend: the reusable `LocationPicker` ("State → District → Block → Village", English and Hindi names) and the admin page `/admin/locations`.
 
 **Step 1.4 — Organisations and members**
 
