@@ -300,6 +300,109 @@
           }
         }
       ]
+    },
+    {
+      "name": "Locations",
+      "item": [
+        {
+          "name": "List states",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Has a list of states', function () {",
+                  "  pm.expect(body.data).to.be.an('array').that.is.not.empty;",
+                  "  pm.expect(body.data[0].type).to.eql('STATE');",
+                  "});",
+                  "// Saved for the next requests.",
+                  "pm.collectionVariables.set('stateId', body.data[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Log in first (Auth > Login). Any logged in user can read places. Run the seed first: npm run db:seed:locations --prefix backend.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/locations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "locations"]
+            }
+          }
+        },
+        {
+          "name": "List children",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Has the districts of the state', function () {",
+                  "  pm.expect(body.data).to.be.an('array').that.is.not.empty;",
+                  "  pm.expect(body.data[0].type).to.eql('DISTRICT');",
+                  "  pm.expect(body.data[0].parentId).to.eql(pm.collectionVariables.get('stateId'));",
+                  "});",
+                  "pm.collectionVariables.set('districtId', body.data[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Run List states first. Change parentId to go down one level. Admins can add includeInactive=true.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/locations?parentId={{stateId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "locations"],
+              "query": [
+                {
+                  "key": "parentId",
+                  "value": "{{stateId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get one place",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Has the place and its path from the state down', function () {",
+                  "  const data = pm.response.json().data;",
+                  "  pm.expect(data.location.id).to.eql(pm.collectionVariables.get('districtId'));",
+                  "  pm.expect(data.path[0].type).to.eql('STATE');",
+                  "  pm.expect(data.path[data.path.length - 1].id).to.eql(data.location.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Run List children first.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/locations/{{districtId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "locations", "{{districtId}}"]
+            }
+          }
+        }
+      ]
     }
   ],
   "auth": {

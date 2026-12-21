@@ -16,6 +16,7 @@ const tags = [
   { name: 'Health', description: 'Check that the API is alive' },
   { name: 'Auth', description: 'Create an account, log in and see who you are' },
   { name: 'Users', description: 'Users and profiles (the list is for admins)' },
+  { name: 'Locations', description: 'The places: state, district, block and village' },
 ];
 
 export function buildOpenApiDocument() {
