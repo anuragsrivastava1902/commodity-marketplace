@@ -2,8 +2,7 @@ import { prisma } from '../../config/prisma';
 import { Prisma } from '../../generated/prisma/client';
 import { AppError, ConflictError, ValidationError } from '../../utils/errors';
 import { buildMeta, getPagination } from '../../utils/pagination';
-import { findPath } from '../locations/locations.repository';
-import { toListing } from './listings.mapper';
+import { toListing, type Viewer } from './listings.mapper';
 import * as organisations from '../organisations/organisations.repository';
 import {
   assertVillageIsUsable,
@@ -16,8 +15,14 @@ import {
   noBusiness,
 } from './listings.access';
 import * as repository from './listings.repository';
-import type { CreateListingBody, MyListingsQuery, UpdateListingBody } from './listings.schema';
+import type {
+  BrowseQuery,
+  CreateListingBody,
+  MyListingsQuery,
+  UpdateListingBody,
+} from './listings.schema';
 import { isEditable } from './listingStatus';
+import { isOpenForSale, openForSaleWhere } from './listings.visibility';
 import {
   checkListingValues,
   type AttributeRule,
@@ -62,10 +67,28 @@ export function savedValuesAsInput(
     }));
 }
 
+type Row = NonNullable<Awaited<ReturnType<typeof repository.findListing>>>;
+
+// Turns database rows into what we send: ONE query for all place paths of the page.
+async function present(rows: Row[], viewer: Viewer) {
+  const ids = [...new Set(rows.flatMap((r) => [r.locationId, r.organisation.locationId]))];
+  const paths = await repository.findPaths(ids);
+  return rows.map((row) => toListing(row, (id) => paths.get(id) ?? [], viewer));
+}
+
+// Used after an owner changed a listing: the viewer is the owner.
 export async function describeListing(id: string) {
   const row = await repository.findListing(id);
   if (!row) throw new Error(`Listing ${id} vanished`);
-  return toListing(row, await findPath(row.locationId));
+  const [listing] = await present([row], { loggedIn: true, organisationId: row.organisationId });
+  return listing;
+}
+
+// Who is asking. No user = a visitor.
+async function viewerOf(userId: string | undefined): Promise<Viewer> {
+  if (!userId) return { loggedIn: false, organisationId: null };
+  const membership = await organisations.findMembershipOfUser(userId);
+  return { loggedIn: true, organisationId: membership?.organisationId ?? null };
 }
 
 const decimal = (value: number) => new Prisma.Decimal(String(value));
@@ -254,21 +277,47 @@ export async function listMyListings(userId: string, query: MyListingsQuery) {
     skip,
     take,
   );
-  const paths = await repository.findPaths([...new Set(items.map((item) => item.locationId))]);
 
   return {
-    listings: items.map((item) => toListing(item, paths.get(item.locationId) ?? [])),
+    listings: await present(items, { loggedIn: true, organisationId: membership.organisationId }),
     meta: buildMeta({ page, pageSize }, total),
   };
 }
 
-// One listing. For now only the business that owns it can read it (Step 1.7 will open Active
-// listings to everybody: that rule will be added HERE, in one place). Everyone else gets 404.
-export async function getListing(userId: string, id: string) {
+// One listing. The owner business sees it in any status. Everyone else (a visitor too) sees it
+// only when it is open for sale (Step 1.7). The rest is "not found", the same answer as for an id
+// that does not exist, so nobody learns that a Draft or a cancelled listing exists.
+export async function getListing(userId: string | undefined, id: string) {
   const row = await repository.findListing(id);
-  const membership = await organisations.findMembershipOfUser(userId);
-  if (!row || !membership || row.organisationId !== membership.organisationId) {
-    throw LISTING_NOT_FOUND();
+  const viewer = await viewerOf(userId);
+  const mine = row !== null && viewer.organisationId === row.organisationId;
+  if (!row || (!mine && !isOpenForSale(row))) throw LISTING_NOT_FOUND();
+  const [listing] = await present([row], viewer);
+  return { listing };
+}
+
+// The public marketplace: open listings of everybody, newest published first. Simple filters by
+// commodity and by place (a listing matches when its village is inside the place).
+export async function browseListings(userId: string | undefined, query: BrowseQuery) {
+  const { page, pageSize } = query;
+  const viewer = await viewerOf(userId);
+  const { skip, take } = getPagination({ page, pageSize });
+
+  let villages: string[] | undefined;
+  if (query.locationId) {
+    villages = await repository.findListingVillagesInside(query.locationId);
+    if (villages.length === 0) return { listings: [], meta: buildMeta({ page, pageSize }, 0) };
   }
-  return { listing: toListing(row, await findPath(row.locationId)) };
+
+  const { items, total } = await repository.findPage(
+    {
+      ...openForSaleWhere,
+      ...(query.commodityId ? { commodityId: query.commodityId } : {}),
+      ...(villages ? { locationId: { in: villages } } : {}),
+    },
+    skip,
+    take,
+    repository.NEWEST_PUBLISHED,
+  );
+  return { listings: await present(items, viewer), meta: buildMeta({ page, pageSize }, total) };
 }

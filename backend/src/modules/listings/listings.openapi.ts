@@ -2,6 +2,8 @@ import type { ZodType } from 'zod';
 import { registry } from '../../docs/registry';
 import { errorRef } from '../../docs/shared';
 import {
+  browseQuerySchema,
+  browseResponseSchema,
   createListingBodySchema,
   listingHistoryResponseSchema,
   listingParamsSchema,
@@ -162,13 +164,41 @@ registry.registerPath({
 
 registry.registerPath({
   method: 'get',
+  path: '/api/v1/listings',
+  tags: ['Listings'],
+  summary: 'The marketplace: open listings of everybody (public)',
+  description:
+    '**No login needed.** Shows the listings that are open for sale (status Active, business on, ' +
+    'commodity on), newest published first. Optional filters: `commodityId`, and `locationId` ' +
+    '(a state, district, block or village: a listing matches when its village is inside). ' +
+    '`pageSize` is 1 to 50. An unknown id gives an empty list. The seller phone is `null` ' +
+    'for a visitor and is sent only when a valid token is given. A wrong or old token is a 401. ' +
+    'There is a generous limit per IP address (429).',
+  security: [{}, { bearerAuth: [] }],
+  request: { query: browseQuerySchema },
+  responses: {
+    200: {
+      description: 'A page of listings',
+      content: { 'application/json': { schema: browseResponseSchema } },
+    },
+    400: errorRef('ValidationError'),
+    401: errorRef('Unauthorized'),
+    429: errorRef('TooManyRequests'),
+    500: errorRef('InternalError'),
+  },
+});
+
+registry.registerPath({
+  method: 'get',
   path: '/api/v1/listings/{id}',
   tags: ['Listings'],
-  summary: 'One listing (owner business only for now)',
+  summary: 'One listing (public when it is open for sale)',
   description:
-    'Only the business that owns the listing can read it. Everyone else, and a made-up id, gets ' +
-    '404. Step 1.7 will open Active listings to everybody.',
-  security: [{ bearerAuth: [] }],
+    '**No login needed** for a listing that is open for sale. The owner business can read its ' +
+    'own listing in any status. For everyone else a Draft, a Cancelled listing, a listing of a ' +
+    'switched-off business or commodity, and a made-up id all give the same 404. `seller.phone` ' +
+    'is `null` for a visitor. `isMine` is true for the owner. A wrong or old token is a 401.',
+  security: [{}, { bearerAuth: [] }],
   request: { params: listingParamsSchema },
   responses: {
     200: {

@@ -19,6 +19,7 @@ export async function lockListing(tx: Tx, id: string) {
 // Everything the answer needs, in one read.
 export const withDetails = {
   commodity: { include: { unit: true } },
+  organisation: true,
   attributes: { include: { attribute: true } },
 } satisfies Prisma.ListingInclude;
 
@@ -66,13 +67,42 @@ export async function findPaths(ids: string[]) {
   return paths;
 }
 
-export async function findPage(where: Prisma.ListingWhereInput, skip: number, take: number) {
+// The villages inside a place (a state, district, block or village; a village is inside itself)
+// that have at least one listing, in ONE query. Only villages with listings are returned, so the
+// answer stays small even for a whole state.
+export async function findListingVillagesInside(placeId: string) {
+  const rows = await prisma.$queryRaw<{ id: string }[]>`
+    WITH RECURSIVE inside AS (
+      SELECT id, 0 AS depth FROM locations WHERE id = ${placeId}::uuid
+      UNION ALL
+      SELECT l.id, i.depth + 1 FROM locations l JOIN inside i ON l."parentId" = i.id
+      WHERE i.depth < 10
+    )
+    SELECT DISTINCT li."locationId" AS id FROM listings li JOIN inside ON inside.id = li."locationId"
+  `;
+  return rows.map((row) => row.id);
+}
+
+type Order = Prisma.ListingOrderByWithRelationInput[];
+
+// Newest first. The id makes the order stable when two listings have the same time.
+export const NEWEST_CREATED: Order = [{ createdAt: 'desc' }, { id: 'desc' }];
+export const NEWEST_PUBLISHED: Order = [
+  { publishedAt: { sort: 'desc', nulls: 'last' } },
+  { id: 'desc' },
+];
+
+export async function findPage(
+  where: Prisma.ListingWhereInput,
+  skip: number,
+  take: number,
+  orderBy: Order = NEWEST_CREATED,
+) {
   const [items, total] = await Promise.all([
     prisma.listing.findMany({
       where,
       include: withDetails,
-      // Newest first. The id makes the order stable when two listings have the same time.
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      orderBy,
       skip,
       take,
     }),

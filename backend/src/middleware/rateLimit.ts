@@ -53,3 +53,12 @@ export const registerLimiter = createLimiter({
   limit: 20,
   keyGenerator: ipOf,
 });
+
+// The public marketplace (list and one listing): 300 requests per 5 minutes for the same IP.
+// It is generous on purpose, because a whole village can share one phone network. The phone number
+// is not in a visitor's answer, so this limit is only about load.
+export const publicLimiter = createLimiter({
+  windowMs: 5 * 60 * 1000,
+  limit: 300,
+  keyGenerator: ipOf,
+});

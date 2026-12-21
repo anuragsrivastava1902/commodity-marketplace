@@ -3,6 +3,7 @@ import type {
   CommodityAttribute,
   Listing,
   ListingAttribute,
+  Organisation,
   Unit,
 } from '../../generated/prisma/client';
 import type { AttributeOption } from '../commodities/commodities.mapper';
@@ -10,14 +11,38 @@ import type { PathItem } from '../organisations/organisations.mapper';
 
 type ListingRow = Listing & {
   commodity: Commodity & { unit: Unit };
+  organisation: Organisation;
   attributes: (ListingAttribute & { attribute: CommodityAttribute })[];
+};
+
+// Who is looking. A visitor has `loggedIn: false`. `organisationId` is the business of a logged-in
+// person (or null). The seller's phone is sent only to a logged-in person (Step 1.7, decision 2).
+export interface Viewer {
+  loggedIn: boolean;
+  organisationId: string | null;
+}
+
+const place = (path: PathItem[]) => {
+  const last = path[path.length - 1];
+  return {
+    id: last.id,
+    name: last.name,
+    nameHi: last.nameHi,
+    type: last.type,
+    path: path.map((item) => ({
+      id: item.id,
+      name: item.name,
+      nameHi: item.nameHi,
+      type: item.type,
+    })),
+  };
 };
 
 // The ONLY way to turn a database listing into something we send out (one shape for every
 // endpoint). It lists the fields one by one, so a new column can never leak by mistake.
-// Decimals become numbers. The unit is the unit of the commodity.
-export function toListing(row: ListingRow, path: PathItem[]) {
-  const place = path[path.length - 1];
+// Decimals become numbers. The unit is the unit of the commodity. `pathOf` gives the place path
+// of a village (state down to the village).
+export function toListing(row: ListingRow, pathOf: (id: string) => PathItem[], viewer: Viewer) {
   const byOrder = [...row.attributes].sort(
     (a, b) =>
       a.attribute.sortOrder - b.attribute.sortOrder ||
@@ -41,18 +66,7 @@ export function toListing(row: ListingRow, path: PathItem[]) {
     quantityTotal: row.quantityTotal.toNumber(),
     quantityAvailable: row.quantityAvailable.toNumber(),
     pricePerUnit: row.pricePerUnit.toNumber(),
-    location: {
-      id: place.id,
-      name: place.name,
-      nameHi: place.nameHi,
-      type: place.type,
-      path: path.map((item) => ({
-        id: item.id,
-        name: item.name,
-        nameHi: item.nameHi,
-        type: item.type,
-      })),
-    },
+    location: place(pathOf(row.locationId)),
     description: row.description,
     attributes: byOrder.map(({ attribute, numberValue, choiceValue }) => {
       const option =
@@ -73,6 +87,14 @@ export function toListing(row: ListingRow, path: PathItem[]) {
         labelHi: option?.labelHi ?? null,
       };
     }),
+    // The business that sells. No ids and no user: a stranger learns only what they need.
+    seller: {
+      name: row.organisation.name,
+      businessType: row.organisation.businessType,
+      phone: viewer.loggedIn ? row.organisation.phone : null,
+      location: place(pathOf(row.organisation.locationId)),
+    },
+    isMine: viewer.organisationId !== null && viewer.organisationId === row.organisationId,
     publishedAt: row.publishedAt,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,

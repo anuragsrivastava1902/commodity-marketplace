@@ -1165,11 +1165,147 @@
           "request": {
             "method": "GET",
             "header": [],
-            "description": "Owner business only for now. Everyone else gets 404.",
+            "description": "Public when the listing is open for sale (Active, business on, commodity on): the seller phone is null without a token. The owner business can read its listing in any status. For everyone else a hidden listing gives 404.",
             "url": {
               "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}",
               "host": ["{{baseUrl}}"],
               "path": ["api", "v1", "listings", "{{listingId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get one listing (public, no login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "No login. Works only for a listing that is open for sale; else 404 (same as a made-up id).",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}"]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Marketplace (public, no login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });\npm.test('A visitor gets no phone', function () { pm.response.json().data.forEach(function (l) { pm.expect(l.seller.phone).to.eql(null); }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "No login needed. Open listings of everybody, newest published first. The seller phone is null without a token.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings?page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Marketplace with filters (public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Both filters are optional. An unknown id gives an empty list.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings?commodityId={{commodityId}}&locationId={{districtId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings"],
+              "query": [
+                {
+                  "key": "commodityId",
+                  "value": "{{commodityId}}"
+                },
+                {
+                  "key": "locationId",
+                  "value": "{{districtId}}",
+                  "description": "A state, district, block or village."
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Marketplace (logged in: with the seller phone)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "With a token the seller phone is sent.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings?page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                }
+              ]
             }
           }
         }

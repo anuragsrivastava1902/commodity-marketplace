@@ -13,11 +13,9 @@ function reject(reason: string): never {
   throw new UnauthorizedError(SAFE_MESSAGE);
 }
 
-// Use on every route that needs a logged-in user. It puts the user on `req.user`.
-// The user is read from the database on every request, so a user who was disabled or
-// deleted after logging in is stopped at once.
-export const requireAuth: RequestHandler = async (req, _res, next) => {
-  const header = req.headers.authorization;
+// Reads the Authorization header and returns the user. Any problem is a 401 with the same safe
+// message. Shared by requireAuth and optionalAuth, so the two can never differ.
+async function userFromHeader(header: string | undefined) {
   if (!header) reject('NO_HEADER');
 
   const [scheme, token, ...rest] = header!.split(' ');
@@ -32,8 +30,23 @@ export const requireAuth: RequestHandler = async (req, _res, next) => {
 
   const user = await getCurrentUser(userId);
   if (!user) reject('USER_MISSING_OR_DISABLED');
+  return user!;
+}
 
-  req.user = user!;
+// Use on every route that needs a logged-in user. It puts the user on `req.user`.
+// The user is read from the database on every request, so a user who was disabled or
+// deleted after logging in is stopped at once.
+export const requireAuth: RequestHandler = async (req, _res, next) => {
+  req.user = await userFromHeader(req.headers.authorization);
+  next();
+};
+
+// For public pages that show more to a logged-in person. With NO Authorization header the
+// request goes on as a visitor (`req.user` stays empty). With a header it is checked exactly like
+// requireAuth, so a wrong or old token is still a 401 (the website then logs the person out).
+export const optionalAuth: RequestHandler = async (req, _res, next) => {
+  if (req.headers.authorization === undefined) return next();
+  req.user = await userFromHeader(req.headers.authorization);
   next();
 };
 

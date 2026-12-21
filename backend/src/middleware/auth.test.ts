@@ -6,7 +6,7 @@ import { createTestUser } from '../../tests/helpers/factories';
 import { env } from '../config/env';
 import { prisma } from '../config/prisma';
 import { signAccessToken } from '../modules/auth/token';
-import { requireAuth, requireRole } from './auth';
+import { optionalAuth, requireAuth, requireRole } from './auth';
 import { errorHandler } from './errorHandler';
 
 // A tiny app with two routes to test the middleware.
@@ -16,6 +16,9 @@ app.get('/private', requireAuth, (req, res) => {
 });
 app.get('/admin-only', requireAuth, requireRole('ADMIN'), (_req, res) => {
   res.json({ ok: true });
+});
+app.get('/maybe', optionalAuth, (req, res) => {
+  res.json({ user: req.user ?? null });
 });
 // Wrong on purpose: requireRole without requireAuth in front of it.
 app.get('/forgot-auth', requireRole('ADMIN'), (_req, res) => {
@@ -159,5 +162,61 @@ describe('requireRole', () => {
     await prisma.user.update({ where: { id: user.id }, data: { systemRole: 'USER' } });
 
     expect((await request(app).get('/admin-only').set(bearer(token))).status).toBe(403);
+  });
+});
+
+describe('optionalAuth', () => {
+  it('lets a visitor (no header) in, with no user', async () => {
+    const res = await request(app).get('/maybe');
+
+    expect(res.status).toBe(200);
+    expect(res.body.user).toBeNull();
+  });
+
+  it('gives the user when the token is good', async () => {
+    const user = await createTestUser({ name: 'Sita Devi' });
+
+    const res = await request(app)
+      .get('/maybe')
+      .set(bearer(signAccessToken(user.id)));
+
+    expect(res.status).toBe(200);
+    expect(res.body.user).toMatchObject({ id: user.id, name: 'Sita Devi' });
+    expect(res.body.user.passwordHash).toBeUndefined();
+  });
+
+  it('is NOT a way around the login: every bad header is the same safe 401 as requireAuth', async () => {
+    const user = await createTestUser();
+    const now = Math.floor(Date.now() / 1000);
+    const good = signAccessToken(user.id);
+
+    const cases: Record<string, Record<string, string>> = {
+      'an empty header': { Authorization: '' },
+      'Basic instead of Bearer': { Authorization: 'Basic abc123' },
+      'only the word Bearer': { Authorization: 'Bearer' },
+      'two tokens': { Authorization: `Bearer ${good} ${good}` },
+      'a made-up token': bearer('abc.def.ghi'),
+      'an expired token': bearer(
+        jwt.sign({ exp: now - 60 }, env.JWT_SECRET, { subject: user.id, algorithm: 'HS256' }),
+      ),
+    };
+
+    for (const [name, headers] of Object.entries(cases)) {
+      const res = await request(app).get('/maybe').set(headers);
+
+      expect(res.status, name).toBe(401);
+      expect(res.body.error, name).toEqual(SAFE);
+    }
+  });
+
+  it('gives 401 for the token of a user who was disabled after login', async () => {
+    const user = await createTestUser();
+    const token = signAccessToken(user.id);
+    await prisma.user.update({ where: { id: user.id }, data: { isActive: false } });
+
+    const res = await request(app).get('/maybe').set(bearer(token));
+
+    expect(res.status).toBe(401);
+    expect(res.body.error).toEqual(SAFE);
   });
 });

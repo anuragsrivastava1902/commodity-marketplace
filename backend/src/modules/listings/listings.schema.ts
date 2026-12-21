@@ -147,6 +147,22 @@ export const listingSchema = z
         labelHi: z.string().nullable(),
       }),
     ),
+    seller: z
+      .object({
+        name: z.string().openapi({ example: 'Shree Ram Dairy' }),
+        businessType: businessTypeSchema,
+        phone: z.string().nullable().openapi({
+          example: '9123456789',
+          description: 'The business phone. `null` for a visitor: only a logged-in person gets it.',
+        }),
+        location: pathItemSchema.extend({
+          path: z.array(pathItemSchema).openapi({ description: 'The village of the business.' }),
+        }),
+      })
+      .openapi({ description: 'The business that sells. No ids.' }),
+    isMine: z.boolean().openapi({
+      description: 'True when the listing belongs to the business of the person who asks.',
+    }),
     publishedAt: z.string().nullable().openapi({ example: '2026-12-21T10:00:00.000Z' }),
     createdAt: z.string().openapi({ example: '2026-12-21T10:00:00.000Z' }),
     updatedAt: z.string().openapi({ example: '2026-12-21T10:00:00.000Z' }),
@@ -205,3 +221,21 @@ export const myListingsQuerySchema = paginationQuerySchema.extend({
 export type MyListingsQuery = z.infer<typeof myListingsQuerySchema>;
 
 export const myListingsResponseSchema = listResponseSchema('MyListingsResponse', listingSchema);
+
+// ---- Query of GET /listings (the public marketplace list) ----
+
+export const browseQuerySchema = paginationQuerySchema.extend({
+  pageSize: z.coerce.number().int().min(1).max(50).default(20).openapi({ example: 20 }),
+  commodityId: z
+    .uuid({ error: 'INVALID' })
+    .optional()
+    .openapi({ description: 'Only this commodity.' }),
+  locationId: z.uuid({ error: 'INVALID' }).optional().openapi({
+    description:
+      'Only listings whose village is inside this place (a state, district, block or village).',
+  }),
+});
+
+export type BrowseQuery = z.infer<typeof browseQuerySchema>;
+
+export const browseResponseSchema = listResponseSchema('MarketplaceResponse', listingSchema);

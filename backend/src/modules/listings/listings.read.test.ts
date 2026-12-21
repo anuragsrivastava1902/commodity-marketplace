@@ -222,10 +222,10 @@ describe('GET /listings/:id', () => {
     expect(res.body.data.listing.attributes[0]).toMatchObject({ key: 'fat_percent', value: 4.5 });
   });
 
-  it('gives 401 without a login', async () => {
+  it('gives a visitor 404 for a Draft (Step 1.7 made open listings public, a Draft stays private)', async () => {
     const { listing } = await posted();
 
-    expect((await send('get', `/listings/${listing.id}`, null)).status).toBe(401);
+    expect((await send('get', `/listings/${listing.id}`, null)).status).toBe(404);
   });
 
   it('gives 404 to another business, to a person with no business, and for a made-up id', async () => {

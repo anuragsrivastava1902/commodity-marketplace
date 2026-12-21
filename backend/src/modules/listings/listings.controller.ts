@@ -1,7 +1,12 @@
 import type { Request, Response } from 'express';
 import { sendSuccess } from '../../utils/response';
 import * as service from './listings.service';
-import type { CreateListingBody, MyListingsQuery, UpdateListingBody } from './listings.schema';
+import type {
+  BrowseQuery,
+  CreateListingBody,
+  MyListingsQuery,
+  UpdateListingBody,
+} from './listings.schema';
 import * as status from './listings.status.service';
 
 const idOf = (req: Request) => (req.validated?.params as { id: string }).id;
@@ -42,6 +47,15 @@ export async function listMyListings(req: Request, res: Response) {
   return sendSuccess(res, listings, 200, meta);
 }
 
+// Public: `req.user` is empty for a visitor.
 export async function getListing(req: Request, res: Response) {
-  return sendSuccess(res, await service.getListing(userOf(req), idOf(req)));
+  return sendSuccess(res, await service.getListing(req.user?.id, idOf(req)));
+}
+
+export async function browseListings(req: Request, res: Response) {
+  const { listings, meta } = await service.browseListings(
+    req.user?.id,
+    req.validated?.query as BrowseQuery,
+  );
+  return sendSuccess(res, listings, 200, meta);
 }

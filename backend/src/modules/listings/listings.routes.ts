@@ -1,7 +1,9 @@
 import { Router } from 'express';
-import { requireAuth } from '../../middleware/auth';
+import { optionalAuth, requireAuth } from '../../middleware/auth';
+import { publicLimiter } from '../../middleware/rateLimit';
 import { validate } from '../../middleware/validate';
 import {
+  browseListings,
   cancelListing,
   createListing,
   getHistory,
@@ -11,6 +13,7 @@ import {
   updateListing,
 } from './listings.controller';
 import {
+  browseQuerySchema,
   createListingBodySchema,
   listingParamsSchema,
   myListingsQuerySchema,
@@ -19,11 +22,26 @@ import {
 
 const router = Router();
 
-// Every route needs a login. A listing belongs to the business of the person; the services
-// check that. There is no delete: a seller cancels a listing instead.
+// Two routes are PUBLIC (a visitor can use them): the marketplace list and one listing. They use
+// optionalAuth, so a logged-in person gets more (the seller's phone). Every other route needs a
+// login. A listing belongs to the business of the person; the services check that. There is no
+// delete: a seller cancels a listing instead.
 // `/mine` must come BEFORE `/:id`, or "mine" would be read as an id.
+router.get(
+  '/',
+  publicLimiter,
+  optionalAuth,
+  validate({ query: browseQuerySchema }),
+  browseListings,
+);
 router.get('/mine', requireAuth, validate({ query: myListingsQuerySchema }), listMyListings);
-router.get('/:id', requireAuth, validate({ params: listingParamsSchema }), getListing);
+router.get(
+  '/:id',
+  publicLimiter,
+  optionalAuth,
+  validate({ params: listingParamsSchema }),
+  getListing,
+);
 router.post('/', requireAuth, validate({ body: createListingBodySchema }), createListing);
 router.put(
   '/:id',
