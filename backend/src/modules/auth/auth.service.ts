@@ -1,6 +1,6 @@
 import { Prisma } from '../../generated/prisma/client';
 import { AccountDisabledError, ConflictError } from '../../utils/errors';
-import { toPublicUser } from './auth.mapper';
+import { toPublicUser, type PublicUser } from './auth.mapper';
 import * as repository from './auth.repository';
 import { logFailedLogin } from './auth.log';
 import type { LoginBody, RegisterBody } from './auth.schema';
@@ -47,4 +47,11 @@ export async function login({ phone, password }: LoginBody) {
   }
 
   return { user: toPublicUser(user), accessToken: signAccessToken(user.id) };
+}
+
+// For the login check on every request. Returns null when the user is gone or disabled.
+export async function getCurrentUser(userId: string): Promise<PublicUser | null> {
+  const user = await repository.findUserById(userId);
+  if (!user || !user.isActive) return null;
+  return toPublicUser(user);
 }

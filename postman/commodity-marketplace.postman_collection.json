@@ -151,6 +151,35 @@
               "path": ["api", "v1", "auth", "login"]
             }
           }
+        },
+        {
+          "name": "Me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns the logged-in user and no password', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.user.phone).to.eql(pm.collectionVariables.get('phone'));",
+                  "  pm.expect(JSON.stringify(body)).to.not.include('passwordHash');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Uses the token saved by Register or Login (the collection sends it as the Bearer token).",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "me"]
+            }
+          }
         }
       ]
     }

@@ -63,3 +63,8 @@ export const authResultSchema = z
   .openapi('AuthResult');
 
 export const authResponseSchema = successResponseSchema('AuthResponse', authResultSchema);
+
+export const meResponseSchema = successResponseSchema(
+  'MeResponse',
+  z.object({ user: publicUserSchema }),
+);

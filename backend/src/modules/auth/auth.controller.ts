@@ -12,3 +12,8 @@ export async function login(req: Request, res: Response) {
   const result = await service.login(req.body);
   return sendSuccess(res, result);
 }
+
+export function me(req: Request, res: Response) {
+  // req.user was set by requireAuth.
+  return sendSuccess(res, { user: req.user });
+}

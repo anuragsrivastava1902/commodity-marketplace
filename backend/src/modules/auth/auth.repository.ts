@@ -5,6 +5,10 @@ export function findUserByPhone(phone: string) {
   return prisma.user.findUnique({ where: { phone } });
 }
 
+export function findUserById(id: string) {
+  return prisma.user.findUnique({ where: { id } });
+}
+
 export function createUser(data: { name: string; phone: string; passwordHash: string }) {
   return prisma.user.create({ data });
 }

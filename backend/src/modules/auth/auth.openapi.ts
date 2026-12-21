@@ -1,6 +1,11 @@
 import { registry } from '../../docs/registry';
 import { errorRef } from '../../docs/shared';
-import { authResponseSchema, loginBodySchema, registerBodySchema } from './auth.schema';
+import {
+  authResponseSchema,
+  loginBodySchema,
+  meResponseSchema,
+  registerBodySchema,
+} from './auth.schema';
 
 registry.registerPath({
   method: 'post',
@@ -50,6 +55,25 @@ registry.registerPath({
     401: errorRef('Unauthorized'),
     403: errorRef('Forbidden'),
     429: errorRef('TooManyRequests'),
+    500: errorRef('InternalError'),
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/auth/me',
+  tags: ['Auth'],
+  summary: 'Who am I?',
+  description:
+    'Returns the logged-in user. Needs the header `Authorization: Bearer <token>` (use the Authorize button). ' +
+    'A missing, wrong or expired token, or a user who was deleted or disabled, all give the same 401.',
+  security: [{ bearerAuth: [] }],
+  responses: {
+    200: {
+      description: 'The logged-in user',
+      content: { 'application/json': { schema: meResponseSchema } },
+    },
+    401: errorRef('Unauthorized'),
     500: errorRef('InternalError'),
   },
 });

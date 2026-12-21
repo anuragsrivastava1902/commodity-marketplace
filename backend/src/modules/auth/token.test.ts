@@ -83,6 +83,16 @@ describe('access token', () => {
     expect(() => verifyAccessToken(token)).toThrow(UnauthorizedError);
   });
 
+  it('refuses a token whose user id is not a UUID', () => {
+    const token = jwt.sign({}, env.JWT_SECRET, {
+      algorithm: 'HS256',
+      subject: 'not-an-id',
+      expiresIn: '1h',
+    });
+
+    expect(() => verifyAccessToken(token)).toThrow(UnauthorizedError);
+  });
+
   it.each(['', 'abc', 'a.b.c', 'Bearer xyz'])('refuses the text "%s"', (text) => {
     expect(() => verifyAccessToken(text)).toThrow(UnauthorizedError);
   });
