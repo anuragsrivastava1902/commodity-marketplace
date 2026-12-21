@@ -1,0 +1,566 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Commodity } from '../api/commodities';
+import type { Listing } from '../api/listings';
+import type { Location, LocationType } from '../api/locations';
+import { clearToken, saveToken } from '../auth/tokenStorage';
+import i18n from '../i18n';
+import { errorResponse, okResponse, renderApp } from '../test/helpers';
+
+const USER = { id: 'u1', name: 'Ramesh Kumar', phone: '9876543210', systemRole: 'USER' };
+const PHONE = '9123456789';
+
+function place(
+  id: string,
+  name: string,
+  type: LocationType,
+  parentId: string | null,
+  nameHi: string | null = null,
+): Location {
+  return { id, name, nameHi, type, parentId, isActive: true };
+}
+
+const PLACES: Location[] = [
+  place('up', 'Uttar Pradesh', 'STATE', null),
+  place('ayodhya', 'Ayodhya', 'DISTRICT', 'up', 'अयोध्या'),
+  place('rudauli', 'Rudauli', 'BLOCK', 'ayodhya'),
+  place('amhata', 'Amhata', 'VILLAGE', 'rudauli', 'अमहटा'),
+  place('bari', 'Bari', 'VILLAGE', 'rudauli'),
+];
+
+const pathOf = (id: string) => {
+  const path: Location[] = [];
+  for (let c = PLACES.find((p) => p.id === id); c; c = PLACES.find((p) => p.id === c?.parentId)) {
+    path.unshift(c);
+  }
+  return path.map((p) => ({ id: p.id, name: p.name, nameHi: p.nameHi, type: p.type }));
+};
+const placeOf = (id: string) => {
+  const path = pathOf(id);
+  return { ...path[path.length - 1], path };
+};
+
+const MILK = {
+  id: 'milk',
+  code: 'MILK',
+  name: 'Milk',
+  nameHi: 'दूध',
+  isActive: true,
+  unit: { id: 'ul', name: 'Litre', nameHi: 'लीटर', symbol: 'L', isActive: true },
+  attributes: [],
+} as Commodity;
+const WHEAT = { ...MILK, id: 'wheat', code: 'WHEAT', name: 'Wheat', nameHi: null } as Commodity;
+
+const value = (key: string, name: string, v: number, unitLabel: string | null = '%') => ({
+  key,
+  name,
+  nameHi: null,
+  type: 'NUMBER' as const,
+  unitLabel,
+  value: v,
+  label: null,
+  labelHi: null,
+});
+
+function makeListing(id: string, extra: Partial<Listing> = {}): Listing {
+  return {
+    id,
+    status: 'ACTIVE',
+    commodity: { id: 'milk', code: 'MILK', name: 'Milk', nameHi: 'दूध' },
+    unit: { name: 'Litre', nameHi: 'लीटर', symbol: 'L' },
+    quantityTotal: 25,
+    quantityAvailable: 20,
+    pricePerUnit: 52.5,
+    location: placeOf('amhata'),
+    description: null,
+    attributes: [value('fat_percent', 'Fat %', 4.5)],
+    seller: {
+      name: 'Shree Ram Dairy',
+      businessType: 'DAIRY',
+      phone: null,
+      location: placeOf('bari'),
+    },
+    isMine: false,
+    publishedAt: '2026-12-21T10:00:00.000Z',
+    createdAt: '2026-12-21T10:00:00.000Z',
+    updatedAt: '2026-12-21T10:00:00.000Z',
+    ...extra,
+  };
+}
+
+interface Options {
+  listings?: Listing[];
+  loggedIn?: boolean;
+  onMarket?: (query: URLSearchParams) => Response | null;
+  commodities?: Commodity[] | Error;
+}
+
+// A fake server for the marketplace pages. It gives the phone only when a token is sent.
+function fakeServer(options: Options = {}) {
+  const listings = options.listings ?? [];
+  const calls: string[] = [];
+  const marketQueries: URLSearchParams[] = [];
+  const oneCalls: Array<{ id: string; auth: string | null }> = [];
+  const fake = vi.fn(async (url: string, init?: RequestInit) => {
+    const address = new URL(url, 'http://x');
+    const path = address.pathname.replace('/api/v1', '');
+    const method = init?.method ?? 'GET';
+    const headers = (init?.headers ?? {}) as Record<string, string>;
+    calls.push(`${method} ${path}`);
+    if (path === '/auth/me') return okResponse({ user: USER });
+    if (path === '/auth/login' && method === 'POST') {
+      saveToken('new-token');
+      return okResponse({ user: USER, accessToken: 'new-token' });
+    }
+    if (path === '/commodities') {
+      if (options.commodities instanceof Error) throw options.commodities;
+      return okResponse(options.commodities ?? [MILK, WHEAT]);
+    }
+    if (path.startsWith('/locations')) {
+      const one = path.match(/^\/locations\/([^/]+)$/);
+      if (one) {
+        const found = PLACES.find((p) => p.id === one[1]);
+        return found
+          ? okResponse({ location: found, path: pathOf(found.id) })
+          : errorResponse(404, 'NOT_FOUND');
+      }
+      const parentId = address.searchParams.get('parentId');
+      return okResponse(
+        PLACES.filter((p) => (parentId ? p.parentId === parentId : p.type === 'STATE')),
+      );
+    }
+    const withPhone = (l: Listing): Listing =>
+      headers.Authorization ? { ...l, seller: { ...l.seller, phone: PHONE } } : l;
+    if (path === '/listings') {
+      marketQueries.push(address.searchParams);
+      const custom = options.onMarket?.(address.searchParams);
+      if (custom) return custom;
+      const commodity = address.searchParams.get('commodityId');
+      const place = address.searchParams.get('locationId');
+      const page = Number(address.searchParams.get('page') ?? 1);
+      const size = Number(address.searchParams.get('pageSize') ?? 20);
+      const found = listings.filter(
+        (l) =>
+          (!commodity || l.commodity.id === commodity) &&
+          (!place || l.location.path.some((p) => p.id === place)),
+      );
+      return okResponse(found.slice((page - 1) * size, page * size).map(withPhone), {
+        page,
+        pageSize: size,
+        total: found.length,
+      });
+    }
+    const one = path.match(/^\/listings\/([^/]+)$/);
+    if (one) {
+      oneCalls.push({ id: one[1], auth: headers.Authorization ?? null });
+      const found = listings.find((l) => l.id === one[1]);
+      return found ? okResponse({ listing: withPhone(found) }) : errorResponse(404, 'NOT_FOUND');
+    }
+    throw new Error(`Unexpected call: ${method} ${path}`);
+  });
+  vi.stubGlobal('fetch', fake);
+  if (options.loggedIn) saveToken('saved-token');
+  else clearToken();
+  return { fake, calls, marketQueries, oneCalls };
+}
+
+const box = (name: string) => screen.getByRole('combobox', { name });
+const cards = () => within(screen.getByRole('main')).findAllByRole('listitem');
+
+async function chooseVillage() {
+  await waitFor(() => expect(box('State')).toBeEnabled());
+  await userEvent.selectOptions(box('State'), 'Uttar Pradesh');
+  await waitFor(() => expect(box('District')).toBeEnabled());
+  await userEvent.selectOptions(box('District'), 'Ayodhya');
+}
+
+afterEach(async () => {
+  await i18n.changeLanguage('en');
+  clearToken();
+});
+
+describe('Marketplace list (S4)', () => {
+  it('shows the listings to a visitor with no login request at all', async () => {
+    const server = fakeServer({
+      listings: [
+        makeListing('l1'),
+        makeListing('l2', {
+          commodity: { id: 'wheat', code: 'WHEAT', name: 'Wheat', nameHi: null },
+          unit: { name: 'Quintal', nameHi: null, symbol: 'q' },
+          quantityAvailable: 3,
+          pricePerUnit: 2100,
+        }),
+      ],
+    });
+    renderApp('/marketplace');
+
+    const found = await cards();
+    expect(found).toHaveLength(2);
+    expect(within(found[0]).getByRole('heading', { name: 'Milk' })).toBeInTheDocument();
+    expect(within(found[0]).getByText(/20 L available · ₹52.5 per L/)).toBeInTheDocument();
+    expect(within(found[0]).getByText('Fat %: 4.5 %')).toBeInTheDocument();
+    expect(within(found[0]).getByText('Amhata, Rudauli, Ayodhya')).toBeInTheDocument();
+    expect(within(found[0]).getByText('Seller: Shree Ram Dairy')).toBeInTheDocument();
+    expect(within(found[0]).getByRole('link', { name: 'View Milk' })).toHaveAttribute(
+      'href',
+      '/marketplace/l1',
+    );
+    expect(within(found[1]).getByText(/3 q available · ₹2100 per q/)).toBeInTheDocument();
+    expect(screen.getByText('Showing 2 of 2')).toBeInTheDocument();
+    expect(server.calls.some((c) => c.includes('/auth/'))).toBe(false);
+  });
+
+  it('shows no phone number in the list, not even for a logged-in person', async () => {
+    fakeServer({ listings: [makeListing('l1')], loggedIn: true });
+    renderApp('/marketplace');
+    await cards();
+
+    expect(document.body.textContent).not.toContain(PHONE);
+  });
+
+  it('shows only the first three quality values and "+ n more"', async () => {
+    fakeServer({
+      listings: [
+        makeListing('l1', {
+          attributes: [
+            value('a', 'Fat %', 4.5),
+            value('b', 'SNF %', 8.5),
+            value('c', 'Water %', 1),
+            value('d', 'Protein %', 3),
+          ],
+        }),
+      ],
+    });
+    renderApp('/marketplace');
+
+    const card = (await cards())[0];
+    expect(
+      within(card).getByText(/Fat %: 4.5 % · SNF %: 8.5 % · Water %: 1 % · \+ 1 more/),
+    ).toBeInTheDocument();
+    expect(within(card).queryByText(/Protein/)).not.toBeInTheDocument();
+  });
+
+  it('filters by commodity and keeps the filter in the address', async () => {
+    const server = fakeServer({
+      listings: [
+        makeListing('l1'),
+        makeListing('l2', {
+          commodity: { id: 'wheat', code: 'WHEAT', name: 'Wheat', nameHi: null },
+        }),
+      ],
+    });
+    renderApp('/marketplace');
+    await cards();
+    await waitFor(() => expect(within(box('Commodity')).getAllByRole('option')).toHaveLength(3));
+
+    await userEvent.selectOptions(box('Commodity'), 'Wheat');
+
+    await waitFor(async () => expect(await cards()).toHaveLength(1));
+    expect(server.marketQueries.at(-1)?.get('commodityId')).toBe('wheat');
+    expect(box('Commodity')).toHaveValue('wheat');
+    expect(screen.getByRole('button', { name: 'Clear filters' })).toBeInTheDocument();
+  });
+
+  it('filters by place (the deepest chosen place is sent) and by both together', async () => {
+    const server = fakeServer({
+      listings: [
+        makeListing('l1'),
+        makeListing('l2', { location: placeOf('bari') }),
+        makeListing('l3', {
+          location: placeOf('bari'),
+          commodity: { id: 'wheat', code: 'WHEAT', name: 'Wheat', nameHi: null },
+        }),
+      ],
+    });
+    renderApp('/marketplace');
+    await cards();
+    await waitFor(() => expect(within(box('Commodity')).getAllByRole('option')).toHaveLength(3));
+
+    await chooseVillage();
+    await waitFor(() => expect(server.marketQueries.at(-1)?.get('locationId')).toBe('ayodhya'));
+    await userEvent.selectOptions(box('Commodity'), 'Milk');
+    await waitFor(() => expect(server.marketQueries.at(-1)?.get('commodityId')).toBe('milk'));
+
+    expect(server.marketQueries.at(-1)?.get('locationId')).toBe('ayodhya');
+    await waitFor(async () => expect(await cards()).toHaveLength(2));
+  });
+
+  it('applies the filters that are in the address when the page opens', async () => {
+    const server = fakeServer({
+      listings: [
+        makeListing('l1'),
+        makeListing('l2', {
+          commodity: { id: 'wheat', code: 'WHEAT', name: 'Wheat', nameHi: null },
+        }),
+      ],
+    });
+    renderApp('/marketplace?commodity=wheat&place=amhata');
+
+    await waitFor(() => expect(server.marketQueries.length).toBeGreaterThan(0));
+    expect(server.marketQueries[0].get('commodityId')).toBe('wheat');
+    expect(server.marketQueries[0].get('locationId')).toBe('amhata');
+    // The boxes are filled from the address.
+    await waitFor(() => expect(box('Village')).toHaveValue('amhata'));
+    await waitFor(() => expect(box('Commodity')).toHaveValue('wheat'));
+  });
+
+  it('Clear filters removes both filters and asks for all listings again', async () => {
+    const server = fakeServer({ listings: [makeListing('l1')] });
+    renderApp('/marketplace?commodity=milk&place=ayodhya');
+    await cards();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+
+    await waitFor(() => {
+      const last = server.marketQueries.at(-1)!;
+      expect(last.get('commodityId')).toBeNull();
+      expect(last.get('locationId')).toBeNull();
+    });
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
+  });
+
+  it('has no Clear filters button when no filter is chosen', async () => {
+    fakeServer({ listings: [makeListing('l1')] });
+    renderApp('/marketplace');
+    await cards();
+
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
+  });
+
+  it('Show more adds the next page below the first one', async () => {
+    const many = Array.from({ length: 14 }, (_, i) => makeListing(`l${i}`));
+    const server = fakeServer({ listings: many });
+    renderApp('/marketplace');
+
+    expect(await cards()).toHaveLength(12);
+    expect(screen.getByText('Showing 12 of 14')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Show more' }));
+
+    await waitFor(async () => expect(await cards()).toHaveLength(14));
+    expect(screen.getByText('Showing 14 of 14')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument();
+    expect(server.marketQueries.map((q) => q.get('page'))).toEqual(['1', '2']);
+  });
+
+  it('shows the right empty text: no listings at all, and nothing for this filter', async () => {
+    fakeServer({ listings: [] });
+    renderApp('/marketplace');
+    expect(
+      await screen.findByText('No one has posted stock yet. Please check again later.'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the filter hint in the empty state when a filter is on', async () => {
+    fakeServer({ listings: [makeListing('l1')] });
+    renderApp('/marketplace?commodity=wheat');
+
+    expect(await screen.findByText('No listings found')).toBeInTheDocument();
+    expect(
+      screen.getByText('Try another commodity or place, or clear the filters.'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows an error with Try again, and the page works after it', async () => {
+    let fail = true;
+    fakeServer({
+      listings: [makeListing('l1')],
+      onMarket: () => (fail ? errorResponse(500, 'INTERNAL_ERROR') : null),
+    });
+    renderApp('/marketplace');
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    fail = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await cards()).toHaveLength(1);
+  });
+
+  it('still shows the list when the commodity filter cannot be loaded', async () => {
+    fakeServer({ listings: [makeListing('l1')], commodities: new Error('network') });
+    renderApp('/marketplace');
+
+    expect(await cards()).toHaveLength(1);
+    expect(within(box('Commodity')).getAllByRole('option')).toHaveLength(1);
+  });
+
+  it('shows the same page to a logged-in person', async () => {
+    const server = fakeServer({ listings: [makeListing('l1')], loggedIn: true });
+    renderApp('/marketplace');
+
+    expect(await cards()).toHaveLength(1);
+    expect(server.calls).toContain('GET /auth/me');
+  });
+
+  it('shows names in Hindi when Hindi is chosen', async () => {
+    fakeServer({ listings: [makeListing('l1')] });
+    await i18n.changeLanguage('hi');
+    renderApp('/marketplace');
+
+    const card = (await cards())[0];
+    expect(within(card).getByRole('heading', { name: 'दूध' })).toBeInTheDocument();
+    expect(within(card).getByText('अमहटा, Rudauli, अयोध्या')).toBeInTheDocument();
+    expect(within(card).getByText(/20 लीटर|20 L उपलब्ध/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'बाज़ार', level: 1 })).toBeInTheDocument();
+    expect(within(box('वस्तु')).getByRole('option', { name: 'दूध' })).toBeInTheDocument();
+  });
+});
+
+describe('Marketplace listing page (S5)', () => {
+  it('shows the details and the seller to a visitor, with no phone anywhere and a Log in button', async () => {
+    fakeServer({
+      listings: [
+        makeListing('l1', {
+          description: 'Fresh every morning',
+          attributes: [value('fat_percent', 'Fat %', 4.5), value('snf', 'SNF %', 8.5)],
+        }),
+      ],
+    });
+    renderApp('/marketplace/l1');
+
+    expect(await screen.findByRole('heading', { name: 'Milk', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText(/20 L available · ₹52.5 per L/)).toBeInTheDocument();
+    expect(screen.getByText(/Village of the stock: Amhata, Rudauli, Ayodhya/)).toBeInTheDocument();
+    expect(screen.getByText('Fresh every morning')).toBeInTheDocument();
+    expect(screen.getByText('4.5 %')).toBeInTheDocument();
+    expect(screen.getByText('8.5 %')).toBeInTheDocument();
+    expect(screen.getByText(/^Published on .*2026/)).toBeInTheDocument();
+    expect(screen.getByText('Shree Ram Dairy')).toBeInTheDocument();
+    expect(screen.getByText('Dairy')).toBeInTheDocument();
+    expect(screen.getByText(/Village of the seller: Bari, Rudauli, Ayodhya/)).toBeInTheDocument();
+    expect(screen.getByText('Log in to see the phone number.')).toBeInTheDocument();
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Log in' })).toHaveAttribute(
+      'href',
+      '/login',
+    );
+    expect(document.body.textContent).not.toContain(PHONE);
+    expect(document.querySelector('a[href^="tel:"]')).toBeNull();
+    expect(document.title).toBe('Milk | Village Commodity Marketplace');
+  });
+
+  it('shows the phone with a Call link to a logged-in person, and no Log in button', async () => {
+    const server = fakeServer({ listings: [makeListing('l1')], loggedIn: true });
+    renderApp('/marketplace/l1');
+
+    expect(await screen.findByText(`+91 ${PHONE}`)).toBeInTheDocument();
+    const call = screen.getByRole('link', { name: `Call +91 ${PHONE}` });
+    expect(call).toHaveAttribute('href', `tel:+91${PHONE}`);
+    expect(
+      within(screen.getByRole('main')).queryByRole('link', { name: 'Log in' }),
+    ).not.toBeInTheDocument();
+    // A logged-in person is NOT first treated as a visitor: one request, with the token.
+    expect(server.oneCalls).toEqual([{ id: 'l1', auth: 'Bearer saved-token' }]);
+  });
+
+  it('a visitor logs in from the page and comes back to the same listing, now with the phone', async () => {
+    fakeServer({ listings: [makeListing('l1')] });
+    renderApp('/marketplace/l1');
+    await screen.findByText('Log in to see the phone number.');
+    await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Log in' }));
+
+    await userEvent.type(await screen.findByLabelText('Mobile number'), '9876543210');
+    await userEvent.type(screen.getByLabelText('Password'), 'Secret@123');
+    await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+
+    expect(await screen.findByRole('heading', { name: 'Milk', level: 1 })).toBeInTheDocument();
+    expect(await screen.findByText(`+91 ${PHONE}`)).toBeInTheDocument();
+    expect(screen.queryByText('Log in to see the phone number.')).not.toBeInTheDocument();
+  });
+
+  it('shows "This is your listing" with a Manage link instead of the seller box', async () => {
+    fakeServer({ listings: [makeListing('l1', { isMine: true })], loggedIn: true });
+    renderApp('/marketplace/l1');
+
+    expect(await screen.findByText('This is your listing.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Manage this listing' })).toHaveAttribute(
+      'href',
+      '/listings/l1',
+    );
+    expect(screen.queryByText('Shree Ram Dairy')).not.toBeInTheDocument();
+  });
+
+  it('shows a friendly page when the listing is not found, with a link back', async () => {
+    fakeServer({ listings: [] });
+    renderApp('/marketplace/nope');
+
+    expect(await screen.findByRole('heading', { name: 'Listing not found' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to the marketplace' })).toHaveAttribute(
+      'href',
+      '/marketplace',
+    );
+  });
+
+  it('shows an error with Try again when loading fails', async () => {
+    let fail = true;
+    const server = fakeServer({ listings: [makeListing('l1')] });
+    const original = server.fake.getMockImplementation()!;
+    server.fake.mockImplementation(async (url: string, init?: RequestInit) =>
+      fail && url.includes('/listings/l1')
+        ? errorResponse(500, 'INTERNAL_ERROR')
+        : original(url, init),
+    );
+    renderApp('/marketplace/l1');
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    fail = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { name: 'Milk', level: 1 })).toBeInTheDocument();
+  });
+
+  it('shows a description with HTML as plain text and runs nothing', async () => {
+    const evil = '<script>window.__hacked = true</script><b>bold</b>';
+    fakeServer({ listings: [makeListing('l1', { description: evil })] });
+    renderApp('/marketplace/l1');
+
+    expect(await screen.findByText(evil, { exact: false })).toBeInTheDocument();
+    expect(document.querySelector('main script')).toBeNull();
+    expect(document.querySelector('main b')).toBeNull();
+    expect((window as unknown as { __hacked?: boolean }).__hacked).toBeUndefined();
+  });
+
+  it('shows a value whose option was removed later with its saved value', async () => {
+    fakeServer({
+      listings: [
+        makeListing('l1', {
+          attributes: [
+            {
+              key: 'milk_type',
+              name: 'Milk type',
+              nameHi: null,
+              type: 'CHOICE',
+              unitLabel: null,
+              value: 'camel',
+              label: null,
+              labelHi: null,
+            },
+          ],
+        }),
+      ],
+    });
+    renderApp('/marketplace/l1');
+
+    expect(await screen.findByText('camel')).toBeInTheDocument();
+  });
+
+  it('Back to the marketplace keeps the filters the person came with', async () => {
+    fakeServer({ listings: [makeListing('l1')] });
+    renderApp('/marketplace?commodity=milk');
+    await userEvent.click(await screen.findByRole('link', { name: 'View Milk' }));
+
+    const back = await screen.findByRole('link', { name: 'Back to the marketplace' });
+    expect(back).toHaveAttribute('href', '/marketplace?commodity=milk');
+  });
+
+  it('shows the page in Hindi', async () => {
+    fakeServer({ listings: [makeListing('l1')] });
+    await i18n.changeLanguage('hi');
+    renderApp('/marketplace/l1');
+
+    expect(await screen.findByRole('heading', { name: 'दूध', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText('फ़ोन नंबर देखने के लिए लॉग इन करें।')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('main')).getByRole('link', { name: 'लॉग इन' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'बाज़ार पर वापस जाएँ' })).toBeInTheDocument();
+    expect(screen.getByText('विक्रेता')).toBeInTheDocument();
+  });
+});

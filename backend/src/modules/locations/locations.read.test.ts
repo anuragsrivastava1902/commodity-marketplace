@@ -63,9 +63,23 @@ async function makeTree() {
 }
 
 describe('GET /api/v1/locations', () => {
-  it('needs a login', async () => {
-    expect((await list(null)).status).toBe(401);
+  it('is public (a visitor needs it for the marketplace filter), but a wrong token is 401', async () => {
+    await makeTree();
+
+    expect((await list(null)).status).toBe(200);
     expect((await list('Bearer not-a-token')).status).toBe(401);
+  });
+
+  it('shows a visitor no switched-off place, even with includeInactive', async () => {
+    const t = await makeTree();
+    await prisma.location.update({ where: { id: t.bari.id }, data: { isActive: false } });
+
+    const res = await request(app).get(
+      `/api/v1/locations?parentId=${t.rudauli.id}&includeInactive=true`,
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.map((p: { id: string }) => p.id)).not.toContain(t.bari.id);
   });
 
   it('gives the states when there is no parentId (an empty parentId too)', async () => {
@@ -200,10 +214,11 @@ describe('GET /api/v1/locations', () => {
 });
 
 describe('GET /api/v1/locations/:id', () => {
-  it('needs a login', async () => {
+  it('is public, but a wrong token is 401', async () => {
     const t = await makeTree();
 
-    expect((await getOne(null, t.up.id)).status).toBe(401);
+    expect((await getOne(null, t.up.id)).status).toBe(200);
+    expect((await getOne('Bearer not-a-token', t.up.id)).status).toBe(401);
   });
 
   it('gives the full path for a village, a district and a state', async () => {
@@ -354,8 +369,9 @@ describe('locations documentation', () => {
     const one = paths['/api/v1/locations/{id}']?.get;
 
     expect(list?.tags).toContain('Locations');
-    expect(list?.security).toEqual([{ bearerAuth: [] }]);
-    expect(one?.security).toEqual([{ bearerAuth: [] }]);
+    // Both are public (a token is optional).
+    expect(list?.security).toEqual([{}, { bearerAuth: [] }]);
+    expect(one?.security).toEqual([{}, { bearerAuth: [] }]);
     expect(Object.keys(list?.responses ?? {})).toEqual(
       expect.arrayContaining(['200', '400', '401', '404', '429', '500']),
     );

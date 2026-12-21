@@ -118,7 +118,8 @@ describe('menu', () => {
   it('shows Home, Marketplace, Sell, My account and Log out when logged in', async () => {
     saveToken('saved-token');
     mockFetch(okResponse({ user: USER }));
-    renderApp('/marketplace');
+    // The account page makes no other request (the marketplace page does, and would use up the fake).
+    renderApp('/account');
 
     expect(await within(menu()).findByRole('link', { name: 'My account' })).toBeInTheDocument();
     const links = within(menu()).getAllByRole('link');

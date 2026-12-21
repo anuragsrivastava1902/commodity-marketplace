@@ -171,6 +171,13 @@ function makeListing(id: string, extra: Partial<Listing> = {}): Listing {
         labelHi: 'गाय',
       },
     ],
+    seller: {
+      name: 'Shree Ram Dairy',
+      businessType: 'DAIRY',
+      phone: '9123456789',
+      location: placeOf('amhata'),
+    },
+    isMine: true,
     publishedAt: null,
     createdAt: '2026-12-21T10:00:00.000Z',
     updatedAt: '2026-12-21T10:00:00.000Z',

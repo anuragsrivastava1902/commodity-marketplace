@@ -43,6 +43,15 @@ export interface Listing {
   location: PlaceItem & { path: PlaceItem[] };
   description: string | null;
   attributes: ListingValue[];
+  // The business that sells. `phone` is null for a visitor: only a logged-in person gets it.
+  seller: {
+    name: string;
+    businessType: BusinessType;
+    phone: string | null;
+    location: PlaceItem & { path: PlaceItem[] };
+  };
+  // True when the listing belongs to the business of the person who asks.
+  isMine: boolean;
   publishedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -132,5 +141,22 @@ export async function getMyListings(
   const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
   if (status.length > 0) query.set('status', status.join(','));
   const { data, meta } = await request<Listing[]>(`/listings/mine?${query.toString()}`, { signal });
+  return { listings: data, meta: meta ?? { page, pageSize, total: data.length } };
+}
+
+// The public marketplace: open listings of everybody, newest published first. No login needed.
+export async function getMarketplace(
+  {
+    page,
+    pageSize,
+    commodityId,
+    locationId,
+  }: { page: number; pageSize: number; commodityId?: string; locationId?: string },
+  signal?: AbortSignal,
+): Promise<ListingsPage> {
+  const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+  if (commodityId) query.set('commodityId', commodityId);
+  if (locationId) query.set('locationId', locationId);
+  const { data, meta } = await request<Listing[]>(`/listings?${query.toString()}`, { signal });
   return { listings: data, meta: meta ?? { page, pageSize, total: data.length } };
 }

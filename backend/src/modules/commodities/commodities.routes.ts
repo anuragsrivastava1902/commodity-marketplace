@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { requireAuth, requireRole } from '../../middleware/auth';
+import { optionalAuth, requireAuth, requireRole } from '../../middleware/auth';
+import { publicLimiter } from '../../middleware/rateLimit';
 import { validate } from '../../middleware/validate';
 import {
   createAttribute,
@@ -21,8 +22,10 @@ import {
 
 const router = Router();
 
-// Any logged in person may read commodities (the website builds forms from them).
-router.get('/', requireAuth, validate({ query: listQuerySchema }), listCommodities);
+// The LIST is public: a visitor needs it for the "commodity" filter of the marketplace (Step 1.7).
+// It holds only names, units and quality rules. A switched-off commodity is shown only to an admin
+// with `includeInactive` (a visitor is not an admin). One commodity still needs a login.
+router.get('/', publicLimiter, optionalAuth, validate({ query: listQuerySchema }), listCommodities);
 router.get('/:id', requireAuth, validate({ params: commodityParamsSchema }), getCommodity);
 
 // Only admins add and change commodities. There is no delete: a commodity is switched off instead.

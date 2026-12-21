@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { requireAuth, requireRole } from '../../middleware/auth';
+import { optionalAuth, requireAuth, requireRole } from '../../middleware/auth';
+import { publicLimiter } from '../../middleware/rateLimit';
 import { validate } from '../../middleware/validate';
 import { createLocation, getLocation, listLocations, updateLocation } from './locations.controller';
 import {
@@ -11,9 +12,23 @@ import {
 
 const router = Router();
 
-// Any logged in user may read places (the website needs them for dropdowns).
-router.get('/', requireAuth, validate({ query: listLocationsQuerySchema }), listLocations);
-router.get('/:id', requireAuth, validate({ params: locationParamsSchema }), getLocation);
+// Reading places is PUBLIC: a visitor needs them for the place filter of the marketplace
+// (Step 1.7). Place names are public geography. A switched-off place is shown only to an admin
+// with `includeInactive`. A wrong token is still a 401. Writing needs an admin (below).
+router.get(
+  '/',
+  publicLimiter,
+  optionalAuth,
+  validate({ query: listLocationsQuerySchema }),
+  listLocations,
+);
+router.get(
+  '/:id',
+  publicLimiter,
+  optionalAuth,
+  validate({ params: locationParamsSchema }),
+  getLocation,
+);
 
 // Only admins add and change places. There is no delete: a place is switched off instead.
 router.post(

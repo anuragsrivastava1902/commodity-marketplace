@@ -93,8 +93,18 @@ describe('GET /units', () => {
 });
 
 describe('GET /commodities', () => {
-  it('needs a login', async () => {
-    expect((await get('/commodities', null)).status).toBe(401);
+  it('is public (a visitor needs it for the marketplace filter), but a wrong token is 401', async () => {
+    expect((await get('/commodities', null)).status).toBe(200);
+    expect((await get('/commodities', 'Bearer nope')).status).toBe(401);
+  });
+
+  it('shows a visitor only the switched-on commodities, even with includeInactive', async () => {
+    const off = await createTestCommodity({ name: 'Zzz Off', code: 'ZZZ_OFF', isActive: false });
+
+    const res = await get('/commodities?includeInactive=true', null);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.map((c: { id: string }) => c.id)).not.toContain(off.id);
   });
 
   it('gives the starter data with the right unit and attributes in the right order', async () => {
@@ -309,7 +319,11 @@ describe('Swagger for units and commodities', () => {
     ] as const) {
       const op = paths[url]?.get;
       expect(op?.tags, url).toContain('Commodities');
-      expect(op?.security, url).toEqual([{ bearerAuth: [] }]);
+      // The commodity LIST is public too (a visitor may call it, a token is optional).
+      const isPublicList = url === '/api/v1/commodities';
+      expect(op?.security, url).toEqual(
+        isPublicList ? [{}, { bearerAuth: [] }] : [{ bearerAuth: [] }],
+      );
       expect(Object.keys(op?.responses ?? {}), url).toEqual(expect.arrayContaining([...errors]));
     }
   });

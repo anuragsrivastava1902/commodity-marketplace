@@ -54,8 +54,9 @@ registry.registerPath({
     'Sorted by name, letter case ignored. Each commodity has its one `unit` and its `attributes` ' +
     'in `sortOrder` (then name). The "Post stock" form is built from them. Things that are ' +
     'switched off are hidden, except for an admin who sends `includeInactive=true`. `min` and ' +
-    '`max` are numbers.',
-  security: [{ bearerAuth: [] }],
+    '`max` are numbers. **No login needed** (the marketplace filter uses it); a wrong or old token ' +
+    'is still a 401.',
+  security: [{}, { bearerAuth: [] }],
   request: { query: listQuerySchema },
   responses: {
     200: {

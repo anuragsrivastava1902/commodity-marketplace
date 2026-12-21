@@ -229,7 +229,7 @@ Each step has: **what we do** and **how we know it is done**.
 
 ---
 
-### Phase 1 — Core platform (replaces the old lost features and generalises them)
+### Phase 1 — Core platform (replaces the old lost features and generalises them) — **Done**
 
 **Step 1.1 — Auth module** _(old features F01, F02)_
 
@@ -251,7 +251,7 @@ Each step has: **what we do** and **how we know it is done**.
 **Step 1.3 — Locations**
 
 - Location tree table (state, district, block, village) and a seed of **Ayodhya district, Uttar Pradesh** (11 blocks and 835 gram panchayats): `npm run db:seed:locations`.
-- `GET /locations?parentId=` for dropdowns and `GET /locations/:id` with the full path; admins add (`POST`) and change (`PUT`) places. Places are switched off, never deleted.
+- `GET /locations?parentId=` for dropdowns and `GET /locations/:id` with the full path (both public since Step 1.7, for the marketplace place filter); admins add (`POST`) and change (`PUT`) places. Places are switched off, never deleted.
 - Frontend: the reusable `LocationPicker` ("State → District → Block → Village", English and Hindi names) and the admin page `/admin/locations`.
 
 **Step 1.4 — My business (organisations)**
@@ -266,7 +266,7 @@ Each step has: **what we do** and **how we know it is done**.
 
 - Admin can create/edit/disable commodities, units and commodity attributes.
 - Seed: Milk (Fat %, SNF %, density, milk type: cow/buffalo/mixed) and a few others (Wheat, Rice, Mustard, Garlic, Potato).
-- `GET /commodities` (public to logged-in users), admin-only create/update.
+- `GET /commodities` (the list is public, because the marketplace filter needs it; one commodity needs a login), admin-only create/update.
 - Frontend: admin screen `/admin/commodities` to manage units, commodities and their attributes. **Done.** (Milk density was left out for now; an admin can add it from the screen.)
 
 **Step 1.6 — Listings** _(old features F05, F06)_
@@ -280,17 +280,23 @@ Each step has: **what we do** and **how we know it is done**.
 
 **Step 1.7 — Marketplace browse** _(old feature F06)_
 
-- `GET /listings` shows Active listings from everyone, newest first, paginated.
-- Listing detail page with seller info.
-- Done when: a buyer account sees listings of different commodities.
+- `GET /listings` shows the listings that are **open for sale** (Active or Partly sold, business on, commodity on) from everyone, **newest published first**, in pages of up to 50. Filters: `commodityId` and `locationId` (a state, district, block or village). **No login needed.**
+- `GET /listings/:id` is public for an open listing. A Draft, Cancelled, Sold, switched-off business or switched-off commodity gives the same 404 as a made-up id. The owner still reads their own in any status.
+- The seller's **phone is sent only to logged-in people**. A visitor gets `phone: null`, sees "Log in to see the phone number", and comes back to the same listing after the login.
+- `GET /commodities` and `GET /locations` became public (read only), so a visitor can use the filters.
+- Website: `/marketplace` (list, two filters kept in the address, **Show more**) and `/marketplace/:id` (the listing, the seller box, Call button, "This is your listing" for the owner).
+- Done when: a buyer account sees listings of different commodities. **Done.**
+- How it ended up: no new database index was needed (checked with 100,000 listings: the existing status index is used and a deep page takes 18 ms). Quality filters and sorting by price are not included (later).
 
 **Phase 1 finish line (from the PRD):**
 
-- Admin can manage commodities. ✔
-- Sellers can list different commodities. ✔
-- Buyers can view listings across commodities. ✔
-- Milk fields are configured data, not code. ✔
-- Swagger + Postman collection cover every endpoint. ✔
+- Admin can manage commodities. ✔ (`/admin/commodities`; the admin tests in `commodities.write.test.ts` and `attributes.write.test.ts`)
+- Sellers can list different commodities. ✔ (the same Post stock form for Milk and Wheat; `listings.*.test.ts`)
+- Buyers can view listings across commodities. ✔ (`/marketplace`, filter by commodity; `listings.browse.test.ts`, `Marketplace.test.tsx`)
+- Milk fields are configured data, not code. ✔ (Fat %, SNF % and milk type are rows in `CommodityAttribute`; the form and the listing page read them)
+- Swagger + Postman collection cover every endpoint. ✔ (a test checks that every route is in Swagger; Postman has every request)
+- Phone numbers are stored in one format and are unique. ✔ (10 digits, first digit 5 to 9; `phone` is `@unique` in `schema.prisma`; `+91` is shown on screen only)
+- The place for OTP exists. ✔ (`authenticators/password.authenticator.ts`: how a person proves who they are is one small function; OTP can be added next to it)
 
 > The PRD says "existing users can still log in / existing listings remain". No old data exists, so this check is replaced by: _no data migration needed._
 

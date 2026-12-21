@@ -20,8 +20,9 @@ registry.registerPath({
     '(a village has none, so the list is empty). Sorted by name, letter case ignored. Places ' +
     'that are switched off are hidden, except for an admin who sends `includeInactive=true`. ' +
     'There are no pages: a block has a few hundred gram panchayats at most, and one answer never ' +
-    'has more than 1000. An unknown `parentId` gives 404.',
-  security: [{ bearerAuth: [] }],
+    'has more than 1000. An unknown `parentId` gives 404. **No login needed** (the marketplace ' +
+    'filter uses it); a wrong or old token is still a 401.',
+  security: [{}, { bearerAuth: [] }],
   request: { query: listLocationsQuerySchema },
   responses: {
     200: {
@@ -44,8 +45,9 @@ registry.registerPath({
   description:
     'The `path` goes from the state down to the place (the place is the last item), for example ' +
     'Uttar Pradesh, Ayodhya, Rudauli, Amhata. A place that is switched off can still be read by ' +
-    'its id, so old data can still show its name.',
-  security: [{ bearerAuth: [] }],
+    'its id, so old data can still show its name. **No login needed**; a wrong or old token is ' +
+    'still a 401.',
+  security: [{}, { bearerAuth: [] }],
   request: { params: locationParamsSchema },
   responses: {
     200: {

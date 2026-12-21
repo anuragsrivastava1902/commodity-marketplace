@@ -9,6 +9,7 @@ import { AdminUsers } from './pages/AdminUsers';
 import { Home } from './pages/Home';
 import { ListingDetail } from './pages/ListingDetail';
 import { Login } from './pages/Login';
+import { MarketplaceListing } from './pages/MarketplaceListing';
 import { MyBusiness } from './pages/MyBusiness';
 import { Marketplace } from './pages/Marketplace';
 import { NotFound } from './pages/NotFound';
@@ -23,6 +24,7 @@ export function AppRoutes() {
       <Route element={<AppLayout />}>
         <Route index element={<Home />} />
         <Route path="marketplace" element={<Marketplace />} />
+        <Route path="marketplace/:id" element={<MarketplaceListing />} />
         <Route element={<GuestRoute />}>
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />

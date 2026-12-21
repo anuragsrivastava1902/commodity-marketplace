@@ -25,7 +25,8 @@ interface LocationPickerProps {
   // The id of the deepest chosen place (null when everything is cleared) and the chosen path.
   onChange: (id: string | null, path: Location[]) => void;
   // The deepest level the person must choose. It marks those boxes as required.
-  requiredLevel?: LocationType;
+  // `null` = no box is required (a filter).
+  requiredLevel?: LocationType | null;
   // The deepest level that is shown.
   maxLevel?: LocationType;
   // Admin only: also list places that are switched off.
@@ -62,7 +63,7 @@ export function LocationPicker({
   const { t, i18n } = useTranslation();
   const baseId = useId();
   const maxIndex = LOCATION_LEVELS.indexOf(maxLevel);
-  const requiredIndex = LOCATION_LEVELS.indexOf(requiredLevel);
+  const requiredIndex = requiredLevel === null ? -1 : LOCATION_LEVELS.indexOf(requiredLevel);
 
   // The ids chosen so far, from the state down.
   const [chosen, setChosen] = useState<string[]>([]);
