@@ -138,6 +138,9 @@ export function Account() {
           <ButtonLink to="/admin/locations" variant="secondary" className="w-full">
             {t('account.manageLocations')}
           </ButtonLink>
+          <ButtonLink to="/admin/commodities" variant="secondary" className="w-full">
+            {t('account.manageCommodities')}
+          </ButtonLink>
         </div>
       )}
     </>

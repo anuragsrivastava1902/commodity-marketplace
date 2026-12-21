@@ -267,7 +267,7 @@ Each step has: **what we do** and **how we know it is done**.
 - Admin can create/edit/disable commodities, units and commodity attributes.
 - Seed: Milk (Fat %, SNF %, density, milk type: cow/buffalo/mixed) and a few others (Wheat, Rice, Mustard, Garlic, Potato).
 - `GET /commodities` (public to logged-in users), admin-only create/update.
-- Frontend: admin screen to manage commodities and their attributes.
+- Frontend: admin screen `/admin/commodities` to manage units, commodities and their attributes. **Done.** (Milk density was left out for now; an admin can add it from the screen.)
 
 **Step 1.6 — Listings** _(old features F05, F06)_
 

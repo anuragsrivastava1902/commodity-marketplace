@@ -121,7 +121,8 @@
     "manageLocations": "Manage places",
     "businessTitle": "Selling something?",
     "businessText": "Set up your business to sell. If you only want to buy, you can skip this.",
-    "manageBusiness": "My business"
+    "manageBusiness": "My business",
+    "manageCommodities": "Manage commodities"
   },
   "admin": {
     "notAllowedTitle": "Not allowed",
@@ -255,6 +256,100 @@
         "ALREADY_HAS_ORGANISATION": "You already have a business.",
         "NO_CHANGES": "There is nothing to save."
       }
+    }
+  },
+  "commodities": {
+    "title": "Manage commodities",
+    "intro": "Add commodities, their units and their quality details. Nothing is deleted: switch it off instead.",
+    "commoditiesTitle": "Commodities",
+    "unitsTitle": "Units",
+    "empty": "Nothing here yet.",
+    "name": "Name",
+    "nameHi": "Hindi name",
+    "nameHiHint": "Optional. Shown when Hindi is chosen.",
+    "off": "Off",
+    "active": "Active (switched on)",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "save": "Save",
+    "add": "Add",
+    "open": "Show details",
+    "close": "Hide details",
+    "saved": "Saved.",
+    "added": "Added.",
+    "tryAgain": "Try again",
+    "commodity": {
+      "addTitle": "Add a commodity",
+      "editTitle": "Change {{name}}",
+      "code": "Code",
+      "codeHint": "Capital letters, digits and _. Written once and never changed.",
+      "codeLocked": "The code cannot be changed.",
+      "unit": "Unit",
+      "unitIs": "Unit: {{unit}}",
+      "editLabel": "Change {{name}}",
+      "detailsLabel": "Details of {{name}}",
+      "attributesTitle": "Quality details",
+      "noAttributes": "No quality details yet.",
+      "addAttribute": "Add a quality detail"
+    },
+    "unit": {
+      "addTitle": "Add a unit",
+      "editTitle": "Change {{name}}",
+      "symbol": "Symbol",
+      "symbolHint": "A short sign, for example L or kg.",
+      "editLabel": "Change unit {{name}}"
+    },
+    "attribute": {
+      "addTitle": "Add a quality detail",
+      "editTitle": "Change {{name}}",
+      "editLabel": "Change {{name}}",
+      "key": "Key",
+      "keyHint": "Lower case letters, digits and _. Written once and never changed.",
+      "keyLocked": "The key and the type cannot be changed.",
+      "type": "Type",
+      "types": {
+        "NUMBER": "Number",
+        "CHOICE": "Choice"
+      },
+      "required": "Must be filled in",
+      "requiredBadge": "Required",
+      "min": "Smallest value",
+      "max": "Largest value",
+      "unitLabel": "Label after the number (for example %)",
+      "options": "Choices",
+      "optionLabel": "Choice {{n}}: name",
+      "optionLabelHi": "Choice {{n}}: Hindi name",
+      "optionValue": "Choice {{n}}: value",
+      "addOption": "Add a choice",
+      "remove": "Remove",
+      "removeOption": "Remove choice {{n}}",
+      "order": "Position",
+      "orderHint": "Optional. A smaller number comes first. Empty = at the end.",
+      "range": "{{min}} to {{max}}",
+      "rangeFrom": "from {{min}}",
+      "rangeTo": "up to {{max}}"
+    },
+    "errors": {
+      "REQUIRED": "Please fill this in.",
+      "TOO_SHORT": "This is too short.",
+      "TOO_LONG": "This is too long.",
+      "INVALID": "This is not correct.",
+      "NAME_TAKEN": "This name is already used.",
+      "KEY_TAKEN": "This key is already used for this commodity.",
+      "CODE_TAKEN": "This code is already used.",
+      "SYMBOL_TAKEN": "This symbol is already used.",
+      "UNIT_NOT_FOUND": "This unit was not found.",
+      "UNIT_INACTIVE": "This unit is switched off. Please choose another.",
+      "UNIT_IN_USE": "A commodity that is on still uses this unit. Switch the commodity off or change its unit first.",
+      "NO_CHANGES": "There is nothing to save.",
+      "MIN_ABOVE_MAX": "The smallest value cannot be above the largest.",
+      "TOO_MANY_DECIMALS": "Use at most 4 numbers after the point.",
+      "OPTIONS_NOT_ALLOWED": "Choices are only for the type Choice.",
+      "OPTIONS_TOO_FEW": "Please add at least 2 choices.",
+      "OPTION_VALUE_TAKEN": "Two choices have the same value.",
+      "RANGE_NOT_ALLOWED": "A range is only for the type Number.",
+      "UNIT_LABEL_NOT_ALLOWED": "A label is only for the type Number.",
+      "TOO_MANY": "There are too many."
     }
   }
 }
