@@ -1,4 +1,5 @@
 import { prisma } from '../../config/prisma';
+import type { Prisma } from '../../generated/prisma/client';
 
 // The most places one answer can have. A block has a few hundred gram panchayats at most.
 export const MAX_CHILDREN = 1000;
@@ -59,4 +60,34 @@ export async function getDescendantIds(id: string): Promise<string[]> {
     SELECT id FROM sub
   `;
   return rows.map((row) => row.id);
+}
+
+// ---------- Writing (used by the admin endpoints) ----------
+
+export type Tx = Prisma.TransactionClient;
+
+// Makes other admins who change places under the SAME parent wait until this transaction ends.
+// Without it, two admins could both pass the "is the name free?" check and both save the name
+// (the database cannot stop that for states, and not for names that differ only by letter case).
+// The lock is released automatically at the end of the transaction.
+export async function lockSiblings(tx: Tx, parentId: string | null) {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`locations:${parentId ?? 'root'}`}))`;
+}
+
+// Is there another place with this name (letter case ignored) under the same parent?
+export async function nameExistsUnderParent(
+  tx: Tx,
+  parentId: string | null,
+  name: string,
+  exceptId?: string,
+) {
+  const found = await tx.location.findFirst({
+    where: {
+      parentId,
+      name: { equals: name, mode: 'insensitive' },
+      ...(exceptId ? { id: { not: exceptId } } : {}),
+    },
+    select: { id: true },
+  });
+  return found !== null;
 }

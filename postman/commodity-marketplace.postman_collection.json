@@ -401,6 +401,75 @@
               "path": ["api", "v1", "locations", "{{districtId}}"]
             }
           }
+        },
+        {
+          "name": "Create place",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Admin token needed. Run List states first. Run it again to see the 409 NAME_TAKEN answer.",
+                  "pm.test('Status is 201 (or 409 if it exists)', function () { pm.expect(pm.response.code).to.be.oneOf([201, 409]); });",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('newPlaceId', pm.response.json().data.location.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Village\",\n  \"nameHi\": \"टेस्ट गाँव\",\n  \"type\": \"DISTRICT\",\n  \"parentId\": \"{{stateId}}\"\n}"
+            },
+            "description": "Admin only. Creates a DISTRICT under the state from List states (change type and parentId for other levels). The same name under the same parent gives 409.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/locations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "locations"]
+            }
+          }
+        },
+        {
+          "name": "Update place",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Name was changed', function () { pm.expect(pm.response.json().data.location.name).to.eql('Test Village Renamed'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Village Renamed\",\n  \"nameHi\": null,\n  \"isActive\": true\n}"
+            },
+            "description": "Admin only. Run Create place first. Send any of name, nameHi (null removes it) and isActive. Switch off with isActive false. type and parentId cannot be changed.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/locations/{{newPlaceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "locations", "{{newPlaceId}}"]
+            }
+          }
         }
       ]
     }

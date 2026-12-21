@@ -1,10 +1,13 @@
 import { registry } from '../../docs/registry';
 import { errorRef } from '../../docs/shared';
 import {
+  createdLocationResponseSchema,
+  createLocationBodySchema,
   listLocationsQuerySchema,
   locationParamsSchema,
   locationResponseSchema,
   locationsListResponseSchema,
+  updateLocationBodySchema,
 } from './locations.schema';
 
 registry.registerPath({
@@ -52,6 +55,67 @@ registry.registerPath({
     400: errorRef('ValidationError'),
     401: errorRef('Unauthorized'),
     404: errorRef('NotFound'),
+    429: errorRef('TooManyRequests'),
+    500: errorRef('InternalError'),
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/v1/locations',
+  tags: ['Locations'],
+  summary: 'Add a place (admin only)',
+  description:
+    'The levels are fixed: a STATE has no parent, a DISTRICT goes under a STATE, a BLOCK under a ' +
+    'DISTRICT and a VILLAGE (a gram panchayat) under a BLOCK. Wrong parent: 400 with the code ' +
+    '`PARENT_REQUIRED`, `PARENT_NOT_ALLOWED`, `PARENT_WRONG_TYPE` or `PARENT_INACTIVE` (the parent ' +
+    'is switched off). Unknown parent: 404. The same name under the same parent (letter case ' +
+    'ignored) gives 409 `NAME_TAKEN`, also for states.',
+  security: [{ bearerAuth: [] }],
+  request: {
+    body: { content: { 'application/json': { schema: createLocationBodySchema } }, required: true },
+  },
+  responses: {
+    201: {
+      description: 'The new place',
+      content: { 'application/json': { schema: createdLocationResponseSchema } },
+    },
+    400: errorRef('ValidationError'),
+    401: errorRef('Unauthorized'),
+    403: errorRef('Forbidden'),
+    404: errorRef('NotFound'),
+    409: errorRef('Conflict'),
+    429: errorRef('TooManyRequests'),
+    500: errorRef('InternalError'),
+  },
+});
+
+registry.registerPath({
+  method: 'put',
+  path: '/api/v1/locations/{id}',
+  tags: ['Locations'],
+  summary: 'Rename, add a Hindi name, or switch a place off or on (admin only)',
+  description:
+    'Send any of `name`, `nameHi` and `isActive` (at least one). `nameHi: null` or an empty text ' +
+    'removes the Hindi name. The `type`, the `parentId` and the `code` cannot be changed (they are ' +
+    'ignored if sent). Switching a place off does not change its children: they stay as they are, ' +
+    'but they cannot be reached through the dropdowns, because their parent is hidden. There is ' +
+    'no delete.',
+  security: [{ bearerAuth: [] }],
+  request: {
+    params: locationParamsSchema,
+    body: { content: { 'application/json': { schema: updateLocationBodySchema } }, required: true },
+  },
+  responses: {
+    200: {
+      description: 'The updated place',
+      content: { 'application/json': { schema: createdLocationResponseSchema } },
+    },
+    400: errorRef('ValidationError'),
+    401: errorRef('Unauthorized'),
+    403: errorRef('Forbidden'),
+    404: errorRef('NotFound'),
+    409: errorRef('Conflict'),
     429: errorRef('TooManyRequests'),
     500: errorRef('InternalError'),
   },

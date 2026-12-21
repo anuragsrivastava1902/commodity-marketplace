@@ -34,7 +34,7 @@ Each story has:
 | 0.8 Frontend skeleton  | [P0.8-frontend-skeleton.md](P0.8-frontend-skeleton.md)   | P0.8-S1 to P0.8-S5 | Done                     |
 | 1.1 Auth               | [P1.1-auth.md](P1.1-auth.md)                             | P1.1-S1 to P1.1-S8 | Done                     |
 | 1.2 Users and roles    | [P1.2-users-and-roles.md](P1.2-users-and-roles.md)       | P1.2-S1 to P1.2-S5 | Done                     |
-| 1.3 Locations          | [P1.3-locations.md](P1.3-locations.md)                   | P1.3-S1 to P1.3-S6 | In Progress (S1–S3 done) |
+| 1.3 Locations          | [P1.3-locations.md](P1.3-locations.md)                   | P1.3-S1 to P1.3-S6 | In Progress (S1–S4 done) |
 
 Rule: every story that adds or changes behaviour must include its tests (from Step 0.6 on; the frontend has its own tests since Step 0.8).
 

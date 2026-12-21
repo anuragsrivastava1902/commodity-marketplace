@@ -86,6 +86,8 @@ You need **Node.js 20 or newer** and **Git**. (PostgreSQL 16 is needed later, fr
 | `PUT /api/v1/users/me`       | Changes my name. Only `name` is saved. The phone and role cannot be changed here.                                      |
 | `GET /api/v1/locations`      | Places for dropdowns. No `parentId` gives the states. With `parentId` it gives the children. Needs a login.            |
 | `GET /api/v1/locations/:id`  | One place with its full path (state down to the place).                                                                |
+| `POST /api/v1/locations`     | Admin only. Adds a place (state, district, block or village) under the right parent.                                   |
+| `PUT /api/v1/locations/:id`  | Admin only. Renames a place, sets its Hindi name, or switches it off or on.                                            |
 
 The token lasts **7 days** (`JWT_EXPIRES_IN`). There is no refresh token yet: when it ends, the person logs in again. The website keeps the token in the browser's `localStorage` (only `frontend/src/auth/tokenStorage.ts` touches it). In Swagger, press **Authorize** and paste the token. In Postman, run **Register** (it makes a new phone number each time), then **Login** and **Me**: the token is saved and sent by itself.
 
