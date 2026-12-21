@@ -1,7 +1,9 @@
 import { Route, Routes } from 'react-router-dom';
+import { AdminRoute } from './auth/AdminRoute';
 import { GuestRoute, ProtectedRoute } from './auth/ProtectedRoute';
 import { AppLayout } from './components/layout/AppLayout';
 import { Account } from './pages/Account';
+import { AdminUsers } from './pages/AdminUsers';
 import { Home } from './pages/Home';
 import { Login } from './pages/Login';
 import { Marketplace } from './pages/Marketplace';
@@ -21,6 +23,9 @@ export function AppRoutes() {
         </Route>
         <Route element={<ProtectedRoute />}>
           <Route path="account" element={<Account />} />
+          <Route element={<AdminRoute />}>
+            <Route path="admin/users" element={<AdminUsers />} />
+          </Route>
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>

@@ -111,6 +111,27 @@
     "phone": "Mobile number",
     "phoneHint": "Your mobile number cannot be changed here.",
     "save": "Save",
-    "saved": "Saved."
+    "saved": "Saved.",
+    "manageUsers": "Manage users"
+  },
+  "admin": {
+    "notAllowedTitle": "Not allowed",
+    "notAllowedText": "Only admins can open this page.",
+    "backHome": "Go to the home page"
+  },
+  "adminUsers": {
+    "title": "Users",
+    "searchLabel": "Search by name",
+    "loading": "Loading...",
+    "empty": "No users found",
+    "previous": "Previous",
+    "next": "Next",
+    "pageInfo_one": "Page {{page}} of {{pages}} · {{count}} user",
+    "pageInfo_other": "Page {{page}} of {{pages}} · {{count}} users",
+    "roleAdmin": "Admin",
+    "roleUser": "User",
+    "disabled": "Disabled",
+    "joined": "Joined {{date}}",
+    "listLabel": "Users"
   }
 }

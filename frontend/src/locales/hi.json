@@ -111,6 +111,27 @@
     "phone": "मोबाइल नंबर",
     "phoneHint": "आपका मोबाइल नंबर यहाँ बदला नहीं जा सकता।",
     "save": "सहेजें",
-    "saved": "सहेज लिया गया।"
+    "saved": "सहेज लिया गया।",
+    "manageUsers": "उपयोगकर्ता देखें"
+  },
+  "admin": {
+    "notAllowedTitle": "अनुमति नहीं है",
+    "notAllowedText": "यह पन्ना केवल एडमिन खोल सकते हैं।",
+    "backHome": "होम पेज पर जाएँ"
+  },
+  "adminUsers": {
+    "title": "उपयोगकर्ता",
+    "searchLabel": "नाम से खोजें",
+    "loading": "लोड हो रहा है...",
+    "empty": "कोई उपयोगकर्ता नहीं मिला",
+    "previous": "पिछला",
+    "next": "अगला",
+    "pageInfo_one": "पन्ना {{page}} / {{pages}} · {{count}} उपयोगकर्ता",
+    "pageInfo_other": "पन्ना {{page}} / {{pages}} · {{count}} उपयोगकर्ता",
+    "roleAdmin": "एडमिन",
+    "roleUser": "उपयोगकर्ता",
+    "disabled": "बंद",
+    "joined": "जुड़े: {{date}}",
+    "listLabel": "उपयोगकर्ता"
   }
 }

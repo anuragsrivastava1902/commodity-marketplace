@@ -7,6 +7,7 @@ import { fieldMessage, splitApiError, type FieldCodes } from '../auth/formErrors
 import { validateName } from '../auth/validation';
 import { TextField } from '../components/form/TextField';
 import { Button } from '../components/ui/Button';
+import { ButtonLink } from '../components/ui/ButtonLink';
 import { Card } from '../components/ui/Card';
 import { usePageTitle } from '../hooks/usePageTitle';
 
@@ -117,6 +118,15 @@ export function Account() {
           )}
         </form>
       </Card>
+
+      {/* Only admins see this. The server checks the role again. */}
+      {user.systemRole === 'ADMIN' && (
+        <div className="mt-4">
+          <ButtonLink to="/admin/users" variant="secondary" className="w-full">
+            {t('account.manageUsers')}
+          </ButtonLink>
+        </div>
+      )}
     </>
   );
 }
