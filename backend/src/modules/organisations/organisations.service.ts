@@ -25,7 +25,7 @@ function locationProblem(code: string, message: string) {
 }
 
 // The place of a business must exist, be a village and be switched on.
-async function assertVillageIsUsable(tx: repository.Tx, locationId: string) {
+export async function assertVillageIsUsable(tx: repository.Tx, locationId: string) {
   const place = await tx.location.findUnique({ where: { id: locationId } });
   if (!place) {
     throw new AppError(404, 'NOT_FOUND', 'The place was not found', [
@@ -49,29 +49,39 @@ async function describeOrganisation(
   return toOrganisation(organisation, role, path);
 }
 
-// A person sets up their business. The business and its owner row are saved together or not at
-// all (never a business without an owner).
+// The checks and the writing of a new business, inside a transaction the caller owns. The
+// business and its owner row are saved together or not at all (never a business without an
+// owner). Used by `createOrganisation` and by the first listing of a person (Step 1.6).
+export async function createOrganisationInTransaction(
+  tx: repository.Tx,
+  userId: string,
+  input: CreateOrganisationBody,
+) {
+  // One request at a time per place, so the name check below cannot be beaten.
+  await repository.lockPlace(tx, input.locationId);
+
+  await assertVillageIsUsable(tx, input.locationId);
+
+  if (await repository.findMembershipOfUser(userId, tx)) throw ALREADY_HAS_ORGANISATION();
+  if (await repository.nameExistsAtPlace(tx, input.locationId, input.name)) throw NAME_TAKEN();
+
+  return tx.organisation.create({
+    data: {
+      name: input.name,
+      businessType: input.businessType,
+      phone: input.phone,
+      locationId: input.locationId,
+      members: { create: { userId, role: 'OWNER' } },
+    },
+  });
+}
+
+// A person sets up their business.
 export async function createOrganisation(userId: string, input: CreateOrganisationBody) {
   try {
-    const created = await prisma.$transaction(async (tx) => {
-      // One request at a time per place, so the name check below cannot be beaten.
-      await repository.lockPlace(tx, input.locationId);
-
-      await assertVillageIsUsable(tx, input.locationId);
-
-      if (await repository.findMembershipOfUser(userId, tx)) throw ALREADY_HAS_ORGANISATION();
-      if (await repository.nameExistsAtPlace(tx, input.locationId, input.name)) throw NAME_TAKEN();
-
-      return tx.organisation.create({
-        data: {
-          name: input.name,
-          businessType: input.businessType,
-          phone: input.phone,
-          locationId: input.locationId,
-          members: { create: { userId, role: 'OWNER' } },
-        },
-      });
-    });
+    const created = await prisma.$transaction((tx) =>
+      createOrganisationInTransaction(tx, userId, input),
+    );
     return { organisation: await describeOrganisation(created, 'OWNER') };
   } catch (error) {
     // The database rules caught what the checks could not (two requests at the very same

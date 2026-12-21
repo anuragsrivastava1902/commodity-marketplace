@@ -1,0 +1,170 @@
+import { z } from '../../docs/registry';
+import { successResponseSchema } from '../../docs/shared';
+import { nameSchema } from '../auth/name';
+import { phoneSchema } from '../auth/phone';
+import { businessTypeSchema } from '../organisations/organisations.schema';
+import { descriptionSchema, priceSchema, quantitySchema } from './listingFields';
+
+const idSchema = z.uuid().openapi({ example: '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b' });
+
+const missingOrInvalid = (issue: { input?: unknown }) =>
+  issue.input === undefined ? 'REQUIRED' : 'INVALID';
+
+export const listingParamsSchema = z.object({ id: idSchema });
+
+// One quality value the seller typed: a number for a NUMBER, the option `value` for a CHOICE.
+// What is right for the attribute is checked in the service with the rules of the commodity.
+const attributeValueSchema = z
+  .object({
+    key: z.string({ error: missingOrInvalid }).trim().min(1, 'REQUIRED').max(40, 'INVALID'),
+    value: z.unknown(),
+  })
+  .openapi('ListingValueInput');
+
+const attributesSchema = z
+  .array(attributeValueSchema, { error: 'INVALID' })
+  .max(100, 'TOO_MANY')
+  .openapi({
+    description:
+      'The quality values, for example `[{ "key": "fat_percent", "value": 4.5 }]`. A number for a ' +
+      'NUMBER attribute, the option `value` for a CHOICE attribute.',
+  });
+
+const locationIdSchema = z.uuid({ error: 'INVALID' }).openapi({
+  description:
+    'The id of a village where the stock is. Default: the village of the business. Required for ' +
+    'the very first listing of a person who has no business yet.',
+});
+
+// A person with no business sets it up together with the first listing (one tap).
+export const newBusinessSchema = z
+  .object({
+    name: nameSchema.openapi({ example: 'Ramesh Kumar' }),
+    businessType: businessTypeSchema,
+    phone: phoneSchema,
+  })
+  .openapi('ListingNewBusiness', {
+    description:
+      'Only used when the person has no business yet: the business is created together with the ' +
+      'listing. Ignored when the person already has a business.',
+  });
+
+// Body of POST /listings. Any other field (status, unit, quantityAvailable...) is ignored.
+export const createListingBodySchema = z
+  .object({
+    commodityId: z
+      .uuid({ error: missingOrInvalid })
+      .openapi({ description: 'An active commodity.' }),
+    quantity: quantitySchema,
+    pricePerUnit: priceSchema,
+    locationId: locationIdSchema.optional(),
+    description: descriptionSchema.optional(),
+    attributes: attributesSchema.optional(),
+    business: newBusinessSchema.optional(),
+  })
+  .openapi('CreateListingRequest');
+
+export type CreateListingBody = z.infer<typeof createListingBodySchema>;
+
+// Body of PUT /listings/:id. `commodityId` and the status cannot be changed and are ignored.
+export const updateListingBodySchema = z
+  .object({
+    quantity: quantitySchema.optional(),
+    pricePerUnit: priceSchema.optional(),
+    locationId: locationIdSchema.optional(),
+    description: descriptionSchema.optional(),
+    attributes: attributesSchema.optional().openapi({
+      description: 'Replaces the WHOLE list of quality values of the listing.',
+    }),
+  })
+  .refine((body) => Object.values(body).some((value) => value !== undefined), {
+    message: 'NO_CHANGES',
+    path: ['body'],
+  })
+  .openapi('UpdateListingRequest');
+
+export type UpdateListingBody = z.infer<typeof updateListingBodySchema>;
+
+// ---- What we send out ----
+
+const STATUSES = [
+  'DRAFT',
+  'ACTIVE',
+  'PARTIALLY_FULFILLED',
+  'SOLD',
+  'EXPIRED',
+  'CANCELLED',
+] as const;
+
+const statusSchema = z.enum(STATUSES).openapi({ example: 'DRAFT' });
+
+const pathItemSchema = z.object({
+  id: idSchema,
+  name: z.string().openapi({ example: 'Rudauli' }),
+  nameHi: z.string().nullable().openapi({ example: 'रुदौली' }),
+  type: z.enum(['STATE', 'DISTRICT', 'BLOCK', 'VILLAGE']).openapi({ example: 'VILLAGE' }),
+});
+
+export const listingSchema = z
+  .object({
+    id: idSchema,
+    status: statusSchema,
+    commodity: z.object({
+      id: idSchema,
+      code: z.string().openapi({ example: 'MILK' }),
+      name: z.string().openapi({ example: 'Milk' }),
+      nameHi: z.string().nullable().openapi({ example: 'दूध' }),
+    }),
+    unit: z
+      .object({
+        name: z.string().openapi({ example: 'Litre' }),
+        nameHi: z.string().nullable().openapi({ example: 'लीटर' }),
+        symbol: z.string().openapi({ example: 'L' }),
+      })
+      .openapi({
+        description: 'Always the unit of the commodity. A listing has no unit of its own.',
+      }),
+    quantityTotal: z.number().openapi({ example: 500 }),
+    quantityAvailable: z.number().openapi({ example: 500 }),
+    pricePerUnit: z.number().openapi({ example: 50 }),
+    location: pathItemSchema.extend({
+      path: z.array(pathItemSchema).openapi({ description: 'From the state down to the village.' }),
+    }),
+    description: z.string().nullable().openapi({ example: 'Fresh milk, collected every morning.' }),
+    attributes: z.array(
+      z.object({
+        key: z.string().openapi({ example: 'fat_percent' }),
+        name: z.string().openapi({ example: 'Fat %' }),
+        nameHi: z.string().nullable(),
+        type: z.enum(['NUMBER', 'CHOICE']),
+        unitLabel: z.string().nullable().openapi({ example: '%' }),
+        value: z.union([z.number(), z.string()]).openapi({ example: 4.5 }),
+        label: z.string().nullable().openapi({ description: 'The label of a chosen option.' }),
+        labelHi: z.string().nullable(),
+      }),
+    ),
+    publishedAt: z.string().nullable().openapi({ example: '2026-12-21T10:00:00.000Z' }),
+    createdAt: z.string().openapi({ example: '2026-12-21T10:00:00.000Z' }),
+    updatedAt: z.string().openapi({ example: '2026-12-21T10:00:00.000Z' }),
+  })
+  .openapi('Listing');
+
+export const listingResponseSchema = successResponseSchema(
+  'ListingResponse',
+  z.object({ listing: listingSchema }),
+);
+
+export const listingEventSchema = z
+  .object({
+    id: idSchema,
+    fromStatus: statusSchema.nullable().openapi({ description: 'Empty for the first event.' }),
+    toStatus: statusSchema,
+    changedBy: z.object({ id: idSchema, name: z.string().openapi({ example: 'Ramesh Kumar' }) }),
+    createdAt: z.string().openapi({ example: '2026-12-21T10:00:00.000Z' }),
+  })
+  .openapi('ListingEvent');
+
+export const listingHistoryResponseSchema = successResponseSchema(
+  'ListingHistoryResponse',
+  z.object({ events: z.array(listingEventSchema) }),
+);

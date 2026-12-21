@@ -899,6 +899,219 @@
           }
         }
       ]
+    },
+    {
+      "name": "Listings",
+      "description": "Needs a login. A listing belongs to the business of the person. Run Post milk first: it saves listingId.",
+      "item": [
+        {
+          "name": "Post milk (Draft)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('listingId', pm.response.json().data.listing.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Login needed. Set commodityId to the id of Milk (from List commodities). Saved as a Draft; saves listingId. A person with no business can add a business object and a locationId, and the business is made with the listing.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"commodityId\": \"{{commodityId}}\",\n  \"quantity\": 500,\n  \"pricePerUnit\": 50,\n  \"description\": \"Fresh milk, collected every morning.\",\n  \"attributes\": [\n    {\n      \"key\": \"fat_percent\",\n      \"value\": 4.5\n    },\n    {\n      \"key\": \"snf_percent\",\n      \"value\": 8.5\n    },\n    {\n      \"key\": \"milk_type\",\n      \"value\": \"cow\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Post wheat (Draft)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('listingId', pm.response.json().data.listing.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Login needed. Same endpoint, another commodity. Set commodityId to the id of Wheat first.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"commodityId\": \"{{commodityId}}\",\n  \"quantity\": 20.5,\n  \"pricePerUnit\": 2250,\n  \"attributes\": [\n    {\n      \"key\": \"grade\",\n      \"value\": \"a\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Post milk as a new seller",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('listingId', pm.response.json().data.listing.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "For a person with no business: the business is created with the first listing. locationId (a village) is needed. Needs a login of a person who has no business yet.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"commodityId\": \"{{commodityId}}\",\n  \"quantity\": 500,\n  \"pricePerUnit\": 50,\n  \"description\": \"Fresh milk, collected every morning.\",\n  \"attributes\": [\n    {\n      \"key\": \"fat_percent\",\n      \"value\": 4.5\n    },\n    {\n      \"key\": \"snf_percent\",\n      \"value\": 8.5\n    },\n    {\n      \"key\": \"milk_type\",\n      \"value\": \"cow\"\n    }\n  ],\n  \"locationId\": \"{{villageId}}\",\n  \"business\": {\n    \"name\": \"Ramesh Kumar\",\n    \"businessType\": \"FARMER\",\n    \"phone\": \"9876543210\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Change listing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Owner business only. Send any of quantity, pricePerUnit, locationId, description, attributes (replaces the whole list). Draft or Active only.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 800,\n  \"pricePerUnit\": 55.5\n}"
+            }
+          }
+        },
+        {
+          "name": "Publish listing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Owner business only. Draft becomes Active.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/publish",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}", "publish"]
+            }
+          }
+        },
+        {
+          "name": "Cancel listing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Owner business only. Draft or Active becomes Cancelled. This is final.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}", "cancel"]
+            }
+          }
+        },
+        {
+          "name": "Listing history",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Owner business only. Every status change, oldest first.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}", "history"]
+            }
+          }
+        }
+      ]
     }
   ],
   "auth": {
