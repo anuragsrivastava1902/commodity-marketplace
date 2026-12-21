@@ -14,3 +14,14 @@ export function toAdminUser(
     createdAt: user.createdAt,
   };
 }
+
+// What a person sees about themselves.
+export function toProfile(user: Pick<User, 'id' | 'name' | 'phone' | 'systemRole' | 'createdAt'>) {
+  return {
+    id: user.id,
+    name: user.name,
+    phone: user.phone,
+    systemRole: user.systemRole,
+    createdAt: user.createdAt,
+  };
+}

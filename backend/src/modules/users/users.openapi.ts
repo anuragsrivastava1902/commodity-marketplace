@@ -1,6 +1,11 @@
 import { registry } from '../../docs/registry';
 import { errorRef } from '../../docs/shared';
-import { listUsersQuerySchema, usersListResponseSchema } from './users.schema';
+import {
+  listUsersQuerySchema,
+  profileResponseSchema,
+  updateProfileBodySchema,
+  usersListResponseSchema,
+} from './users.schema';
 
 registry.registerPath({
   method: 'get',
@@ -21,6 +26,46 @@ registry.registerPath({
     400: errorRef('ValidationError'),
     401: errorRef('Unauthorized'),
     403: errorRef('Forbidden'),
+    429: errorRef('TooManyRequests'),
+    500: errorRef('InternalError'),
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/users/me',
+  tags: ['Users'],
+  summary: 'See my profile',
+  security: [{ bearerAuth: [] }],
+  responses: {
+    200: {
+      description: 'My profile',
+      content: { 'application/json': { schema: profileResponseSchema } },
+    },
+    401: errorRef('Unauthorized'),
+    429: errorRef('TooManyRequests'),
+    500: errorRef('InternalError'),
+  },
+});
+
+registry.registerPath({
+  method: 'put',
+  path: '/api/v1/users/me',
+  tags: ['Users'],
+  summary: 'Change my name',
+  description:
+    'Only `name` can be changed. Other fields (phone, role, active) are ignored and never saved.',
+  security: [{ bearerAuth: [] }],
+  request: {
+    body: { content: { 'application/json': { schema: updateProfileBodySchema } }, required: true },
+  },
+  responses: {
+    200: {
+      description: 'My updated profile',
+      content: { 'application/json': { schema: profileResponseSchema } },
+    },
+    400: errorRef('ValidationError'),
+    401: errorRef('Unauthorized'),
     429: errorRef('TooManyRequests'),
     500: errorRef('InternalError'),
   },

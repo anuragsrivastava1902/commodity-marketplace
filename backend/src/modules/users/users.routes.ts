@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { requireAuth, requireRole } from '../../middleware/auth';
 import { validate } from '../../middleware/validate';
-import { listUsers } from './users.controller';
-import { listUsersQuerySchema } from './users.schema';
+import { getMe, listUsers, updateMe } from './users.controller';
+import { listUsersQuerySchema, updateProfileBodySchema } from './users.schema';
 
 const router = Router();
 
@@ -14,5 +14,9 @@ router.get(
   validate({ query: listUsersQuerySchema }),
   listUsers,
 );
+
+// "/me" is listed before anything with an id, so it is never taken as an id.
+router.get('/me', requireAuth, getMe);
+router.put('/me', requireAuth, validate({ body: updateProfileBodySchema }), updateMe);
 
 export default router;

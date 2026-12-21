@@ -1,17 +1,13 @@
 import { z } from '../../docs/registry';
 import { successResponseSchema } from '../../docs/shared';
+import { nameSchema } from './name';
 import { validatePasswordStrength } from './password';
 import { phoneSchema } from './phone';
 
 // The messages (TOO_SHORT, REQUIRED, ...) are codes. The website turns them into text.
 export const registerBodySchema = z
   .object({
-    name: z
-      .string({ error: 'REQUIRED' })
-      .trim()
-      .min(2, 'TOO_SHORT')
-      .max(100, 'TOO_LONG')
-      .openapi({ example: 'Ramesh Kumar' }),
+    name: nameSchema,
     phone: phoneSchema,
     password: z
       .string({ error: 'REQUIRED' })

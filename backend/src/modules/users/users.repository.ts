@@ -26,3 +26,12 @@ export async function findUsersPage(options: { search?: string; skip: number; ta
 
   return { items, total };
 }
+
+export function findUserById(id: string) {
+  return prisma.user.findUnique({ where: { id } });
+}
+
+// Only the name can be changed here. The phone, role and isActive are never in `data`.
+export function updateUserName(id: string, name: string) {
+  return prisma.user.update({ where: { id }, data: { name } });
+}
