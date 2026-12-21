@@ -51,3 +51,43 @@ export async function createTestLocation(
     },
   });
 }
+
+let organisationCounter = 0;
+
+// Creates a business with its owner. A village (with its parents) and an owner are made when
+// you do not pass them. Pass `overrides` to change any field.
+export async function createTestOrganisation(
+  overrides: Partial<{
+    name: string;
+    businessType:
+      'FARMER' | 'COLLECTION_CENTRE' | 'TRADER' | 'WHOLESALER' | 'DAIRY' | 'PROCESSING_COMPANY';
+    phone: string;
+    locationId: string;
+    isActive: boolean;
+    ownerId: string;
+  }> = {},
+) {
+  organisationCounter += 1;
+  const { ownerId, locationId, ...fields } = overrides;
+
+  let villageId = locationId;
+  if (!villageId) {
+    const state = await createTestLocation({ type: 'STATE' });
+    const district = await createTestLocation({ type: 'DISTRICT', parentId: state.id });
+    const block = await createTestLocation({ type: 'BLOCK', parentId: district.id });
+    villageId = (await createTestLocation({ type: 'VILLAGE', parentId: block.id })).id;
+  }
+  const owner = ownerId ? { id: ownerId } : await createTestUser();
+
+  const organisation = await prisma.organisation.create({
+    data: {
+      name: `Test Business ${organisationCounter}`,
+      businessType: 'FARMER',
+      phone: '9876543210',
+      locationId: villageId,
+      members: { create: { userId: owner.id, role: 'OWNER' } },
+      ...fields,
+    },
+  });
+  return { organisation, owner };
+}

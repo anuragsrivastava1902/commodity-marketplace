@@ -25,6 +25,9 @@ model User {
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 
+  // At most one business per person for now (see OrganisationMember.userId).
+  organisationMemberships OrganisationMember[]
+
   @@map("users")
 }
 
@@ -53,8 +56,10 @@ model Location {
   updatedAt DateTime     @updatedAt
 
   // A place that has children cannot be deleted.
-  parent   Location?  @relation("LocationTree", fields: [parentId], references: [id], onDelete: Restrict)
-  children Location[] @relation("LocationTree")
+  parent        Location?      @relation("LocationTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children      Location[]     @relation("LocationTree")
+  // The businesses that are at this place. A place that is in use cannot be deleted.
+  organisations Organisation[]
 
   // WARNING: in PostgreSQL two rows with parentId = NULL are never "equal", so this rule does
   // NOT stop two states with the same name. The service must check that (Story P1.3-S4).
@@ -63,4 +68,65 @@ model Location {
   @@index([parentId])
   @@index([type])
   @@map("locations")
+}
+
+// What kind of business an organisation is. Only a label: it does not limit what it can trade.
+enum BusinessType {
+  FARMER
+  COLLECTION_CENTRE
+  TRADER
+  WHOLESALER
+  DAIRY
+  PROCESSING_COMPANY
+}
+
+// The role of a person inside an organisation. Only OWNER is used for now: the person who
+// creates the business is its only owner. MEMBER is kept for staff, which comes later.
+enum OrganisationRole {
+  OWNER
+  MEMBER
+}
+
+// A business (a farm, a collection centre, a dairy...). Listings and orders are made by it.
+// It is never deleted; the owner switches it off (isActive = false) instead.
+model Organisation {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  name         String
+  businessType BusinessType
+  // The contact phone of the business: 10 digits, first digit 5 to 9 (checked in the service).
+  phone        String
+  locationId   String       @db.Uuid
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  // A place that has businesses cannot be deleted.
+  location Location             @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  members  OrganisationMember[]
+
+  // A second safety. It does not see letter case ("Shree Dairy" and "SHREE DAIRY"): the
+  // service checks that (Story P1.4-S2).
+  @@unique([locationId, name])
+  @@index([locationId])
+  @@map("organisations")
+}
+
+// Links a person to a business, with a role. For now every business has exactly one row here:
+// its owner.
+model OrganisationMember {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  organisationId String           @db.Uuid
+  userId         String           @db.Uuid
+  role           OrganisationRole @default(MEMBER)
+  createdAt      DateTime         @default(now())
+
+  // Neither a business nor a user can be deleted while this row exists.
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([organisationId, userId])
+  // ONE BUSINESS PER PERSON (decision 7 of Step 1.4). Dropping this rule in a migration is how
+  // we allow several businesses per person later.
+  @@unique([userId])
+  @@map("organisation_members")
 }
