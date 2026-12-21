@@ -1,0 +1,214 @@
+{
+  "units": [
+    { "name": "Litre", "nameHi": "लीटर", "symbol": "L" },
+    { "name": "Kilogram", "nameHi": "किलोग्राम", "symbol": "kg" },
+    { "name": "Quintal", "nameHi": "क्विंटल", "symbol": "q" },
+    { "name": "Tonne", "nameHi": "टन", "symbol": "t" },
+    { "name": "Dozen", "nameHi": "दर्जन", "symbol": "doz" }
+  ],
+  "commodities": [
+    {
+      "code": "MILK",
+      "name": "Milk",
+      "nameHi": "दूध",
+      "unit": "Litre",
+      "attributes": [
+        {
+          "key": "milk_type",
+          "name": "Milk type",
+          "nameHi": "दूध का प्रकार",
+          "type": "CHOICE",
+          "isRequired": true,
+          "options": [
+            { "value": "cow", "label": "Cow", "labelHi": "गाय" },
+            { "value": "buffalo", "label": "Buffalo", "labelHi": "भैंस" },
+            { "value": "mixed", "label": "Mixed", "labelHi": "मिश्रित" }
+          ]
+        },
+        {
+          "key": "fat_percent",
+          "name": "Fat %",
+          "nameHi": "वसा %",
+          "type": "NUMBER",
+          "unitLabel": "%",
+          "isRequired": true,
+          "min": 0,
+          "max": 15
+        },
+        {
+          "key": "snf_percent",
+          "name": "SNF %",
+          "nameHi": "एसएनएफ %",
+          "type": "NUMBER",
+          "unitLabel": "%",
+          "isRequired": true,
+          "min": 0,
+          "max": 15
+        },
+        {
+          "key": "adulteration_test",
+          "name": "Adulteration test",
+          "nameHi": "मिलावट जाँच",
+          "type": "CHOICE",
+          "options": [
+            { "value": "not_tested", "label": "Not tested", "labelHi": "जाँच नहीं हुई" },
+            { "value": "passed", "label": "Passed", "labelHi": "पास" }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "WHEAT",
+      "name": "Wheat",
+      "nameHi": "गेहूँ",
+      "unit": "Quintal",
+      "attributes": [
+        {
+          "key": "moisture_percent",
+          "name": "Moisture %",
+          "nameHi": "नमी %",
+          "type": "NUMBER",
+          "unitLabel": "%",
+          "min": 0,
+          "max": 30
+        },
+        {
+          "key": "grade",
+          "name": "Grade",
+          "nameHi": "श्रेणी",
+          "type": "CHOICE",
+          "options": [
+            { "value": "a", "label": "A" },
+            { "value": "b", "label": "B" },
+            { "value": "c", "label": "C" }
+          ]
+        },
+        {
+          "key": "variety",
+          "name": "Variety",
+          "nameHi": "किस्म",
+          "type": "CHOICE",
+          "options": [
+            { "value": "sharbati", "label": "Sharbati", "labelHi": "शरबती" },
+            { "value": "lokwan", "label": "Lokwan", "labelHi": "लोकवन" },
+            { "value": "other", "label": "Other", "labelHi": "अन्य" }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "RICE",
+      "name": "Rice",
+      "nameHi": "चावल",
+      "unit": "Quintal",
+      "attributes": [
+        {
+          "key": "moisture_percent",
+          "name": "Moisture %",
+          "nameHi": "नमी %",
+          "type": "NUMBER",
+          "unitLabel": "%",
+          "min": 0,
+          "max": 30
+        },
+        {
+          "key": "grade",
+          "name": "Grade",
+          "nameHi": "श्रेणी",
+          "type": "CHOICE",
+          "options": [
+            { "value": "a", "label": "A" },
+            { "value": "b", "label": "B" },
+            { "value": "c", "label": "C" }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "MUSTARD",
+      "name": "Mustard",
+      "nameHi": "सरसों",
+      "unit": "Quintal",
+      "attributes": [
+        {
+          "key": "oil_content_percent",
+          "name": "Oil content %",
+          "nameHi": "तेल की मात्रा %",
+          "type": "NUMBER",
+          "unitLabel": "%",
+          "min": 0,
+          "max": 60
+        },
+        {
+          "key": "moisture_percent",
+          "name": "Moisture %",
+          "nameHi": "नमी %",
+          "type": "NUMBER",
+          "unitLabel": "%",
+          "min": 0,
+          "max": 30
+        }
+      ]
+    },
+    {
+      "code": "GARLIC",
+      "name": "Garlic",
+      "nameHi": "लहसुन",
+      "unit": "Kilogram",
+      "attributes": [
+        {
+          "key": "grade",
+          "name": "Grade",
+          "nameHi": "श्रेणी",
+          "type": "CHOICE",
+          "options": [
+            { "value": "a", "label": "A" },
+            { "value": "b", "label": "B" },
+            { "value": "c", "label": "C" }
+          ]
+        },
+        {
+          "key": "size",
+          "name": "Size",
+          "nameHi": "आकार",
+          "type": "CHOICE",
+          "options": [
+            { "value": "small", "label": "Small", "labelHi": "छोटा" },
+            { "value": "medium", "label": "Medium", "labelHi": "मध्यम" },
+            { "value": "large", "label": "Large", "labelHi": "बड़ा" }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "POTATO",
+      "name": "Potato",
+      "nameHi": "आलू",
+      "unit": "Quintal",
+      "attributes": [
+        {
+          "key": "size",
+          "name": "Size",
+          "nameHi": "आकार",
+          "type": "CHOICE",
+          "options": [
+            { "value": "small", "label": "Small", "labelHi": "छोटा" },
+            { "value": "medium", "label": "Medium", "labelHi": "मध्यम" },
+            { "value": "large", "label": "Large", "labelHi": "बड़ा" }
+          ]
+        },
+        {
+          "key": "grade",
+          "name": "Grade",
+          "nameHi": "श्रेणी",
+          "type": "CHOICE",
+          "options": [
+            { "value": "a", "label": "A" },
+            { "value": "b", "label": "B" },
+            { "value": "c", "label": "C" }
+          ]
+        }
+      ]
+    }
+  ]
+}

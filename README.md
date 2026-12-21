@@ -133,18 +133,19 @@ It is safe to run step 3 again. Anything that already exists is skipped.
 
 Run these from the project folder with `--prefix backend` (for example `npm run db:migrate --prefix backend`), or from inside `backend/`.
 
-| Command             | What it does                                                                                                                                        |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `db:migrate`        | Creates and applies a migration in development (use this after you change `prisma/schema.prisma`)                                                   |
-| `db:deploy`         | Applies existing migrations only. Used for CI and production                                                                                        |
-| `db:test:deploy`    | Applies existing migrations to the **test** database                                                                                                |
-| `db:generate`       | Rebuilds the Prisma client (also runs after `npm install`)                                                                                          |
-| `db:studio`         | Opens Prisma Studio to look at the data                                                                                                             |
-| `db:reset`          | **Deletes all data** in the development database and rebuilds it from the migrations                                                                |
-| `db:seed`           | Creates the **first admin** from `ADMIN_PHONE`, `ADMIN_NAME`, `ADMIN_PASSWORD` (see below)                                                          |
-| `db:seed:demo`      | Adds 26 demo users with Indian names (development database only; the fake password is in the script)                                                |
-| `db:seed:locations` | Adds the places of Ayodhya district (1 state, 1 district, 11 blocks, 835 gram panchayats) from `prisma/seed-data/locations.json`. Safe to run again |
-| `convert:ayodhya`   | One-time: makes `locations.json` from the Panchayati Raj PDF (needs `pdftotext`; keeps names only)                                                  |
+| Command               | What it does                                                                                                                                                                                                |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `db:migrate`          | Creates and applies a migration in development (use this after you change `prisma/schema.prisma`)                                                                                                           |
+| `db:deploy`           | Applies existing migrations only. Used for CI and production                                                                                                                                                |
+| `db:test:deploy`      | Applies existing migrations to the **test** database                                                                                                                                                        |
+| `db:generate`         | Rebuilds the Prisma client (also runs after `npm install`)                                                                                                                                                  |
+| `db:studio`           | Opens Prisma Studio to look at the data                                                                                                                                                                     |
+| `db:reset`            | **Deletes all data** in the development database and rebuilds it from the migrations                                                                                                                        |
+| `db:seed`             | Creates the **first admin** from `ADMIN_PHONE`, `ADMIN_NAME`, `ADMIN_PASSWORD` (see below)                                                                                                                  |
+| `db:seed:demo`        | Adds 26 demo users with Indian names (development database only; the fake password is in the script)                                                                                                        |
+| `db:seed:locations`   | Adds the places of Ayodhya district (1 state, 1 district, 11 blocks, 835 gram panchayats) from `prisma/seed-data/locations.json`. Safe to run again                                                         |
+| `db:seed:commodities` | Adds 5 units (Litre, Kilogram, Quintal, Tonne, Dozen) and 6 commodities (Milk, Wheat, Rice, Mustard, Garlic, Potato) with their quality details from `prisma/seed-data/commodities.json`. Safe to run again |
+| `convert:ayodhya`     | One-time: makes `locations.json` from the Panchayati Raj PDF (needs `pdftotext`; keeps names only)                                                                                                          |
 
 `db:reset` refuses to run when `NODE_ENV=production` or when the database is not on this computer.
 
@@ -159,6 +160,8 @@ It is safe to run again: if the admin exists, nothing changes (`Admin already ex
 ### Places (locations)
 
 `npm run db:seed:locations --prefix backend` adds the places of **Ayodhya district, Uttar Pradesh**: 1 state, 1 district, 11 blocks and 835 gram panchayats (848 places). In the app a gram panchayat is the "Village" level. The command checks the whole file first, writes everything in one transaction, and is safe to run again: a place that already exists is skipped and **never changed** (an admin may have renamed it or switched it off). It deletes nothing, so it also works with `NODE_ENV=production`.
+
+`npm run db:seed:commodities --prefix backend` adds the starter **units, commodities and quality details** (15 attributes, such as Fat % and SNF % for milk) from one readable file, `prisma/seed-data/commodities.json`. It checks the whole file first, writes everything in one transaction, and is safe to run again: a row that already exists is skipped and **never changed** (an admin may have renamed or switched it off). It deletes nothing. The attribute list is a first draft that someone who knows the trade should check; an admin can change it later from the website (Step 1.5, S6).
 
 The data comes from the Panchayati Raj Department, Uttar Pradesh (a printed page, 21 December 2026). **Only the block and gram panchayat names are used.** The page also has names and mobile numbers of people. They are never copied, and the PDF itself is **not saved in Git** (`backend/private-data/` is ignored). The gram panchayats have English names only for now. The licence of the data has not been checked yet.
 
