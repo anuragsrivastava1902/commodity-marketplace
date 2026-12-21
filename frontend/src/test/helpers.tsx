@@ -1,13 +1,16 @@
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
+import { AuthProvider } from '../auth/AuthProvider';
 import { AppRoutes } from '../routes';
 
 // Shows the whole website at the given address (no real browser needed).
 export function renderApp(path = '/') {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <AppRoutes />
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
     </MemoryRouter>,
   );
 }

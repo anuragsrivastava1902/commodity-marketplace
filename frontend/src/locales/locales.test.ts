@@ -46,6 +46,7 @@ describe('translation files', () => {
       'INVALID_JSON',
       'PAYLOAD_TOO_LARGE',
       'TOO_MANY_REQUESTS',
+      'ACCOUNT_DISABLED',
       'NETWORK_ERROR',
       'UNKNOWN_ERROR',
     ];

@@ -23,6 +23,11 @@ const envSchema = z.object({
     .default('7d'),
   // How slow password hashing is. Higher is safer but slower. Tests use a low number.
   BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(12),
+  // Slow down people who try many passwords or make many accounts. On by default.
+  RATE_LIMIT_ENABLED: z.enum(['true', 'false']).default('true'),
+  // How many proxy servers are in front of the API (0 = none). Needed to see the real IP of
+  // a person when the API is hosted behind a proxy or load balancer. See the README.
+  TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 
@@ -38,6 +43,7 @@ if (!result.success) {
 
 export const env = {
   ...result.data,
+  RATE_LIMIT_ENABLED: result.data.RATE_LIMIT_ENABLED === 'true',
   DOCS_ENABLED:
     result.data.DOCS_ENABLED !== undefined
       ? result.data.DOCS_ENABLED === 'true'

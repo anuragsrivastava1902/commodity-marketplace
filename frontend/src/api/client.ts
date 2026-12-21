@@ -30,11 +30,21 @@ export class ApiError extends Error {
   }
 }
 
-// The login token. Login itself is built in Step 1.1. Nothing is saved anywhere yet.
+// The login token. It is kept in memory here. Saving it in the browser is done in
+// src/auth/tokenStorage.ts, and the AuthProvider connects the two.
 let authToken: string | null = null;
 
 export function setAuthToken(token: string | null) {
   authToken = token;
+}
+
+// Called when the server says 401 while a person is logged in (the token ended or was refused).
+// The AuthProvider sets this to log the person out. A wrong password at login is NOT such a
+// case, because nobody is logged in then.
+let onUnauthorized: (() => void) | null = null;
+
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  onUnauthorized = handler;
 }
 
 interface RequestOptions {
@@ -72,6 +82,8 @@ export async function request<T>(
     // No connection, server down, blocked by the browser, or too slow.
     throw new ApiError(0, 'NETWORK_ERROR', 'Cannot connect to the service');
   }
+
+  if (response.status === 401 && authToken) onUnauthorized?.();
 
   let json: unknown;
   try {

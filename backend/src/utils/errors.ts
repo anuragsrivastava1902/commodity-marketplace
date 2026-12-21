@@ -29,6 +29,16 @@ export class ForbiddenError extends AppError {
   }
 }
 
+// 429. `retryAfterSeconds` becomes the Retry-After header (see errorHandler).
+export class TooManyRequestsError extends AppError {
+  constructor(
+    message = 'Too many tries. Please wait a little and try again.',
+    public readonly retryAfterSeconds?: number,
+  ) {
+    super(429, 'TOO_MANY_REQUESTS', message);
+  }
+}
+
 // 403 with its own code, so the website can say "your account is disabled".
 export class AccountDisabledError extends AppError {
   constructor(message = 'This account is disabled. Please contact support.') {

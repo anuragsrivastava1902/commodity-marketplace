@@ -1,10 +1,13 @@
 import type { ErrorRequestHandler } from 'express';
-import { AppError } from '../utils/errors';
+import { AppError, TooManyRequestsError } from '../utils/errors';
 import { sendError } from '../utils/response';
 
 // The only place in the app that sends error responses.
 export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (err instanceof AppError) {
+    if (err instanceof TooManyRequestsError && err.retryAfterSeconds) {
+      res.setHeader('Retry-After', String(err.retryAfterSeconds));
+    }
     return sendError(res, err.status, err.code, err.message, err.details);
   }
 

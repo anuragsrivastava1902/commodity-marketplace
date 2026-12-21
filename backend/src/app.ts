@@ -11,6 +11,9 @@ import routes from './routes';
 
 const app = express();
 
+// Only when the API runs behind a proxy. Without this, every person would look like one IP.
+if (env.TRUST_PROXY > 0) app.set('trust proxy', env.TRUST_PROXY);
+
 app.use(pinoHttp({ logger }));
 // The docs page has its own security headers, so it is added before the strict ones below.
 if (env.DOCS_ENABLED) {

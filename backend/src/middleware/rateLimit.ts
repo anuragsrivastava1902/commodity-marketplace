@@ -1,0 +1,55 @@
+import type { Request } from 'express';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
+import { env } from '../config/env';
+import { TooManyRequestsError } from '../utils/errors';
+
+interface LimiterOptions {
+  windowMs: number;
+  limit: number;
+  keyGenerator: (req: Request) => string;
+  // true = only count requests that failed (status 400 or more)
+  onlyCountFailures?: boolean;
+}
+
+function createLimiter({ windowMs, limit, keyGenerator, onlyCountFailures }: LimiterOptions) {
+  return rateLimit({
+    windowMs,
+    limit,
+    keyGenerator,
+    skip: () => !env.RATE_LIMIT_ENABLED,
+    skipSuccessfulRequests: onlyCountFailures ?? false,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    // Our own error format, with the Retry-After header.
+    handler: (req, _res, next) => {
+      const info = (req as Request & { rateLimit?: { resetTime?: Date } }).rateLimit;
+      const resetTime = info?.resetTime?.getTime() ?? Date.now() + windowMs;
+      const seconds = Math.max(1, Math.ceil((resetTime - Date.now()) / 1000));
+      next(new TooManyRequestsError(undefined, seconds));
+    },
+  });
+}
+
+function ipOf(req: Request) {
+  return ipKeyGenerator(req.ip ?? '');
+}
+
+// Login: 10 FAILED tries in 15 minutes for the same IP and the same phone number.
+// The phone is in the key, so one person who mistypes does not block everyone who shares
+// the same IP (a whole village can share one phone network).
+export const loginLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  onlyCountFailures: true,
+  keyGenerator: (req) => {
+    const phone = typeof req.body?.phone === 'string' ? req.body.phone.slice(0, 20) : 'none';
+    return `${ipOf(req)}|${phone}`;
+  },
+});
+
+// Register: 20 accounts per hour for the same IP.
+export const registerLimiter = createLimiter({
+  windowMs: 60 * 60 * 1000,
+  limit: 20,
+  keyGenerator: ipOf,
+});

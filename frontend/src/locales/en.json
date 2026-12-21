@@ -31,7 +31,8 @@
     "PAYLOAD_TOO_LARGE": "The information sent is too large.",
     "TOO_MANY_REQUESTS": "Too many tries. Please wait a little and try again.",
     "NETWORK_ERROR": "Cannot connect to the service. Please check your internet and try again.",
-    "UNKNOWN_ERROR": "Something went wrong. Please try again."
+    "UNKNOWN_ERROR": "Something went wrong. Please try again.",
+    "ACCOUNT_DISABLED": "This account is disabled. Please contact support."
   },
   "nav": {
     "main": "Main menu",
@@ -54,5 +55,9 @@
     "title": "Page not found",
     "text": "We could not find the page you are looking for.",
     "backHome": "Go to the home page"
+  },
+  "auth": {
+    "checking": "Checking your login...",
+    "startupError": "We could not check your login."
   }
 }

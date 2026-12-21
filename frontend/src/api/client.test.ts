@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { errorResponse, mockFetch, okResponse } from '../test/helpers';
-import { api, ApiError, request, setAuthToken } from './client';
+import { api, ApiError, request, setAuthToken, setUnauthorizedHandler } from './client';
 
 describe('API client', () => {
   it('calls the versioned API address and returns the data', async () => {
@@ -68,5 +68,18 @@ describe('API client', () => {
     expect(options.method).toBe('POST');
     expect(options.headers['Content-Type']).toBe('application/json');
     expect(options.body).toBe(JSON.stringify({ name: 'Milk' }));
+  });
+
+  it('calls the 401 handler only when a token was set', async () => {
+    let calls = 0;
+    setUnauthorizedHandler(() => (calls += 1));
+    mockFetch(errorResponse(401, 'UNAUTHORIZED'), errorResponse(401, 'UNAUTHORIZED'));
+
+    await api.get('/me').catch(() => undefined);
+    expect(calls).toBe(0);
+
+    setAuthToken('abc123');
+    await api.get('/me').catch(() => undefined);
+    expect(calls).toBe(1);
   });
 });

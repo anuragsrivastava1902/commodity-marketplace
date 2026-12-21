@@ -64,6 +64,16 @@ You need **Node.js 20 or newer** and **Git**. (PostgreSQL 16 is needed later, fr
 
 **Note for hosting later:** the website has several pages (like `/marketplace`). The web server must send `index.html` for every URL it does not know, otherwise refreshing a page such as `/marketplace` shows an error. `npm run dev` already does this.
 
+**Settings for login and limits (`backend/.env`):**
+
+| Setting              | What it does                                                                                                                                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `JWT_SECRET`         | Secret for login tokens. Required, at least 32 characters. Never save it in Git. `.env.example` shows a command that makes one.                                                                                    |
+| `JWT_EXPIRES_IN`     | How long a login lasts (default `7d`).                                                                                                                                                                             |
+| `BCRYPT_ROUNDS`      | How slow password hashing is (default `12`).                                                                                                                                                                       |
+| `RATE_LIMIT_ENABLED` | `true` (default) slows down people who try many passwords (login: 10 failed tries per 15 minutes for the same IP and phone) or make many accounts (register: 20 per hour per IP). Answer: `429 TOO_MANY_REQUESTS`. |
+| `TRUST_PROXY`        | How many proxy servers are in front of the API (default `0`). **Set it correctly when you host the API behind a proxy or load balancer**, otherwise all people look like one IP and the limits hit everybody.      |
+
 Other commands:
 
 | Command               | What it does                          |
