@@ -108,6 +108,9 @@
   "account": {
     "title": "My account",
     "name": "Name",
-    "phone": "Mobile number"
+    "phone": "Mobile number",
+    "phoneHint": "Your mobile number cannot be changed here.",
+    "save": "Save",
+    "saved": "Saved."
   }
 }

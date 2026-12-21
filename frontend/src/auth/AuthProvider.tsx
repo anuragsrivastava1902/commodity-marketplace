@@ -97,14 +97,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     navigate('/');
   }, [forgetLogin, navigate]);
 
+  const updateUser = useCallback((user: authApi.User) => {
+    // Only when someone is logged in: a late answer must not log anybody in again.
+    setState((current) => (current.status === 'loggedIn' ? { ...current, user } : current));
+  }, []);
+
   const retry = useCallback(() => {
     setState({ status: 'loading', user: null, error: null, loggedOutByChoice: false });
     setAttempt((n) => n + 1);
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ ...state, login, register, logout, retry }),
-    [state, login, register, logout, retry],
+    () => ({ ...state, login, register, logout, updateUser, retry }),
+    [state, login, register, logout, updateUser, retry],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

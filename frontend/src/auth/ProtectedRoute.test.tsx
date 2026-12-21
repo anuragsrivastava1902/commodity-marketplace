@@ -28,7 +28,7 @@ describe('protected page /account', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'My account' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Ramesh Kumar')).toBeInTheDocument();
+    expect(screen.getByLabelText('Name')).toHaveValue('Ramesh Kumar');
   });
 
   it('shows the name and the phone with +91 (added only on screen)', async () => {
@@ -36,7 +36,7 @@ describe('protected page /account', () => {
     mockFetch(okResponse({ user: USER }));
     renderApp('/account');
 
-    expect(await screen.findByText('Ramesh Kumar')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Name')).toHaveValue('Ramesh Kumar');
     expect(screen.getByText('+91 9876543210')).toBeInTheDocument();
     expect(document.title).toBe('My account | Village Commodity Marketplace');
   });

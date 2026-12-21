@@ -17,6 +17,8 @@ export interface AuthContextValue {
   login: (input: LoginInput) => Promise<void>;
   register: (input: RegisterInput) => Promise<void>;
   logout: () => void;
+  // Replace the logged in user (for example after the name was changed), without a new login.
+  updateUser: (user: User) => void;
   // Check the saved login again after status "error".
   retry: () => void;
 }
