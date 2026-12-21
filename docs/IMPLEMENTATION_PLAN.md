@@ -399,7 +399,7 @@ What this means for the build:
 
 ### Still open (not needed for Phase 0, answer before the step shown)
 
-4. **Who can see listings?** Anyone, or only logged-in users? Are seller phone numbers visible to everyone or only after an enquiry? _(before Step 1.7)_
+4. **Who can see listings?** **Decided: anyone, without a login.** The seller's phone number is shown **only to logged-in people** (a visitor is asked to log in, then comes back to the listing). Messages and enquiries come in Phase 3. See Step 1.7.
 5. **Does an admin approve new users/listings,** or can anyone post immediately? **Decided: no approval for now.** Anyone with a login can post (a Draft first, then Publish).
 6. **Pricing unit for milk:** price per litre, or per kg, or by Fat/SNF? **Decided for now: a simple price per unit** (the commodity's unit, litre for milk). Pricing by Fat and SNF is not part of Phase 1.
 7. **Buying and selling as one user:** ~~is the "one-person organisation" idea in Step 1.4 acceptable?~~ **Decided: option B.** A business record with one owner now; a buyer does not need a business; staff and several businesses per person come later, before Phase 3. See Step 1.4.

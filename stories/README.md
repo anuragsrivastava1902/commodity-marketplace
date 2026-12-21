@@ -38,6 +38,7 @@ Each story has:
 | 1.4 My business           | [P1.4-organisations.md](P1.4-organisations.md)           | P1.4-S1 to P1.4-S4 | Done   |
 | 1.5 Units and commodities | [P1.5-commodities.md](P1.5-commodities.md)               | P1.5-S1 to P1.5-S6 | Done   |
 | 1.6 Listings              | [P1.6-listings.md](P1.6-listings.md)                     | P1.6-S1 to P1.6-S9 | Done   |
+| 1.7 Marketplace browse    | [P1.7-marketplace.md](P1.7-marketplace.md)               | P1.7-S1 to P1.7-S6 | To Do  |
 
 Rule: every story that adds or changes behaviour must include its tests (from Step 0.6 on; the frontend has its own tests since Step 0.8).
 
