@@ -57,6 +57,7 @@ jobs:
       NODE_ENV: test
       DATABASE_URL: postgresql://commodity_app:ci_password@localhost:5432/commodity_marketplace
       TEST_DATABASE_URL: postgresql://commodity_app:ci_password@localhost:5432/commodity_marketplace_test
+      JWT_SECRET: ci-secret-ci-secret-ci-secret-ci-secret-1234
 
     steps:
       - uses: actions/checkout@v4

@@ -14,6 +14,15 @@ const envSchema = z.object({
   CORS_ORIGIN: z.string().min(1).default('http://localhost:5173'),
   // Default: on in development and test, off in production.
   DOCS_ENABLED: z.enum(['true', 'false']).optional(),
+  // Secret used to sign login tokens. No default on purpose: it must be set in .env.
+  JWT_SECRET: z.string().min(32, 'must be at least 32 characters (use a long random text)'),
+  // How long a login token works, for example 7d, 12h or 30m.
+  JWT_EXPIRES_IN: z
+    .string()
+    .regex(/^\d+[smhd]$/, 'must look like 30m, 12h or 7d')
+    .default('7d'),
+  // How slow password hashing is. Higher is safer but slower. Tests use a low number.
+  BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(12),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 
