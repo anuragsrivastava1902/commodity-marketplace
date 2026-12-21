@@ -275,7 +275,8 @@ Each step has: **what we do** and **how we know it is done**.
 - Statuses: Draft, Active, Partially Fulfilled, Sold, Expired, Cancelled. Status rules live in one place in the service.
 - Attribute values validated against the commodity's attribute rules.
 - Frontend: "Post stock" form built **from the attribute list** of the chosen commodity; "My listings" page.
-- Done when: a seller can post Milk and Wheat using the same form code.
+- Done when: a seller can post Milk and Wheat using the same form code. **Done.**
+- How it ended up: no admin approval; the price is a simple price per unit; a listing has no unit of its own (always the commodity's unit, which cannot be changed once the commodity has listings); a listing stays Active until the seller cancels it (expiry is Step 2.3); a person with no business posts anyway, because the business is created with the first listing; only the owner can post and change for now. Website: `/listings`, `/listings/new`, `/listings/:id`.
 
 **Step 1.7 — Marketplace browse** _(old feature F06)_
 
@@ -399,8 +400,8 @@ What this means for the build:
 ### Still open (not needed for Phase 0, answer before the step shown)
 
 4. **Who can see listings?** Anyone, or only logged-in users? Are seller phone numbers visible to everyone or only after an enquiry? _(before Step 1.7)_
-5. **Does an admin approve new users/listings,** or can anyone post immediately? _(before Step 1.6)_
-6. **Pricing unit for milk:** price per litre, or per kg, or by Fat/SNF? For now: simple price per unit. _(before Step 1.6)_
+5. **Does an admin approve new users/listings,** or can anyone post immediately? **Decided: no approval for now.** Anyone with a login can post (a Draft first, then Publish).
+6. **Pricing unit for milk:** price per litre, or per kg, or by Fat/SNF? **Decided for now: a simple price per unit** (the commodity's unit, litre for milk). Pricing by Fat and SNF is not part of Phase 1.
 7. **Buying and selling as one user:** ~~is the "one-person organisation" idea in Step 1.4 acceptable?~~ **Decided: option B.** A business record with one owner now; a buyer does not need a business; staff and several businesses per person come later, before Phase 3. See Step 1.4.
 8. **Hosting:** where will this run later? _(before Step 0.7 deploy work, or later)_
 9. **Starting area:** ~~which state/district first?~~ **Decided: Ayodhya district, Uttar Pradesh.** The "Village" level holds **gram panchayats**. The data comes from a file the owner provides (see Step 1.3, story S2).
