@@ -158,6 +158,8 @@ function fakeServer(options: Options = {}) {
         },
       });
     }
+    // The seller page also asks for the open buyer requirements (Step 2.6): none here.
+    if (path === '/requirements') return okResponse([], { page: 1, pageSize: 6, total: 0 });
     if (path === '/listings') {
       marketQueries.push(address.searchParams);
       const custom = options.onMarket?.(address.searchParams);

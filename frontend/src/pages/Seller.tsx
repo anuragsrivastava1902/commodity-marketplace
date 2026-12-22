@@ -7,6 +7,7 @@ import { getMarketplace, type Listing } from '../api/listings';
 import { getSeller, type Seller as SellerData } from '../api/sellers';
 import { useAuth } from '../auth/AuthContext';
 import { MarketCard } from '../components/listings/MarketCard';
+import { BusinessRequirements } from '../components/requirements/SellerRequirements';
 import { PhoneBlock } from '../components/listings/PhoneBlock';
 import { useListingText } from '../components/listings/problems';
 import { Button } from '../components/ui/Button';
@@ -223,6 +224,7 @@ export function Seller() {
           </Button>
         </div>
       )}
+      <BusinessRequirements businessId={data.id} />
     </>
   );
 }

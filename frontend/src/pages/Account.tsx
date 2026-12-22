@@ -129,6 +129,16 @@ export function Account() {
         </div>
       </Card>
 
+      <Card className="mt-4">
+        <h2 className="text-lg font-semibold">{t('account.requirementsTitle')}</h2>
+        <p className="mt-1 text-muted">{t('account.requirementsText')}</p>
+        <div className="mt-3">
+          <ButtonLink to="/requirements" variant="secondary" className="w-full">
+            {t('account.manageRequirements')}
+          </ButtonLink>
+        </div>
+      </Card>
+
       {/* Only admins see these. The server checks the role again. */}
       {user.systemRole === 'ADMIN' && (
         <div className="mt-4 space-y-3">

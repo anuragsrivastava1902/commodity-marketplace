@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { formatDay, todayInIndia } from './day';
+import { addDays, formatDay, todayInIndia } from './day';
 
 const NOW = new Date('2026-12-22T10:00:00.000Z');
 afterEach(() => {
@@ -32,5 +32,15 @@ describe('formatDay', () => {
       vi.stubEnv('TZ', zone);
       expect(formatDay('2026-12-25', 'en', NOW), zone).toBe('25 Dec');
     }
+  });
+});
+
+describe('addDays', () => {
+  it('adds days across months and years', () => {
+    expect(addDays('2026-12-22', 0)).toBe('2026-12-22');
+    expect(addDays('2026-12-22', 10)).toBe('2027-01-01');
+    expect(addDays('2027-02-27', 2)).toBe('2027-03-01');
+    expect(addDays('2026-12-22', 90)).toBe('2027-03-22');
+    expect(addDays('2026-01-01', -1)).toBe('2025-12-31');
   });
 });

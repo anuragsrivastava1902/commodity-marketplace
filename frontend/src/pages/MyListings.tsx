@@ -202,6 +202,14 @@ export function MyListings() {
       )}
       <p className="mt-6">
         <Link
+          to="/requirements"
+          className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
+        >
+          {t('requirements.mine.title')}
+        </Link>
+      </p>
+      <p className="mt-2">
+        <Link
           to="/business"
           className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
         >

@@ -93,6 +93,11 @@
       "highest": "Highest price",
       "invalid": "Type a price in numbers, with at most 2 decimals (for example 52.5).",
       "order": "The lowest price must not be more than the highest price."
+    },
+    "tabsLabel": "What do you want to see?",
+    "tabs": {
+      "supply": "Available supply",
+      "requirements": "Buyer requirements"
     }
   },
   "login": {
@@ -163,7 +168,10 @@
     "businessTitle": "Selling something?",
     "businessText": "Set up your business to sell. If you only want to buy, you can skip this.",
     "manageBusiness": "My business",
-    "manageCommodities": "Manage commodities"
+    "manageCommodities": "Manage commodities",
+    "requirementsTitle": "My requirements",
+    "requirementsText": "What you want to buy. Sellers can see it and call you.",
+    "manageRequirements": "My requirements"
   },
   "admin": {
     "notAllowedTitle": "Not allowed",
@@ -527,7 +535,10 @@
       "NO_CHANGES": "There is nothing to save.",
       "NOT_FOUND": "This listing was not found.",
       "DATE_IN_PAST": "This day has already passed.",
-      "DATE_TOO_FAR": "Choose a day within one year."
+      "DATE_TOO_FAR": "Choose a day within one year.",
+      "MIN_ABOVE_MAX": "The lowest value is more than the highest value.",
+      "REQUIREMENT_NOT_EDITABLE": "This requirement cannot be changed any more.",
+      "TOO_MANY_OPEN_REQUIREMENTS": "You already have 20 open requirements. Close one first."
     },
     "availableUntil": "Available until {{date}}",
     "groupLabel": "Which listings",
@@ -550,5 +561,112 @@
     "mine": "This is your business.",
     "manage": "Manage my listings",
     "back": "Back"
+  },
+  "requirements": {
+    "post": "Post a requirement",
+    "intro": "What buyers want to buy. If you can supply it, open it and call the buyer.",
+    "notAnOrder": "This is a requirement, not an order. It does not reserve anyone's stock.",
+    "needs": "Needs {{line}}",
+    "needsLine": "{{quantity}} {{unit}} · {{frequency}}",
+    "expectedPrice": "Expected price ₹{{price}} per {{unit}}",
+    "validUntil": "Valid until {{date}}",
+    "buyer": "Buyer: {{name}}",
+    "frequency": {
+      "ONE_TIME": "One time",
+      "DAILY": "Daily",
+      "WEEKLY": "Weekly",
+      "MONTHLY": "Monthly"
+    },
+    "frequencyLabel": "How often",
+    "allFrequencies": "Any",
+    "minQuantity": "At least this quantity",
+    "minQuantityHint": "In {{unit}}",
+    "minQuantityInvalid": "Type a quantity in numbers, with at most 3 decimals.",
+    "placeHint": "Sellers near this place are matched. You can stop at any level.",
+    "empty": "No requirements found",
+    "emptyFiltered": "Try another commodity or place, or clear the filters.",
+    "emptyAll": "No buyer has posted a requirement yet. Please check again later.",
+    "status": {
+      "ACTIVE": "Active",
+      "PAUSED": "Paused",
+      "CLOSED": "Closed",
+      "EXPIRED": "Expired"
+    },
+    "quality": {
+      "atLeast": "at least {{min}}",
+      "atMost": "at most {{max}}",
+      "between": "from {{min}} to {{max}}"
+    },
+    "errors": {
+      "dateTooFar": "Choose a day within 90 days."
+    },
+    "notice": {
+      "created": "Your requirement is live.",
+      "saved": "Saved.",
+      "paused": "The requirement is paused. Sellers cannot see it.",
+      "resumed": "The requirement is active again.",
+      "closed": "The requirement is closed.",
+      "renewed": "The requirement is active again with the new date."
+    },
+    "closeDialog": {
+      "title": "Close this requirement?",
+      "text": "It will leave the marketplace. This cannot be undone.",
+      "confirm": "Close requirement",
+      "keep": "Keep it"
+    },
+    "form": {
+      "postTitle": "Post a requirement",
+      "editTitle": "Change requirement",
+      "businessTitle": "Your business",
+      "businessNote": "You have no business yet. It is created together with your first requirement.",
+      "businessVillage": "Village of your business",
+      "buyingAs": "Buying as {{name}}",
+      "quantity": "Quantity needed",
+      "frequency": "How often do you need it?",
+      "chooseFrequency": "Choose how often",
+      "price": "Expected price (optional)",
+      "priceHint": "Price for one {{unit}}",
+      "priceHintNoUnit": "Price for one unit",
+      "place": "Where do you need it?",
+      "placeHint": "Choose a state, district, block or village.",
+      "validUntil": "Valid until",
+      "validUntilHint": "The last day sellers can see this. At most 90 days from today.",
+      "qualityTitle": "Quality you need",
+      "qualityHint": "All optional. Leave a box empty if it does not matter.",
+      "lowest": "Lowest",
+      "highest": "Highest",
+      "submit": "Post requirement"
+    },
+    "detail": {
+      "notFound": "Requirement not found",
+      "notFoundText": "This requirement is not available. It may be closed or it may have expired.",
+      "place": "Place needed",
+      "posted": "Posted on {{date}}",
+      "qualityTitle": "Quality needed",
+      "noNeeds": "No quality needs were given.",
+      "mine": "This is your requirement.",
+      "manage": "Manage this requirement",
+      "buyerTitle": "Buyer",
+      "buyerPlace": "Village of the buyer",
+      "viewBuyer": "View buyer"
+    },
+    "mine": {
+      "title": "My requirements",
+      "back": "Back to my requirements",
+      "empty": "You have not posted a requirement yet.",
+      "emptyClosed": "You have no closed requirements.",
+      "notFoundText": "This requirement was not found in your business.",
+      "viewPublic": "See how sellers see it",
+      "pause": "Pause",
+      "resume": "Resume",
+      "close": "Close",
+      "renewTitle": "Renew this requirement",
+      "renewText": "It has expired. Choose a new last day to make it active again.",
+      "renewDate": "New last day",
+      "renew": "Renew requirement"
+    },
+    "seller": {
+      "title": "Buyer requirements of this business"
+    }
   }
 }

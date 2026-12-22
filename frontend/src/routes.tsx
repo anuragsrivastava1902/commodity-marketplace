@@ -10,6 +10,10 @@ import { Home } from './pages/Home';
 import { ListingDetail } from './pages/ListingDetail';
 import { Login } from './pages/Login';
 import { MarketplaceListing } from './pages/MarketplaceListing';
+import { MarketplaceRequirement } from './pages/MarketplaceRequirement';
+import { MyRequirements } from './pages/MyRequirements';
+import { PostRequirement } from './pages/PostRequirement';
+import { RequirementDetail } from './pages/RequirementDetail';
 import { Seller } from './pages/Seller';
 import { MyBusiness } from './pages/MyBusiness';
 import { Marketplace } from './pages/Marketplace';
@@ -25,6 +29,7 @@ export function AppRoutes() {
       <Route element={<AppLayout />}>
         <Route index element={<Home />} />
         <Route path="marketplace" element={<Marketplace />} />
+        <Route path="marketplace/requirements/:id" element={<MarketplaceRequirement />} />
         <Route path="marketplace/:id" element={<MarketplaceListing />} />
         <Route path="sellers/:id" element={<Seller />} />
         <Route element={<GuestRoute />}>
@@ -37,6 +42,9 @@ export function AppRoutes() {
           <Route path="listings" element={<MyListings />} />
           <Route path="listings/new" element={<PostStock />} />
           <Route path="listings/:id" element={<ListingDetail />} />
+          <Route path="requirements" element={<MyRequirements />} />
+          <Route path="requirements/new" element={<PostRequirement />} />
+          <Route path="requirements/:id" element={<RequirementDetail />} />
           <Route element={<AdminRoute />}>
             <Route path="admin/users" element={<AdminUsers />} />
             <Route path="admin/locations" element={<AdminLocations />} />

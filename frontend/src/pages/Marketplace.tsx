@@ -11,6 +11,7 @@ import { useListingText } from '../components/listings/problems';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { RequirementsList } from './RequirementsList';
 
 const PAGE_SIZE = 12;
 
@@ -24,11 +25,10 @@ type Result =
   | { key: string; status: 'ok'; listings: Listing[]; total: number }
   | { key: string; status: 'error'; error: unknown };
 
-// The marketplace: open listings of everybody, for anyone (no login). The filters live in the
-// address (?commodity=...&place=...), so a refresh and the back button keep them.
-export function Marketplace() {
+// The "Available supply" tab: open listings of everybody, for anyone (no login). The filters live
+// in the address (?commodity=...&place=...), so a refresh and the back button keep them.
+function SupplyList() {
   const { t } = useTranslation();
-  usePageTitle(t('marketplace.title'));
   const text = useListingText();
   const [params, setParams] = useSearchParams();
   const commodityId = params.get('commodity') ?? '';
@@ -172,7 +172,6 @@ export function Marketplace() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{t('marketplace.title')}</h1>
       <p className="mt-1 text-muted">{t('marketplace.intro')}</p>
 
       <Card className="mt-4 space-y-4">
@@ -316,6 +315,73 @@ export function Marketplace() {
           </Button>
         </div>
       )}
+    </>
+  );
+}
+
+const TABS = ['supply', 'requirements'] as const;
+type Tab = (typeof TABS)[number];
+
+// The marketplace has two tabs: what sellers have (default) and what buyers want. The tab is in
+// the address (?type=requirements). Changing the tab clears the filters of the other tab.
+export function Marketplace() {
+  const { t } = useTranslation();
+  usePageTitle(t('marketplace.title'));
+  const [params, setParams] = useSearchParams();
+  const tab: Tab = params.get('type') === 'requirements' ? 'requirements' : 'supply';
+
+  function choose(next: Tab) {
+    if (next === tab) return;
+    setParams(next === 'requirements' ? { type: 'requirements' } : {}, { replace: true });
+  }
+
+  function onKeyDown(event: React.KeyboardEvent) {
+    const move = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (move === undefined && event.key !== 'Home' && event.key !== 'End') return;
+    event.preventDefault();
+    const index = TABS.indexOf(tab);
+    const nextIndex =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? TABS.length - 1
+          : (index + (move ?? 0) + 2) % 2;
+    choose(TABS[nextIndex]);
+    document.getElementById(`market-tab-${TABS[nextIndex]}`)?.focus();
+  }
+
+  return (
+    <>
+      <h1 className="text-2xl font-bold">{t('marketplace.title')}</h1>
+      <div
+        role="tablist"
+        aria-label={t('marketplace.tabsLabel')}
+        onKeyDown={onKeyDown}
+        className="mt-3 flex gap-2"
+      >
+        {TABS.map((name) => (
+          <button
+            key={name}
+            id={`market-tab-${name}`}
+            type="button"
+            role="tab"
+            aria-selected={tab === name}
+            aria-controls="market-panel"
+            tabIndex={tab === name ? 0 : -1}
+            onClick={() => choose(name)}
+            className={`min-h-11 flex-1 rounded-lg border px-3 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
+              tab === name
+                ? 'border-primary-600 bg-primary-600 text-white'
+                : 'border-line bg-surface text-primary-700'
+            }`}
+          >
+            {t(`marketplace.tabs.${name}`)}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="market-panel" aria-labelledby={`market-tab-${tab}`}>
+        {tab === 'supply' ? <SupplyList /> : <RequirementsList />}
+      </div>
     </>
   );
 }

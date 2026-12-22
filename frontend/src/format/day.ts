@@ -29,3 +29,13 @@ export function formatDay(day: string, language: string, now: Date = new Date())
     timeZone: 'UTC',
   }).format(new Date(`${day}T00:00:00.000Z`));
 }
+
+// The day `n` days after `day` (both YYYY-MM-DD).
+export function addDays(day: string, n: number): string {
+  const date = new Date(`${day}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + n);
+  return date.toISOString().slice(0, 10);
+}
+
+// A requirement is open at most this many days ahead (same rule as the server).
+export const MAX_REQUIREMENT_DAYS = 90;
