@@ -1045,6 +1045,22 @@ describe('manage a requirement (P2.6-S3)', () => {
     makeReq(id, { isMine: true, ...extra });
   const buttons = () => screen.getAllByRole('button').map((b) => b.textContent);
 
+  it('the manage page has Back in the header, no bottom menu, an action bar and a timeline', async () => {
+    fakeServer({ requirements: [makeReq('r1', { isMine: true })] });
+    renderApp('/requirements/r1');
+    await screen.findByRole('heading', { name: 'Milk', level: 1 });
+
+    expect(screen.queryByRole('navigation', { name: 'Main menu' })).not.toBeInTheDocument();
+    const back = screen.getByRole('link', { name: 'Back to my requirements' });
+    expect(back).toHaveAttribute('href', '/requirements');
+    expect(back).toHaveTextContent('My requirements');
+    for (const name of ['Edit', 'Pause', 'Close']) {
+      expect(screen.getByRole('button', { name }).closest('.fixed')).not.toBeNull();
+    }
+    expect(screen.getByText('Created as Active')).toBeInTheDocument();
+    expect(screen.queryByText(/No quality needs/)).not.toBeInTheDocument();
+  });
+
   it('an Active one can be edited, paused and closed; the history shows who did it', async () => {
     fakeServer({
       requirements: [mine('r1')],
@@ -1073,8 +1089,8 @@ describe('manage a requirement (P2.6-S3)', () => {
     expect(buttons()).toEqual(expect.arrayContaining(['Edit', 'Pause', 'Close']));
     expect(buttons()).not.toContain('Resume');
     expect(screen.getByText('Created as Active')).toBeInTheDocument();
-    expect(screen.getByText(/by the system/)).toBeInTheDocument();
-    expect(screen.getByText(/by Ramesh Kumar/)).toBeInTheDocument();
+    expect(screen.getByText(/· System$/)).toBeInTheDocument();
+    expect(screen.getByText(/· Ramesh Kumar$/)).toBeInTheDocument();
     expect(screen.getByTestId('not-an-order')).toBeInTheDocument();
   });
 

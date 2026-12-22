@@ -46,6 +46,7 @@ describe('the theme (UI-S1)', () => {
     ['primary-600', 'primary-100', 4.5], // green text on a soft green button
     ['primary-700', 'primary-100', 4.5],
     ['danger', 'surface', 4.5],
+    ['danger', 'danger-soft', 4.5], // a Cancelled badge
     ['ink', 'accent', 4.5], // dark text on an amber tag
     ['accent-ink', 'accent-soft', 4.5],
     ['edge', 'surface', 3], // the border of a box (non-text, 3:1)

@@ -51,17 +51,44 @@ const items = (loggedIn: boolean) =>
         } as const),
   ] as const;
 
-// A detail page (one listing or one requirement) has no bottom menu: it has a Back button in the
-// header and its own bar at the bottom with the Call button.
-const DETAIL = /^\/marketplace\/(requirements\/)?[^/]+$/;
-const isDetail = (pathname: string) =>
-  DETAIL.test(pathname) && pathname !== '/marketplace/requirements';
+// A detail page has no bottom menu: it has a Back button in the header and (when there is
+// something to do) its own bar at the bottom. These are the pages of one listing or one
+// requirement, for buyers (/marketplace/...) and for the owner (/listings/:id, /requirements/:id).
+const BUYER_DETAIL = /^\/marketplace\/(requirements\/)?[^/]+$/;
+const OWNER_DETAIL = /^\/(listings|requirements)\/[^/]+$/;
 
-// "Back" returns to the same tab and filters the person came from.
-function backAddress(pathname: string, state: unknown) {
-  const search = (state as { search?: unknown } | null)?.search;
-  const fallback = pathname.startsWith('/marketplace/requirements/') ? '?type=requirements' : '';
-  return `/marketplace${typeof search === 'string' && search.startsWith('?') ? search : fallback}`;
+interface Back {
+  to: string;
+  label: string;
+  describe: string;
+}
+
+function useBack(pathname: string, state: unknown): Back | null {
+  const { t } = useTranslation();
+  if (
+    OWNER_DETAIL.test(pathname) &&
+    pathname !== '/listings/new' &&
+    pathname !== '/requirements/new'
+  ) {
+    return pathname.startsWith('/listings/')
+      ? { to: '/listings', label: t('listings.back'), describe: t('listings.back') }
+      : {
+          to: '/requirements',
+          label: t('requirements.mine.title'),
+          describe: t('requirements.mine.back'),
+        };
+  }
+  if (BUYER_DETAIL.test(pathname) && pathname !== '/marketplace/requirements') {
+    // "Back" returns to the same tab and filters the person came from.
+    const search = (state as { search?: unknown } | null)?.search;
+    const fallback = pathname.startsWith('/marketplace/requirements/') ? '?type=requirements' : '';
+    return {
+      to: `/marketplace${typeof search === 'string' && search.startsWith('?') ? search : fallback}`,
+      label: t('common.back'),
+      describe: t('marketplace.detail.back'),
+    };
+  }
+  return null;
 }
 
 // Header, menu, page content and footer. Every page is shown inside this.
@@ -70,7 +97,8 @@ export function AppLayout() {
   const { t } = useTranslation();
   const { status } = useAuth();
   const { pathname, state } = useLocation();
-  const detail = isDetail(pathname);
+  const back = useBack(pathname, state);
+  const detail = back !== null;
 
   return (
     <div className={`flex min-h-screen flex-col ${detail ? '' : 'pb-16 md:pb-0'}`}>
@@ -83,14 +111,14 @@ export function AppLayout() {
 
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-2">
-          {detail ? (
+          {back ? (
             <Link
-              to={backAddress(pathname, state)}
-              aria-label={t('marketplace.detail.back')}
+              to={back.to}
+              aria-label={back.describe}
               className="inline-flex min-h-11 items-center gap-2 text-base font-bold text-primary-700"
             >
               <ArrowLeftIcon size={24} />
-              {t('common.back')}
+              {back.label}
             </Link>
           ) : (
             <Link

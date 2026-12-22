@@ -7,7 +7,7 @@ const STYLE: Record<ListingStatus, string> = {
   PARTIALLY_FULFILLED: 'bg-primary-100 text-primary-700',
   SOLD: 'bg-line text-muted',
   EXPIRED: 'bg-line text-muted',
-  CANCELLED: 'border border-danger text-danger',
+  CANCELLED: 'bg-danger-soft text-danger',
 };
 
 // A small label with the status of a listing.

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { getCommodities, type Commodity } from '../api/commodities';
 import { getErrorMessage } from '../api/errorMessage';
@@ -20,7 +20,11 @@ import { ListingForm } from '../components/listings/ListingForm';
 import { StatusBadge } from '../components/listings/StatusBadge';
 import { problemCode, useListingText } from '../components/listings/problems';
 import { TextField } from '../components/form/TextField';
+import { BottomBar, Fact, Timeline, useUnitName } from '../components/market/DetailParts';
+import { useTimeline } from '../components/market/historyText';
 import { Button } from '../components/ui/Button';
+import { CalendarIcon, CommodityIcon, PinIcon, RupeeIcon, ScaleIcon } from '../components/ui/icons';
+import { Pill } from '../components/ui/Pill';
 import { Card } from '../components/ui/Card';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -48,6 +52,7 @@ export function ListingDetail() {
   const { id = '' } = useParams();
   const location = useLocation();
   const text = useListingText();
+  const unitNameOf = useUnitName();
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [editing, setEditing] = useState(false);
@@ -109,19 +114,13 @@ export function ListingDetail() {
     }
   }
 
-  const back = (
-    <Link
-      to="/listings"
-      className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
-    >
-      {t('listings.back')}
-    </Link>
+  const timeline = useTimeline(current?.status === 'ok' ? current.events : [], (status) =>
+    t(`listings.status.${status as ListingEvent['toStatus']}`),
   );
 
   if (current === null) {
     return (
       <>
-        {back}
         <p role="status" className="mt-4 text-muted">
           {t('common.loading')}
         </p>
@@ -133,7 +132,6 @@ export function ListingDetail() {
     const missing = current.error instanceof ApiError && current.error.status === 404;
     return (
       <>
-        {back}
         <Card className="mt-4" role="alert">
           {missing ? (
             <>
@@ -155,10 +153,12 @@ export function ListingDetail() {
     );
   }
 
-  const { events, commodities } = current;
+  const { commodities } = current;
   const item = current.listing;
-  const unit = text.unit(item);
-  const stateName = (status: ListingEvent['toStatus']) => t(`listings.status.${status}`);
+  const unitName = unitNameOf(item.unit);
+  const open = item.status === 'DRAFT' || item.status === 'ACTIVE';
+  const shortNote =
+    item.description !== null && item.description.length <= 40 && !item.description.includes('\n');
   const published = item.publishedAt
     ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(
         new Date(item.publishedAt),
@@ -168,7 +168,6 @@ export function ListingDetail() {
 
   return (
     <>
-      {back}
       {notice && (
         <p role="status" className="mt-2 font-semibold text-primary-700">
           {notice.kind === 'publishFailed'
@@ -207,47 +206,81 @@ export function ListingDetail() {
       ) : (
         <>
           <Card className="mt-4">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <h1 className="text-2xl font-bold">{text.name(item.commodity)}</h1>
+            <div className="flex items-center gap-3">
+              <CommodityIcon code={item.commodity.code} />
+              <div className="min-w-0 flex-1">
+                <h1 className="text-2xl font-bold break-words">{text.name(item.commodity)}</h1>
+                {item.description && shortNote && (
+                  <Pill tone="green" className="mt-1">
+                    {item.description}
+                  </Pill>
+                )}
+              </div>
               <StatusBadge status={item.status} />
             </div>
-            <p className="mt-2">
-              {t('listings.quantityLine', { quantity: item.quantityTotal, unit })} ·{' '}
-              {t('listings.priceLine', { price: item.pricePerUnit, unit })}
-            </p>
-            {item.quantityAvailable !== item.quantityTotal && (
-              <p className="mt-1">
-                {t('listings.available', { quantity: item.quantityAvailable, unit })}
-              </p>
-            )}
-            <p className="mt-1">
-              {t('listings.village')}: {text.place(item.location)}
-            </p>
-            {published && (
-              <p className="mt-1 text-sm text-muted">
-                {t('listings.detail.published', { date: published })}
-              </p>
-            )}
-            <AvailableUntil day={item.availableUntil} className="mt-1 font-semibold" />
-            {item.description && (
-              <p className="mt-2 break-words">
+
+            <div className="mt-4 grid grid-cols-2 gap-4">
+              <Fact icon={<RupeeIcon size={16} />} label={t('marketplace.detail.price')}>
+                <p className={`text-xl font-bold ${open ? 'text-primary-700' : 'text-muted'}`}>
+                  {t('marketplace.priceTag', { price: item.pricePerUnit, unit: unitName })}
+                </p>
+              </Fact>
+              <Fact icon={<ScaleIcon size={16} />} label={t('listings.detail.quantity')}>
+                <p className="text-lg font-bold">{`${item.quantityTotal} ${unitName}`}</p>
+                {item.quantityAvailable !== item.quantityTotal && (
+                  <p className="text-sm text-muted">
+                    {t('listings.available', { quantity: item.quantityAvailable, unit: unitName })}
+                  </p>
+                )}
+              </Fact>
+              <Fact
+                icon={<PinIcon size={16} />}
+                label={t('listings.village')}
+                className="col-span-2"
+              >
+                <p className="font-semibold">{text.place(item.location)}</p>
+              </Fact>
+              {(item.availableUntil || published) && (
+                <Fact
+                  icon={<CalendarIcon size={16} />}
+                  label={t('marketplace.detail.dates')}
+                  className="col-span-2"
+                >
+                  <AvailableUntil
+                    day={item.availableUntil}
+                    className={
+                      open
+                        ? 'inline-flex rounded-full bg-accent-soft px-3 py-1 font-bold text-accent-ink'
+                        : 'font-semibold text-muted'
+                    }
+                  />
+                  {published && (
+                    <p className="mt-1 text-sm text-muted">
+                      {t('listings.detail.published', { date: published })}
+                    </p>
+                  )}
+                </Fact>
+              )}
+            </div>
+
+            {item.description && !shortNote && (
+              <p className="mt-4 break-words whitespace-pre-line">
                 <span className="font-semibold">{t('listings.note')}: </span>
                 {item.description}
               </p>
             )}
 
-            <h2 className="mt-4 text-lg font-bold">{t('listings.detail.qualityTitle')}</h2>
-            {item.attributes.length === 0 ? (
-              <p className="text-muted">{t('listings.detail.noValues')}</p>
-            ) : (
-              <ul className="mt-1 space-y-1">
-                {item.attributes.map((a) => (
-                  <li key={a.key}>
-                    <span className="font-semibold">{text.name(a)}: </span>
-                    {text.valueText(a)}
-                  </li>
-                ))}
-              </ul>
+            {item.attributes.length > 0 && (
+              <>
+                <h2 className="mt-4 text-lg font-bold">{t('listings.detail.qualityTitle')}</h2>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {item.attributes.map((a) => (
+                    <li key={a.key}>
+                      <Pill>{`${text.name(a)}: ${text.valueText(a)}`}</Pill>
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
 
             {item.status === 'EXPIRED' && (
@@ -280,14 +313,22 @@ export function ListingDetail() {
                 </Button>
               </form>
             )}
+          </Card>
 
-            {canChange && (
-              <div className="mt-4 flex flex-wrap gap-3">
+          <Card className="mt-4">
+            <h2 className="text-lg font-bold">{t('listings.detail.history')}</h2>
+            <Timeline items={timeline} />
+          </Card>
+
+          {canChange && <div className="h-36" aria-hidden="true" />}
+          {canChange && (
+            <BottomBar>
+              <div className="flex flex-wrap gap-2">
                 {item.status === 'DRAFT' && (
                   <Button
                     disabled={busy}
                     onClick={() => void act(() => publishListing(item.id), 'published')}
-                    className="flex-1"
+                    className="w-full"
                   >
                     {t('listings.detail.publish')}
                   </Button>
@@ -300,7 +341,7 @@ export function ListingDetail() {
                     setActionError(null);
                     setEditing(true);
                   }}
-                  className="flex-1"
+                  className="min-w-28 flex-1"
                 >
                   {t('listings.detail.edit')}
                 </Button>
@@ -308,43 +349,13 @@ export function ListingDetail() {
                   variant="secondary"
                   disabled={busy}
                   onClick={() => setAsking(true)}
-                  className="flex-1"
+                  className="min-w-28 flex-1"
                 >
                   {t('listings.detail.cancelListing')}
                 </Button>
               </div>
-            )}
-          </Card>
-
-          <Card className="mt-4">
-            <h2 className="text-lg font-bold">{t('listings.detail.history')}</h2>
-            <ol className="mt-2 space-y-2">
-              {events.map((event) => {
-                const date = new Intl.DateTimeFormat(i18n.language, {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                }).format(new Date(event.createdAt));
-                return (
-                  <li key={event.id}>
-                    <p>
-                      {event.fromStatus
-                        ? t('listings.detail.historyFrom', {
-                            from: stateName(event.fromStatus),
-                            to: stateName(event.toStatus),
-                          })
-                        : t('listings.detail.first', { to: stateName(event.toStatus) })}
-                    </p>
-                    <p className="text-sm text-muted">
-                      {date} ·{' '}
-                      {event.changedBy
-                        ? t('listings.detail.by', { name: event.changedBy.name })
-                        : t('listings.detail.bySystem')}
-                    </p>
-                  </li>
-                );
-              })}
-            </ol>
-          </Card>
+            </BottomBar>
+          )}
         </>
       )}
 

@@ -68,6 +68,46 @@ export function PartyCard({
   );
 }
 
+// The fixed bar at the bottom of a detail page (the bottom menu is hidden there).
+export function BottomBar({ children }: { children: ReactNode }) {
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface p-3 shadow-[0_-2px_8px_rgb(17_24_39/0.08)]">
+      <div className="mx-auto max-w-3xl">{children}</div>
+    </div>
+  );
+}
+
+// A vertical list of events with small dots joined by a thin line. The caller gives the newest
+// event first.
+export interface TimelineItem {
+  id: string;
+  tone: 'green' | 'grey' | 'red';
+  title: string;
+  detail: string;
+}
+
+const DOT = { green: 'bg-primary-600', grey: 'bg-subtle', red: 'bg-danger' };
+
+export function Timeline({ items }: { items: TimelineItem[] }) {
+  return (
+    <ol className="mt-3">
+      {items.map((item, index) => (
+        <li key={item.id} className="relative pb-4 pl-7 last:pb-0">
+          <span
+            aria-hidden="true"
+            className={`absolute top-1.5 left-0 size-3 rounded-full ${DOT[item.tone]}`}
+          />
+          {index < items.length - 1 && (
+            <span aria-hidden="true" className="absolute top-5 -bottom-1 left-[5px] w-px bg-edge" />
+          )}
+          <p className="font-semibold">{item.title}</p>
+          <p className="text-sm text-muted">{item.detail}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 // The bar that stays at the bottom of a detail page. A logged-in person gets one big Call button
 // (with the number on it). A visitor gets a Log in button, and after the login comes back here.
 // There is no WhatsApp for now (decision of the owner).
@@ -77,34 +117,32 @@ export function ContactBar({ phone, who }: { phone: string | null; who: 'buyer' 
   const shown = phone === null ? '' : `${t('auth.countryCode')} ${phone}`;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface p-3 shadow-[0_-2px_8px_rgb(17_24_39/0.08)]">
-      <div className="mx-auto max-w-3xl">
-        {phone !== null ? (
-          <a
-            href={`tel:${t('auth.countryCode')}${phone}`}
-            className="flex min-h-14 w-full items-center justify-center gap-3 rounded-lg bg-primary-600 px-4 text-white hover:bg-primary-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+    <BottomBar>
+      {phone !== null ? (
+        <a
+          href={`tel:${t('auth.countryCode')}${phone}`}
+          className="flex min-h-14 w-full items-center justify-center gap-3 rounded-lg bg-primary-600 px-4 text-white hover:bg-primary-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+        >
+          <PhoneIcon size={24} />
+          <span className="flex flex-col items-start leading-tight">
+            <span className="text-lg font-bold">
+              {who === 'buyer' ? t('contact.callBuyer') : t('contact.callSeller')}
+            </span>{' '}
+            <span className="text-sm">{shown}</span>
+          </span>
+        </a>
+      ) : (
+        <>
+          <p className="mb-2 text-center text-sm">{t('marketplace.detail.loginToSee')}</p>
+          <ButtonLink
+            to="/login"
+            state={{ from: `${location.pathname}${location.search}` }}
+            className="w-full"
           >
-            <PhoneIcon size={24} />
-            <span className="flex flex-col items-start leading-tight">
-              <span className="text-lg font-bold">
-                {who === 'buyer' ? t('contact.callBuyer') : t('contact.callSeller')}
-              </span>{' '}
-              <span className="text-sm">{shown}</span>
-            </span>
-          </a>
-        ) : (
-          <>
-            <p className="mb-2 text-center text-sm">{t('marketplace.detail.loginToSee')}</p>
-            <ButtonLink
-              to="/login"
-              state={{ from: `${location.pathname}${location.search}` }}
-              className="w-full"
-            >
-              {t('marketplace.detail.login')}
-            </ButtonLink>
-          </>
-        )}
-      </div>
-    </div>
+            {t('marketplace.detail.login')}
+          </ButtonLink>
+        </>
+      )}
+    </BottomBar>
   );
 }

@@ -701,11 +701,101 @@ describe('One listing (S8)', () => {
     expect(await screen.findByRole('heading', { name: 'Milk', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('Draft')).toBeInTheDocument();
     expect(screen.getByText('Fresh every morning')).toBeInTheDocument();
-    expect(screen.getByText(/Fat/, { selector: 'span' })).toBeInTheDocument();
-    expect(screen.getByText('4 %')).toBeInTheDocument();
-    expect(screen.getByText('Cow')).toBeInTheDocument();
+    expect(screen.getByText('Fat: 4 %')).toBeInTheDocument();
+    expect(screen.getByText('Milk type: Cow')).toBeInTheDocument();
     expect(screen.getByText('Created as Draft')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'My listings' })).toHaveAttribute('href', '/listings');
+  });
+
+  it('shows the facts at a glance, a status badge, quality tags (also 0) and a bar with Publish, Edit and Cancel', async () => {
+    fakeServer({
+      listings: [
+        makeListing('l1', {
+          attributes: [
+            {
+              key: 'fat_percent',
+              name: 'Fat %',
+              nameHi: null,
+              type: 'NUMBER',
+              unitLabel: '%',
+              value: 0,
+              label: null,
+              labelHi: null,
+            },
+          ],
+        }),
+      ],
+    });
+    renderApp('/listings/l1');
+
+    expect(await screen.findByRole('heading', { name: 'Milk', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText('₹5 / Litre')).toHaveClass('text-primary-700');
+    expect(screen.getByText('10 Litre')).toBeInTheDocument();
+    expect(screen.getByText('Amhata, Rudauli, Ayodhya')).toBeInTheDocument();
+    // A value that was filled in is shown, also when it is 0 (the seller must see it was saved).
+    expect(screen.getByText('Fat %: 0 %')).toHaveClass('rounded-full');
+    // No bottom menu; Back is in the header.
+    expect(screen.queryByRole('navigation', { name: 'Main menu' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'My listings' })).toHaveTextContent('My listings');
+    // The actions are in a bar at the bottom.
+    for (const name of ['Publish', 'Edit', 'Cancel listing']) {
+      expect(screen.getByRole('button', { name }).closest('.fixed')).not.toBeNull();
+    }
+  });
+
+  it('a Cancelled listing has a soft red badge, a muted price, and no action bar', async () => {
+    fakeServer({ listings: [makeListing('l1', { status: 'CANCELLED' })] });
+    renderApp('/listings/l1');
+
+    const badge = await screen.findByText('Cancelled', { selector: 'span' });
+    expect(badge).toHaveClass('bg-danger-soft');
+    expect(badge).not.toHaveClass('border');
+    expect(screen.getByText('₹5 / Litre')).toHaveClass('text-muted');
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
+    expect(document.querySelector('.fixed')).toBeNull();
+  });
+
+  it('the history is a timeline with the newest event first, friendly words and one line of date and name', async () => {
+    const by = { id: 'u1', name: 'Ramesh Kumar' };
+    fakeServer({
+      listings: [makeListing('l1', { status: 'CANCELLED' })],
+      extraEvents: {
+        l1: [
+          {
+            id: 'x1',
+            fromStatus: 'DRAFT',
+            toStatus: 'ACTIVE',
+            changedBy: by,
+            createdAt: '2026-12-21T11:00:00.000Z',
+          },
+          {
+            id: 'x2',
+            fromStatus: 'ACTIVE',
+            toStatus: 'CANCELLED',
+            changedBy: by,
+            createdAt: '2026-12-21T12:00:00.000Z',
+          },
+        ],
+      },
+    });
+    renderApp('/listings/l1');
+    await screen.findByRole('heading', { name: 'Milk', level: 1 });
+
+    const rows = within(
+      screen.getByRole('heading', { name: 'History' }).parentElement!,
+    ).getAllByRole('listitem');
+    expect(rows.map((li) => li.querySelector('p')?.textContent)).toEqual([
+      'Cancelled',
+      'Marked Active',
+      'Created as Draft',
+    ]);
+    // A dot per event: red for Cancelled, green for Active, grey for Draft.
+    const dots = rows.map((li) => li.querySelector('span')?.className ?? '');
+    expect(dots[0]).toContain('bg-danger');
+    expect(dots[1]).toContain('bg-primary-600');
+    expect(dots[2]).toContain('bg-subtle');
+    expect(rows[0]).toHaveTextContent(/· Ramesh Kumar$/);
+    expect(screen.queryByText(/Draft to Active|Active to Cancelled/)).not.toBeInTheDocument();
   });
 
   it('a Draft can be published, then shows Active with no Publish button and a new history line', async () => {
@@ -717,7 +807,7 @@ describe('One listing (S8)', () => {
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Publish' })).not.toBeInTheDocument(),
     );
-    expect(screen.getByText('Draft to Active')).toBeInTheDocument();
+    expect(screen.getByText('Marked Active')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
     expect(server.writes.map((w) => w.path)).toEqual(['/listings/l1/publish']);
   });
@@ -771,7 +861,7 @@ describe('One listing (S8)', () => {
       body: { pricePerUnit: 6 },
     });
     expect(Object.keys(server.writes[0].body)).toEqual(['pricePerUnit']);
-    expect(await screen.findByText(/₹6 per L/)).toBeInTheDocument();
+    expect(await screen.findByText('₹6 / Litre')).toBeInTheDocument();
   });
 
   it('Edit shows a server problem and Cancel closes the form', async () => {
@@ -844,7 +934,7 @@ describe('One listing (S8)', () => {
     await i18n.changeLanguage('hi');
     renderApp('/listings/l1');
     expect(await screen.findByRole('heading', { name: 'दूध', level: 1 })).toBeInTheDocument();
-    expect(screen.getByText('camel')).toBeInTheDocument();
+    expect(screen.getByText(/camel/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'चालू करें' })).toBeInTheDocument();
     expect(screen.getByText('ड्राफ़्ट के रूप में बनाई गई')).toBeInTheDocument();
   });
@@ -1038,9 +1128,11 @@ describe('End date (P2.3-S4)', () => {
     });
     renderApp('/listings/l1');
 
-    expect(await screen.findByText('Active to Expired')).toBeInTheDocument();
-    expect(screen.getByText(/by the system/)).toBeInTheDocument();
-    expect(screen.getAllByText(/by Ramesh Kumar/)).toHaveLength(1);
+    expect(await screen.findByText(/· System$/)).toBeInTheDocument();
+    expect(screen.getAllByText('Expired')).toHaveLength(2); // the badge and the history
+    expect(screen.queryByText('Active to Expired')).not.toBeInTheDocument();
+    expect(screen.getByText(/· System$/)).toBeInTheDocument();
+    expect(screen.getAllByText(/· Ramesh Kumar$/)).toHaveLength(1);
   });
 
   it('shows the date box and the Renew box in Hindi', async () => {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { getCommodities, type Commodity } from '../api/commodities';
 import { getErrorMessage } from '../api/errorMessage';
@@ -23,11 +23,15 @@ import {
   RequirementStatusChip,
   useRequirementText,
 } from '../components/requirements/requirementText';
+import { BottomBar, Fact, Timeline, useUnitName } from '../components/market/DetailParts';
+import { useTimeline } from '../components/market/historyText';
 import { Button } from '../components/ui/Button';
+import { CalendarIcon, CommodityIcon, PinIcon, RupeeIcon, ScaleIcon } from '../components/ui/icons';
+import { Pill } from '../components/ui/Pill';
 import { ButtonLink } from '../components/ui/ButtonLink';
 import { Card } from '../components/ui/Card';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
-import { addDays, formatMoment, MAX_REQUIREMENT_DAYS, todayInIndia } from '../format/day';
+import { addDays, MAX_REQUIREMENT_DAYS, todayInIndia } from '../format/day';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 type Loaded =
@@ -44,10 +48,11 @@ type NoticeKind = 'created' | 'saved' | 'paused' | 'resumed' | 'closed' | 'renew
 
 // One requirement of my business: its details, its history, and the actions its status allows.
 export function RequirementDetail() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { id = '' } = useParams();
   const location = useLocation();
   const text = useRequirementText();
+  const unitNameOf = useUnitName();
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [editing, setEditing] = useState(false);
@@ -105,19 +110,13 @@ export function RequirementDetail() {
     }
   }
 
-  const back = (
-    <Link
-      to="/requirements"
-      className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
-    >
-      {t('requirements.mine.back')}
-    </Link>
+  const timeline = useTimeline(current?.status === 'ok' ? current.events : [], (status) =>
+    t(`requirements.status.${status as RequirementEvent['toStatus']}`),
   );
 
   if (current === null) {
     return (
       <>
-        {back}
         <p role="status" className="mt-4 text-muted">
           {t('common.loading')}
         </p>
@@ -129,7 +128,6 @@ export function RequirementDetail() {
     const missing = current.error instanceof ApiError && current.error.status === 404;
     return (
       <>
-        {back}
         <Card className="mt-4" role="alert">
           {missing ? (
             <>
@@ -151,14 +149,15 @@ export function RequirementDetail() {
     );
   }
 
-  const { events, commodities } = current;
+  const { commodities } = current;
   const r = current.requirement;
-  const stateName = (s: RequirementEvent['toStatus']) => t(`requirements.status.${s}`);
+  const unitName = unitNameOf(r.unit);
+  const shortNote =
+    r.description !== null && r.description.length <= 40 && !r.description.includes('\n');
   const open = r.status === 'ACTIVE' || r.status === 'PAUSED';
 
   return (
     <>
-      {back}
       {notice && (
         <p role="status" className="mt-2 font-semibold text-primary-700">
           {t(`requirements.notice.${notice}`)}
@@ -195,50 +194,77 @@ export function RequirementDetail() {
       ) : (
         <>
           <Card className="mt-4">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <h1 className="text-2xl font-bold">{text.name(r.commodity)}</h1>
+            <div className="flex items-center gap-3">
+              <CommodityIcon code={r.commodity.code} />
+              <div className="min-w-0 flex-1">
+                <h1 className="text-2xl font-bold break-words">{text.name(r.commodity)}</h1>
+                {r.description && shortNote && (
+                  <Pill tone="green" className="mt-1">
+                    {r.description}
+                  </Pill>
+                )}
+              </div>
               <RequirementStatusChip status={r.status} />
             </div>
-            <p className="mt-2">{t('requirements.needs', { line: text.needs(r) })}</p>
-            {r.expectedPricePerUnit !== null && (
-              <p className="mt-1">
-                {t('requirements.expectedPrice', {
-                  price: r.expectedPricePerUnit,
-                  unit: r.unit.symbol,
-                })}
-              </p>
-            )}
-            <p className="mt-1">
-              {t('requirements.detail.place')}: {text.place(r.location)}
-            </p>
-            <p className="mt-1 font-semibold">
-              {t('requirements.validUntil', { date: text.day(r.validUntil) })}
-            </p>
-            {r.description && (
-              <p className="mt-2 break-words whitespace-pre-line">
+
+            <div className="mt-4 grid grid-cols-2 gap-4">
+              {r.expectedPricePerUnit !== null && (
+                <Fact icon={<RupeeIcon size={16} />} label={t('requirements.detail.price')}>
+                  <p className={`text-xl font-bold ${open ? 'text-primary-700' : 'text-muted'}`}>
+                    {t('marketplace.priceTag', { price: r.expectedPricePerUnit, unit: unitName })}
+                  </p>
+                </Fact>
+              )}
+              <Fact
+                icon={<ScaleIcon size={16} />}
+                label={t('requirements.detail.quantity')}
+                className={r.expectedPricePerUnit === null ? 'col-span-2' : ''}
+              >
+                <p className="text-lg font-bold">{`${r.quantity} ${unitName}`}</p>
+                <p className="text-sm text-muted">{text.frequency(r.frequency)}</p>
+              </Fact>
+              <Fact
+                icon={<PinIcon size={16} />}
+                label={t('requirements.detail.place')}
+                className="col-span-2"
+              >
+                <p className="font-semibold">{text.place(r.location)}</p>
+              </Fact>
+              <Fact
+                icon={<CalendarIcon size={16} />}
+                label={t('requirements.detail.validLabel')}
+                className="col-span-2"
+              >
+                <p
+                  className={
+                    open
+                      ? 'inline-flex rounded-full bg-accent-soft px-3 py-1 font-bold text-accent-ink'
+                      : 'font-semibold text-muted'
+                  }
+                >
+                  {t('requirements.validUntil', { date: text.day(r.validUntil) })}
+                </p>
+              </Fact>
+            </div>
+
+            {r.description && !shortNote && (
+              <p className="mt-4 break-words whitespace-pre-line">
                 <span className="font-semibold">{t('marketplace.detail.note')}: </span>
                 {r.description}
               </p>
             )}
 
-            <h2 className="mt-4 text-lg font-bold">{t('requirements.detail.qualityTitle')}</h2>
-            {r.qualityRequirements.length === 0 ? (
-              <p className="text-muted">{t('requirements.detail.noNeeds')}</p>
-            ) : (
-              <ul className="mt-1 space-y-1">
-                {r.qualityRequirements.map((q) => (
-                  <li key={q.key}>{text.need(q)}</li>
-                ))}
-              </ul>
-            )}
-            <NotAnOrder className="mt-4" />
-
-            {r.status === 'ACTIVE' && (
-              <div className="mt-3">
-                <ButtonLink to={`/marketplace/requirements/${r.id}`} variant="secondary">
-                  {t('requirements.mine.viewPublic')}
-                </ButtonLink>
-              </div>
+            {r.qualityRequirements.length > 0 && (
+              <>
+                <h2 className="mt-4 text-lg font-bold">{t('requirements.detail.qualityTitle')}</h2>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {r.qualityRequirements.map((q) => (
+                    <li key={q.key}>
+                      <Pill>{text.need(q)}</Pill>
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
 
             {r.status === 'EXPIRED' && (
@@ -281,9 +307,27 @@ export function RequirementDetail() {
                 </Button>
               </form>
             )}
+          </Card>
 
-            {open && (
-              <div className="mt-4 flex flex-wrap gap-3">
+          <Card className="mt-4">
+            <h2 className="text-lg font-bold">{t('listings.detail.history')}</h2>
+            <Timeline items={timeline} />
+          </Card>
+
+          <NotAnOrder withIcon className="mt-4" />
+
+          {r.status === 'ACTIVE' && (
+            <div className="mt-3">
+              <ButtonLink to={`/marketplace/requirements/${r.id}`} variant="secondary">
+                {t('requirements.mine.viewPublic')}
+              </ButtonLink>
+            </div>
+          )}
+
+          {open && <div className="h-32" aria-hidden="true" />}
+          {open && (
+            <BottomBar>
+              <div className="flex flex-wrap gap-2">
                 <Button
                   variant="secondary"
                   disabled={busy}
@@ -292,7 +336,7 @@ export function RequirementDetail() {
                     setActionError(null);
                     setEditing(true);
                   }}
-                  className="flex-1"
+                  className="min-w-24 flex-1"
                 >
                   {t('listings.detail.edit')}
                 </Button>
@@ -301,7 +345,7 @@ export function RequirementDetail() {
                     variant="secondary"
                     disabled={busy}
                     onClick={() => void act(() => pauseRequirement(r.id), 'paused')}
-                    className="flex-1"
+                    className="min-w-24 flex-1"
                   >
                     {t('requirements.mine.pause')}
                   </Button>
@@ -309,7 +353,7 @@ export function RequirementDetail() {
                   <Button
                     disabled={busy}
                     onClick={() => void act(() => resumeRequirement(r.id), 'resumed')}
-                    className="flex-1"
+                    className="min-w-24 flex-1"
                   >
                     {t('requirements.mine.resume')}
                   </Button>
@@ -318,37 +362,13 @@ export function RequirementDetail() {
                   variant="secondary"
                   disabled={busy}
                   onClick={() => setAsking(true)}
-                  className="flex-1"
+                  className="min-w-24 flex-1"
                 >
                   {t('requirements.mine.close')}
                 </Button>
               </div>
-            )}
-          </Card>
-
-          <Card className="mt-4">
-            <h2 className="text-lg font-bold">{t('listings.detail.history')}</h2>
-            <ol className="mt-2 space-y-2">
-              {events.map((event) => (
-                <li key={event.id}>
-                  <p>
-                    {event.fromStatus
-                      ? t('listings.detail.historyFrom', {
-                          from: stateName(event.fromStatus),
-                          to: stateName(event.toStatus),
-                        })
-                      : t('listings.detail.first', { to: stateName(event.toStatus) })}
-                  </p>
-                  <p className="text-sm text-muted">
-                    {formatMoment(event.createdAt, i18n.language)} ·{' '}
-                    {event.changedBy
-                      ? t('listings.detail.by', { name: event.changedBy.name })
-                      : t('listings.detail.bySystem')}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </Card>
+            </BottomBar>
+          )}
         </>
       )}
 

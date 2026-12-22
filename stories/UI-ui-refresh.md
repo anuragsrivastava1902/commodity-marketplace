@@ -233,6 +233,35 @@ The owner looks at Part 1 on a phone (English and Hindi), and says what to chang
 
 ---
 
+## UI-S8 — The owner's pages (manage one listing, manage one requirement)
+
+**Status:** Done in code, NOT checked in a real browser  
+**Depends on:** UI-S7. Asked by the owner after looking at "My listing" on a phone (a new design prompt, checked against the earlier decisions).
+
+**Story:** As a seller or buyer, I want my own listing or requirement page to look like the public detail page, so I see the facts and the history at a glance and my actions are always in reach.
+
+**Decisions made with the owner:**
+
+1. **No "Relist / Copy listing"** for now. A cancelled listing is final and has no action bar. The **← My listings** button in the header is the way back.
+2. **Quality values that were filled in are always shown, also 0** (a seller must see that a value was saved). Only values that were not filled in are not shown. This is the same on every page.
+3. **Both owner pages** get this look: `/listings/:id` and `/requirements/:id`.
+4. **History wording:** "Created as Draft", "Marked Active", "Renewed", "Resumed", "Paused", "Cancelled", "Closed", "Expired", "Sold", "Partly sold" (English and Hindi), not "Draft to Active".
+
+**What the pages show:**
+
+- Header: **← My listings** (or **← My requirements**) and the language pill. No bottom menu on these pages.
+- Hero card: icon, name, a short note as a tag, and the status badge (soft green Active, soft grey Draft and others, soft red Cancelled, no border). Price and quantity side by side with the full unit name; the village; the last day and the published date. When the listing is not open (Cancelled, Sold, Expired) the price and the day are muted and the day is not an amber badge.
+- Quality as tags. The part is not shown when there is nothing.
+- History as a vertical timeline: a dot per event (green Active or Sold, grey Draft, Paused, Expired, red Cancelled or Closed), a friendly title, and "date · name" on one line ("System" for the expiry job). The newest event is on top.
+- A fixed bar at the bottom with the actions that the status allows. A Draft: **Publish** (full width) with **Edit** and **Cancel listing**. An Active listing: **Edit** and **Cancel listing**. A requirement: **Edit**, **Pause** or **Resume**, and **Close**. When there is no action (Cancelled, Sold, Expired) there is no bar. An Expired listing or requirement keeps its **renew** box in the card, because it needs a date.
+- The Edit form is still inside the page (it has its own Cancel and Save buttons).
+
+**Not taken from the design prompt (on purpose):** `lucide-react`, fixed colours such as `#F8FAFC`, `#FEF2F2` and `slate-200/80` (a new `danger-soft` colour is in the theme, checked for contrast), and `rounded-2xl` on only this page (cards keep one corner size everywhere).
+
+**Done when:** tests for the facts, the badge colours, the timeline order, the friendly words, the bar for each status, the hidden menu and the Back button pass; the owner has looked at both pages on a phone.
+
+---
+
 ## Older idea list (for My listings)
 
 Kept from the first layout suggestion. Only the look is part of this step.

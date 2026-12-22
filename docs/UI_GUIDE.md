@@ -83,6 +83,15 @@ Open and Closed are two buttons. Inside each, round chips show the number in eac
 - "This is a requirement, not an order" stays, at the bottom, small, with an (i) icon.
 - No WhatsApp for now.
 
+## The owner's pages (manage one listing or one requirement)
+
+- Same look as the public detail page: **← My listings** in the header, no bottom menu, hero card with the status badge, quality tags, then **History** as a timeline.
+- Status badges are soft and have no border: green for Active, grey for Draft and others, soft red (`danger-soft`) for Cancelled.
+- When the item is not open (Cancelled, Sold, Expired), the price and the day are muted.
+- A quality value that was filled in is shown, also 0.
+- History: newest on top, one dot per event (green, grey or red), friendly words ("Marked Active") and "date · name" on one line.
+- A fixed bar at the bottom has the actions of the status (for example **Edit** and **Cancel listing**). There is no bar when nothing can be done.
+
 ## Icons
 
 All icons are in `frontend/src/components/ui/icons.tsx`. They are only decoration (hidden from screen readers), so a text is always next to them. A commodity that has no icon of its own gets the default grain icon.

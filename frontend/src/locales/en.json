@@ -513,7 +513,8 @@
       "renewTitle": "This listing has ended",
       "renewText": "Buyers cannot see it now. Choose a new last day to show it again.",
       "renewDate": "New last day",
-      "renew": "Renew listing"
+      "renew": "Renew listing",
+      "quantity": "Quantity"
     },
     "cancelDialog": {
       "title": "Cancel this listing?",
@@ -693,5 +694,18 @@
   "contact": {
     "callBuyer": "Call buyer",
     "callSeller": "Call seller"
+  },
+  "history": {
+    "created": "Created as {{status}}",
+    "markedActive": "Marked Active",
+    "renewed": "Renewed",
+    "resumed": "Resumed",
+    "paused": "Paused",
+    "cancelled": "Cancelled",
+    "closed": "Closed",
+    "expired": "Expired",
+    "sold": "Sold",
+    "partlySold": "Partly sold",
+    "system": "System"
   }
 }
