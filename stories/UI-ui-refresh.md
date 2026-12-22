@@ -2,7 +2,7 @@
 
 **Goal:** Give the whole website **one look** and make it **direct to action**: the person opens the Marketplace and sees listings at once, with no big form on top. The look is clean, calm and easy to read outdoors, on a cheap phone, with one hand. This step changes **how things look and where things sit**, not what the website can do.
 
-**When:** After Phase 2 (done). Part 1 (UI-S1 to UI-S4) is done first, the owner looks at it on a phone, then Part 2 (UI-S5, UI-S6).
+**When:** After Phase 2 (done). Part 1 (UI-S1 to UI-S4) is done first, the owner looks at it on a phone, then Part 2 (UI-S5, UI-S6). UI-S7 (the detail pages) was added after the owner looked at the pages.
 
 **Source:** The owner's design brief (written with Gemini, kept as the source) and the owner's answers below. The older idea list for **My listings** is at the end.
 
@@ -189,9 +189,43 @@ The owner looks at Part 1 on a phone (English and Hindi), and says what to chang
 1. Counts per status for My listings (a small backend answer, then chips like "Active (3)").
 2. A "Pause" status for **listings** (requirements already have it): rules, what buyers see, texts.
 3. A "More" menu on a card.
-4. A WhatsApp contact option (decision 3).
+4. A WhatsApp contact option (decision 3; asked again for UI-S7 and the owner said not now).
 
 **Done when:** the owner decided which are wanted, and the wanted ones have their own stories.
+
+---
+
+## UI-S7 — The detail pages (one listing, one requirement)
+
+**Status:** Done in code, NOT checked in a real browser  
+**Depends on:** UI-S5. Asked by the owner after looking at the pages on a phone (a new design prompt, checked against the earlier decisions).
+
+**Story:** As a person who opens one listing or one requirement, I want to see the price, quantity, place, last day and how to call at a glance, with the Call button always in reach.
+
+**Decisions made with the owner:**
+
+1. **No WhatsApp** for now (same as decision 3). A phone is only a Call button.
+2. **The bottom menu is hidden** on these two pages. The header has **← Back** (to the same tab and filters) and the language pill. A fixed bar at the bottom has the **Call** button.
+3. **The number is shown on the Call button** ("Call buyer" and the number under it). The separate "Phone:" line and the "View buyer / View seller" text links are gone: the whole buyer or seller card is one link (with a chevron).
+4. **Both pages** (requirement and listing) get the same look.
+
+**What the page shows:**
+
+- Icon in a soft green circle, the name, and a short note (up to 40 characters, one line) as a green tag under the name. A longer note stays a paragraph.
+- Price (green, bold) and quantity side by side with the **full unit name** ("quintal", not "q"; Hindi uses the Hindi unit name). Place and the last day each get a full-width row. The last day is in a soft amber badge, "Posted on" is small grey text below it.
+- Quality shows as tags **only when there is something to show**. The "No quality needs were given" and "No quality details were given" texts are gone.
+- The line "This is a requirement, not an order" stays (a rule of Step 2.5), at the bottom with an (i) icon.
+- A visitor sees "Log in to see the phone number." and a **Log in** button in the bottom bar and comes back to the same page. The owner of the page sees **Manage** and no Call bar.
+
+**Not taken from the design prompt (on purpose):**
+
+- `lucide-react`: we do not add an icon library. New icons are inline SVG in `icons.tsx`.
+- Fixed colours such as `#F8FAFC`: colours come from the theme tokens only.
+- A photo of the crop: no photos (decision 1). The icon circle is used.
+- A strict 2×2 grid: a long place does not fit in half a phone width, so Place and Last day have full-width rows.
+- A thousands comma (`₹1,500`): the whole website shows `₹1500` for now. Changing it needs one decision for every page.
+
+**Done when:** tests for the facts, the hidden menu, the Back button, the Call bar (logged in, visitor, owner), the hidden empty quality part and Hindi pass; the owner has looked at both pages on a phone.
 
 ---
 

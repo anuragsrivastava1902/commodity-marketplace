@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { getErrorMessage } from '../api/errorMessage';
 import { getRequirement, type Requirement } from '../api/requirements';
 import { useAuth } from '../auth/AuthContext';
-import { PhoneBlock } from '../components/listings/PhoneBlock';
+import { ContactBar, Fact, PartyCard, useUnitName } from '../components/market/DetailParts';
 import { NotAnOrder, useRequirementText } from '../components/requirements/requirementText';
 import { Button } from '../components/ui/Button';
 import { ButtonLink } from '../components/ui/ButtonLink';
 import { Card } from '../components/ui/Card';
+import { CalendarIcon, CommodityIcon, PinIcon, RupeeIcon, ScaleIcon } from '../components/ui/icons';
+import { Pill } from '../components/ui/Pill';
 import { formatMoment } from '../format/day';
 import { usePageTitle } from '../hooks/usePageTitle';
 
@@ -22,8 +24,8 @@ type Result =
 export function MarketplaceRequirement() {
   const { t, i18n } = useTranslation();
   const { id = '' } = useParams();
-  const location = useLocation();
   const text = useRequirementText();
+  const unitNameOf = useUnitName();
   const { status: authStatus } = useAuth();
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
@@ -49,24 +51,9 @@ export function MarketplaceRequirement() {
   const item = current?.status === 'ok' ? current.requirement : null;
   usePageTitle(item ? text.name(item.commodity) : t('marketplace.title'));
 
-  // "Back" returns to the same tab and filters the person came from.
-  const search = (location.state as { search?: unknown } | null)?.search;
-  const backTo = `/marketplace${
-    typeof search === 'string' && search.startsWith('?') ? search : '?type=requirements'
-  }`;
-  const back = (
-    <Link
-      to={backTo}
-      className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
-    >
-      {t('marketplace.detail.back')}
-    </Link>
-  );
-
   if (current === null) {
     return (
       <>
-        {back}
         <p role="status" className="mt-4 text-muted">
           {t('common.loading')}
         </p>
@@ -78,7 +65,6 @@ export function MarketplaceRequirement() {
     const missing = current.error instanceof ApiError && current.error.status === 404;
     return (
       <>
-        {back}
         <Card className="mt-4" role="alert">
           {missing ? (
             <>
@@ -101,79 +87,109 @@ export function MarketplaceRequirement() {
   }
 
   const r = current.requirement;
+  const unitName = unitNameOf(r.unit);
+  // A short one-line note is a tag under the name; a long one is a paragraph.
+  const shortNote =
+    r.description !== null && r.description.length <= 40 && !r.description.includes('\n');
 
   return (
-    <>
-      {back}
-      <Card className="mt-4">
-        <h1 className="text-2xl font-bold">{text.name(r.commodity)}</h1>
-        <p className="mt-2">{t('requirements.needs', { line: text.needs(r) })}</p>
-        {r.expectedPricePerUnit !== null && (
-          <p className="mt-1">
-            {t('requirements.expectedPrice', {
-              price: r.expectedPricePerUnit,
-              unit: r.unit.symbol,
-            })}
-          </p>
-        )}
-        <p className="mt-1">
-          {t('requirements.detail.place')}: {text.place(r.location)}
-        </p>
-        <p className="mt-1 font-semibold">
-          {t('requirements.validUntil', { date: text.day(r.validUntil) })}
-        </p>
-        <p className="mt-1 text-sm text-muted">
-          {t('requirements.detail.posted', { date: formatMoment(r.postedAt, i18n.language) })}
-        </p>
-        {r.description && (
+    <div className={r.isMine ? '' : 'pb-28'}>
+      <Card>
+        <div className="flex items-center gap-3">
+          <CommodityIcon code={r.commodity.code} />
+          <div className="min-w-0 flex-1">
+            <h1 className="text-2xl font-bold break-words">{text.name(r.commodity)}</h1>
+            {r.description && shortNote && (
+              <Pill tone="green" className="mt-1">
+                {r.description}
+              </Pill>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-4">
+          {r.expectedPricePerUnit !== null && (
+            <Fact icon={<RupeeIcon size={16} />} label={t('requirements.detail.price')}>
+              <p className="text-xl font-bold text-primary-700">
+                {t('marketplace.priceTag', { price: r.expectedPricePerUnit, unit: unitName })}
+              </p>
+            </Fact>
+          )}
+          <Fact
+            icon={<ScaleIcon size={16} />}
+            label={t('requirements.detail.quantity')}
+            className={r.expectedPricePerUnit === null ? 'col-span-2' : ''}
+          >
+            <p className="text-lg font-bold">{`${r.quantity} ${unitName}`}</p>
+            <p className="text-sm text-muted">{text.frequency(r.frequency)}</p>
+          </Fact>
+          <Fact
+            icon={<PinIcon size={16} />}
+            label={t('requirements.detail.place')}
+            className="col-span-2"
+          >
+            <p className="font-semibold">{text.place(r.location)}</p>
+          </Fact>
+          <Fact
+            icon={<CalendarIcon size={16} />}
+            label={t('requirements.detail.validLabel')}
+            className="col-span-2"
+          >
+            <p className="inline-flex rounded-full bg-accent-soft px-3 py-1 font-bold text-accent-ink">
+              {t('requirements.validUntil', { date: text.day(r.validUntil) })}
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              {t('requirements.detail.posted', { date: formatMoment(r.postedAt, i18n.language) })}
+            </p>
+          </Fact>
+        </div>
+
+        {r.description && !shortNote && (
           // Plain text only (React never turns it into HTML), with the line breaks kept.
-          <p className="mt-2 break-words whitespace-pre-line">
+          <p className="mt-4 break-words whitespace-pre-line">
             <span className="font-semibold">{t('marketplace.detail.note')}: </span>
             {r.description}
           </p>
         )}
 
-        <h2 className="mt-4 text-lg font-bold">{t('requirements.detail.qualityTitle')}</h2>
-        {r.qualityRequirements.length === 0 ? (
-          <p className="text-muted">{t('requirements.detail.noNeeds')}</p>
-        ) : (
-          <ul className="mt-1 space-y-1">
-            {r.qualityRequirements.map((q) => (
-              <li key={q.key}>{text.need(q)}</li>
-            ))}
-          </ul>
+        {r.qualityRequirements.length > 0 && (
+          <>
+            <h2 className="mt-4 text-lg font-bold">{t('requirements.detail.qualityTitle')}</h2>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {r.qualityRequirements.map((q) => (
+                <li key={q.key}>
+                  <Pill>{text.need(q)}</Pill>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
-        <NotAnOrder className="mt-4" />
       </Card>
 
-      <Card className="mt-4">
-        {r.isMine ? (
-          <>
-            <p className="font-semibold">{t('requirements.detail.mine')}</p>
-            <div className="mt-3">
-              <ButtonLink to={`/requirements/${r.id}`} variant="secondary">
-                {t('requirements.detail.manage')}
-              </ButtonLink>
-            </div>
-          </>
-        ) : (
-          <>
-            <h2 className="text-lg font-bold">{t('requirements.detail.buyerTitle')}</h2>
-            <p className="mt-1 text-lg font-semibold break-words">{r.buyer.name}</p>
-            <p className="text-sm text-muted">{t(`business.types.${r.buyer.businessType}`)}</p>
-            <p className="mt-1">
-              {t('requirements.detail.buyerPlace')}: {text.place(r.buyer.location)}
-            </p>
-            <Link
-              to={`/sellers/${r.buyer.id}`}
-              className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
-            >
-              {t('requirements.detail.viewBuyer')}
-            </Link>
-            <PhoneBlock phone={r.buyer.phone} />
-          </>
-        )}
-      </Card>
-    </>
+      {r.isMine ? (
+        <Card className="mt-4">
+          <p className="font-semibold">{t('requirements.detail.mine')}</p>
+          <div className="mt-3">
+            <ButtonLink to={`/requirements/${r.id}`} variant="secondary">
+              {t('requirements.detail.manage')}
+            </ButtonLink>
+          </div>
+        </Card>
+      ) : (
+        <>
+          <h2 className="mt-4 text-lg font-bold">{t('requirements.detail.buyerTitle')}</h2>
+          <PartyCard
+            to={`/sellers/${r.buyer.id}`}
+            name={r.buyer.name}
+            kind={t(`business.types.${r.buyer.businessType}`)}
+            place={text.place(r.buyer.location)}
+          />
+        </>
+      )}
+
+      <NotAnOrder withIcon className="mt-4" />
+
+      {!r.isMine && <ContactBar phone={r.buyer.phone} who="buyer" />}
+    </div>
   );
 }

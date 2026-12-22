@@ -557,15 +557,17 @@ describe('Marketplace listing page (S5)', () => {
     renderApp('/marketplace/l1');
 
     expect(await screen.findByRole('heading', { name: 'Milk', level: 1 })).toBeInTheDocument();
-    expect(screen.getByText(/20 L available · ₹52.5 per L/)).toBeInTheDocument();
-    expect(screen.getByText(/Village of the stock: Amhata, Rudauli, Ayodhya/)).toBeInTheDocument();
+    expect(screen.getByText('₹52.5 / Litre')).toBeInTheDocument();
+    expect(screen.getByText('20 Litre')).toBeInTheDocument();
+    expect(screen.getByText('Village of the stock')).toBeInTheDocument();
+    expect(screen.getByText('Amhata, Rudauli, Ayodhya')).toBeInTheDocument();
     expect(screen.getByText('Fresh every morning')).toBeInTheDocument();
-    expect(screen.getByText('4.5 %')).toBeInTheDocument();
-    expect(screen.getByText('8.5 %')).toBeInTheDocument();
+    expect(screen.getByText('Fat %: 4.5 %')).toBeInTheDocument();
+    expect(screen.getByText('SNF %: 8.5 %')).toBeInTheDocument();
     expect(screen.getByText(/^Published on .*2026/)).toBeInTheDocument();
     expect(screen.getByText('Shree Ram Dairy')).toBeInTheDocument();
     expect(screen.getByText('Dairy')).toBeInTheDocument();
-    expect(screen.getByText(/Village of the seller: Bari, Rudauli, Ayodhya/)).toBeInTheDocument();
+    expect(screen.getByText('Bari, Rudauli, Ayodhya')).toBeInTheDocument();
     expect(screen.getByText('Log in to see the phone number.')).toBeInTheDocument();
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'Log in' })).toHaveAttribute(
       'href',
@@ -582,7 +584,7 @@ describe('Marketplace listing page (S5)', () => {
     renderApp('/marketplace/l1');
 
     expect(await screen.findByText(`+91 ${PHONE}`)).toBeInTheDocument();
-    const call = screen.getByRole('link', { name: `Call +91 ${PHONE}` });
+    const call = screen.getByRole('link', { name: `Call seller +91 ${PHONE}` });
     expect(call).toHaveAttribute('href', `tel:+91${PHONE}`);
     expect(
       within(screen.getByRole('main')).queryByRole('link', { name: 'Log in' }),
@@ -678,7 +680,7 @@ describe('Marketplace listing page (S5)', () => {
     });
     renderApp('/marketplace/l1');
 
-    expect(await screen.findByText('camel')).toBeInTheDocument();
+    expect(await screen.findByText('Milk type: camel')).toBeInTheDocument();
   });
 
   it('Back to the marketplace keeps the filters the person came with', async () => {
@@ -1147,7 +1149,8 @@ describe('Seller page (P2.2-S2, S3)', () => {
   it('the listing page has View seller, and Back from the seller page returns to the listing', async () => {
     const server = fakeServer({ listings: [makeListing('a1')] });
     renderApp('/marketplace/a1');
-    const view = await screen.findByRole('link', { name: 'View seller' });
+    // The whole seller card is one link (there is no separate "View seller" text link).
+    const view = await screen.findByRole('link', { name: /Shree Ram Dairy/ });
     expect(view).toHaveAttribute('href', '/sellers/org1');
 
     await userEvent.click(view);
@@ -1163,7 +1166,7 @@ describe('Seller page (P2.2-S2, S3)', () => {
     renderApp('/marketplace/a1');
 
     expect(await screen.findByText('This is your listing.')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'View seller' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Shree Ram Dairy/ })).not.toBeInTheDocument();
   });
 });
 

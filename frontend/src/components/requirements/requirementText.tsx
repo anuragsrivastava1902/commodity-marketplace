@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { QualityNeed, Requirement, RequirementStatus } from '../../api/requirements';
 import { formatDay } from '../../format/day';
 import { useListingText } from '../listings/problems';
+import { InfoIcon } from '../ui/icons';
 
 // Words for a requirement. The listing helpers (names, places, error codes) are reused.
 export function useRequirementText() {
@@ -55,11 +56,21 @@ export function RequirementStatusChip({ status }: { status: RequirementStatus })
 }
 
 // The sentence that must be on every screen about requirements (decision of Step 2.5).
-export function NotAnOrder({ className = '' }: { className?: string }) {
+export function NotAnOrder({
+  className = '',
+  withIcon = false,
+}: {
+  className?: string;
+  withIcon?: boolean;
+}) {
   const { t } = useTranslation();
   return (
-    <p className={`text-sm text-muted ${className}`} data-testid="not-an-order">
-      {t('requirements.notAnOrder')}
+    <p
+      className={`text-sm text-muted ${withIcon ? 'flex items-start gap-2' : ''} ${className}`}
+      data-testid="not-an-order"
+    >
+      {withIcon && <InfoIcon size={18} className="mt-0.5 shrink-0" />}
+      <span>{t('requirements.notAnOrder')}</span>
     </p>
   );
 }

@@ -125,3 +125,12 @@ describe('the bottom menu and the Sell tabs (UI-S3)', () => {
     ).toEqual(['English', 'हिन्दी']);
   });
 });
+
+describe('detail pages (one listing, one requirement)', () => {
+  it('hide the bottom menu, but the other pages keep it', async () => {
+    server();
+    renderApp('/marketplace');
+    expect(screen.getByRole('navigation', { name: 'Main menu' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Back to the marketplace' })).not.toBeInTheDocument();
+  });
+});

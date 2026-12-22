@@ -8,7 +8,8 @@
     "tryAgain": "Try again",
     "comingSoon": "Coming soon",
     "skipToContent": "Skip to content",
-    "close": "Close"
+    "close": "Close",
+    "back": "Back"
   },
   "home": {
     "intro": "Buy and sell milk and other farm products near your village.",
@@ -85,7 +86,10 @@
       "published": "Published on {{date}}",
       "note": "Note",
       "qualityTitle": "Quality details",
-      "noValues": "No quality details were given."
+      "noValues": "No quality details were given.",
+      "price": "Price",
+      "quantity": "Available",
+      "dates": "Dates"
     },
     "price": {
       "title": "Price",
@@ -656,7 +660,10 @@
       "manage": "Manage this requirement",
       "buyerTitle": "Buyer",
       "buyerPlace": "Village of the buyer",
-      "viewBuyer": "View buyer"
+      "viewBuyer": "View buyer",
+      "price": "Expected price",
+      "quantity": "Quantity needed",
+      "validLabel": "Valid until"
     },
     "mine": {
       "title": "My requirements",
@@ -681,5 +688,9 @@
     "label": "Sell",
     "listings": "Listings",
     "requirements": "Requirements"
+  },
+  "contact": {
+    "callBuyer": "Call buyer",
+    "callSeller": "Call seller"
   }
 }

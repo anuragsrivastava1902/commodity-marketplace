@@ -1,7 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
-import { HomeIcon, LeafIcon, PlusCircleIcon, StoreIcon, UserIcon } from '../ui/icons';
+import {
+  ArrowLeftIcon,
+  HomeIcon,
+  LeafIcon,
+  PlusCircleIcon,
+  StoreIcon,
+  UserIcon,
+} from '../ui/icons';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 // Four items, with an icon each (more do not fit on a 360px phone). Log out is in My account.
@@ -44,15 +51,29 @@ const items = (loggedIn: boolean) =>
         } as const),
   ] as const;
 
+// A detail page (one listing or one requirement) has no bottom menu: it has a Back button in the
+// header and its own bar at the bottom with the Call button.
+const DETAIL = /^\/marketplace\/(requirements\/)?[^/]+$/;
+const isDetail = (pathname: string) =>
+  DETAIL.test(pathname) && pathname !== '/marketplace/requirements';
+
+// "Back" returns to the same tab and filters the person came from.
+function backAddress(pathname: string, state: unknown) {
+  const search = (state as { search?: unknown } | null)?.search;
+  const fallback = pathname.startsWith('/marketplace/requirements/') ? '?type=requirements' : '';
+  return `/marketplace${typeof search === 'string' && search.startsWith('?') ? search : fallback}`;
+}
+
 // Header, menu, page content and footer. Every page is shown inside this.
 // The menu is a bottom bar on phones and a bar under the header on wider screens.
 export function AppLayout() {
   const { t } = useTranslation();
   const { status } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  const detail = isDetail(pathname);
 
   return (
-    <div className="flex min-h-screen flex-col pb-16 md:pb-0">
+    <div className={`flex min-h-screen flex-col ${detail ? '' : 'pb-16 md:pb-0'}`}>
       <a
         href="#main"
         className="sr-only z-20 rounded-lg bg-surface px-4 py-2 font-semibold focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -62,44 +83,57 @@ export function AppLayout() {
 
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-2">
-          <Link
-            to="/"
-            className="inline-flex min-h-11 items-center gap-2 text-base leading-tight font-bold text-primary-700"
-          >
-            <LeafIcon size={24} className="shrink-0 text-primary-600" />
-            {t('app.name')}
-          </Link>
+          {detail ? (
+            <Link
+              to={backAddress(pathname, state)}
+              aria-label={t('marketplace.detail.back')}
+              className="inline-flex min-h-11 items-center gap-2 text-base font-bold text-primary-700"
+            >
+              <ArrowLeftIcon size={24} />
+              {t('common.back')}
+            </Link>
+          ) : (
+            <Link
+              to="/"
+              className="inline-flex min-h-11 items-center gap-2 text-base leading-tight font-bold text-primary-700"
+            >
+              <LeafIcon size={24} className="shrink-0 text-primary-600" />
+              {t('app.name')}
+            </Link>
+          )}
           <LanguageSwitcher />
         </div>
       </header>
 
-      <nav
-        aria-label={t('nav.main')}
-        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface md:static md:border-t-0 md:border-b"
-      >
-        <ul className="mx-auto flex max-w-3xl">
-          {items(status === 'loggedIn').map(({ to, key, end, Icon, strong, also }) => (
-            <li key={to} className="flex-1">
-              <NavLink
-                to={to}
-                end={end}
-                className={({ isActive }) => {
-                  const active = isActive || also.some((extra) => pathname.startsWith(extra));
-                  return (
-                    'flex min-h-14 w-full flex-col items-center justify-center gap-0.5 border-t-4 px-1 text-xs font-semibold md:min-h-12 md:border-t-0 md:border-b-4 ' +
-                    (active
-                      ? 'border-primary-600 bg-primary-50 text-primary-600'
-                      : `border-transparent hover:bg-primary-50 ${strong ? 'text-primary-600' : 'text-muted'}`)
-                  );
-                }}
-              >
-                <Icon size={strong ? 26 : 22} />
-                <span>{t(key)}</span>
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {!detail && (
+        <nav
+          aria-label={t('nav.main')}
+          className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface md:static md:border-t-0 md:border-b"
+        >
+          <ul className="mx-auto flex max-w-3xl">
+            {items(status === 'loggedIn').map(({ to, key, end, Icon, strong, also }) => (
+              <li key={to} className="flex-1">
+                <NavLink
+                  to={to}
+                  end={end}
+                  className={({ isActive }) => {
+                    const active = isActive || also.some((extra) => pathname.startsWith(extra));
+                    return (
+                      'flex min-h-14 w-full flex-col items-center justify-center gap-0.5 border-t-4 px-1 text-xs font-semibold md:min-h-12 md:border-t-0 md:border-b-4 ' +
+                      (active
+                        ? 'border-primary-600 bg-primary-50 text-primary-600'
+                        : `border-transparent hover:bg-primary-50 ${strong ? 'text-primary-600' : 'text-muted'}`)
+                    );
+                  }}
+                >
+                  <Icon size={strong ? 26 : 22} />
+                  <span>{t(key)}</span>
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 p-4 outline-none">
         <Outlet />

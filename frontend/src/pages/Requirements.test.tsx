@@ -608,6 +608,72 @@ describe('the public requirement page (P2.6-S1)', () => {
     expect(main().getByRole('link', { name: 'Log in' })).toBeInTheDocument();
   });
 
+  it('shows the facts at a glance: full unit name, price, place, amber deadline, no empty quality part', async () => {
+    fakeServer({
+      requirements: [
+        makeReq('r1', {
+          expectedPricePerUnit: 1500,
+          qualityRequirements: [],
+          description: 'Pili sarso',
+        }),
+      ],
+    });
+    renderApp('/marketplace/requirements/r1');
+
+    expect(await screen.findByRole('heading', { name: 'Milk', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText('₹1500 / Litre')).toBeInTheDocument();
+    expect(screen.getByText('500 Litre')).toBeInTheDocument();
+    expect(screen.getByText('Daily')).toBeInTheDocument();
+    expect(screen.getByText(/^Valid until \S/)).toHaveClass('bg-accent-soft');
+    // A short note is a tag under the name.
+    expect(screen.getByText('Pili sarso')).toHaveClass('rounded-full');
+    // Nothing is needed for the quality: no title and no "none given" text.
+    expect(screen.queryByText('Quality needed')).not.toBeInTheDocument();
+    expect(screen.queryByText(/No quality needs/)).not.toBeInTheDocument();
+    // The "not an order" sentence stays, at the bottom, with an icon.
+    expect(screen.getByTestId('not-an-order').querySelector('svg')).not.toBeNull();
+  });
+
+  it('shows the quality needs as tags when there are some', async () => {
+    fakeServer({ requirements: [makeReq('r1')] });
+    renderApp('/marketplace/requirements/r1');
+
+    expect(await screen.findByText('Quality needed')).toBeInTheDocument();
+    expect(screen.getByText('Fat %: at least 6.5 %')).toHaveClass('rounded-full');
+  });
+
+  it('has no bottom menu here: a Back button in the header and a Call bar at the bottom', async () => {
+    fakeServer({ requirements: [makeReq('r1')] });
+    renderApp('/marketplace/requirements/r1');
+    await screen.findByRole('heading', { name: 'Milk', level: 1 });
+
+    expect(screen.queryByRole('navigation', { name: 'Main menu' })).not.toBeInTheDocument();
+    const back = screen.getByRole('link', { name: 'Back to the marketplace' });
+    expect(back).toHaveAttribute('href', '/marketplace?type=requirements');
+    expect(back).toHaveTextContent('Back');
+    expect(await screen.findByRole('link', { name: /Call buyer/ })).toHaveClass('min-h-14');
+  });
+
+  it('the buyer card is one link to the buyer page, and the number is only on the Call button', async () => {
+    fakeServer({ requirements: [makeReq('r1')] });
+    renderApp('/marketplace/requirements/r1');
+
+    const buyer = await screen.findByRole('link', { name: /Gupta Dairy/ });
+    expect(buyer).toHaveAttribute('href', '/sellers/org9');
+    expect(screen.queryByText(/^Phone:/)).not.toBeInTheDocument();
+    expect(screen.queryByText('View buyer')).not.toBeInTheDocument();
+    expect(screen.getAllByText(`+91 ${PHONE}`)).toHaveLength(1);
+  });
+
+  it('is in Hindi: Back, Call button and the labels', async () => {
+    await i18n.changeLanguage('hi');
+    fakeServer({ requirements: [makeReq('r1')] });
+    renderApp('/marketplace/requirements/r1');
+
+    expect(await screen.findByRole('link', { name: /खरीदार को कॉल करें/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'बाज़ार पर वापस जाएँ' })).toHaveTextContent('वापस');
+  });
+
   it('a logged-in person sees the phone and a Call button', async () => {
     fakeServer({ requirements: [makeReq('r1')] });
     renderApp('/marketplace/requirements/r1');

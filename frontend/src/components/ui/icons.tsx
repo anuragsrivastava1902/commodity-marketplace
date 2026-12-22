@@ -102,6 +102,45 @@ export const ArrowRightIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const CalendarIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="4" y="5.5" width="16" height="14.5" rx="2" />
+    <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+  </Icon>
+);
+
+export const InfoIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5.5M12 7.8v.2" />
+  </Icon>
+);
+
+export const ChevronRightIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />
+  </Icon>
+);
+
+export const ArrowLeftIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M19 12H5M11 6l-6 6 6 6" />
+  </Icon>
+);
+
+export const RupeeIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M7 5h10M7 9.5h10M7 5c5 0 7 2 7 4.5S11 14 7 14l7 5" />
+  </Icon>
+);
+
+export const ScaleIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 4v16M6 20h12M5 8h14" />
+    <path d="M5 8 2.5 14a3 3 0 0 0 5 0L5 8ZM19 8l-2.5 6a3 3 0 0 0 5 0L19 8Z" />
+  </Icon>
+);
+
 // A bottle for milk; the default icon for any other commodity is a grain sprig.
 const MilkIcon = (p: IconProps) => (
   <Icon {...p}>
@@ -124,8 +163,17 @@ const GrainIcon = (p: IconProps) => (
 export function CommodityIcon({ code }: { code: string }) {
   const Glyph = code.toUpperCase() === 'MILK' ? MilkIcon : GrainIcon;
   return (
-    <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-700">
+    <IconCircle>
       <Glyph size={26} />
+    </IconCircle>
+  );
+}
+
+// A round soft green background for an icon (a commodity, a business).
+export function IconCircle({ children }: { children: ReactNode }) {
+  return (
+    <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-700">
+      {children}
     </span>
   );
 }

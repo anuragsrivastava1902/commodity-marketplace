@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { getErrorMessage } from '../api/errorMessage';
 import { getListing, type Listing } from '../api/listings';
 import { useAuth } from '../auth/AuthContext';
 import { AvailableUntil } from '../components/listings/AvailableUntil';
-import { PhoneBlock } from '../components/listings/PhoneBlock';
+import { ContactBar, Fact, PartyCard, useUnitName } from '../components/market/DetailParts';
 import { useListingText } from '../components/listings/problems';
 import { Button } from '../components/ui/Button';
 import { ButtonLink } from '../components/ui/ButtonLink';
 import { Card } from '../components/ui/Card';
+import { CalendarIcon, CommodityIcon, PinIcon, RupeeIcon, ScaleIcon } from '../components/ui/icons';
+import { Pill } from '../components/ui/Pill';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 type Result =
@@ -22,8 +24,8 @@ type Result =
 export function MarketplaceListing() {
   const { t, i18n } = useTranslation();
   const { id = '' } = useParams();
-  const location = useLocation();
   const text = useListingText();
+  const unitNameOf = useUnitName();
   const { status: authStatus } = useAuth();
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
@@ -49,22 +51,9 @@ export function MarketplaceListing() {
   const listing = current?.status === 'ok' ? current.listing : null;
   usePageTitle(listing ? text.name(listing.commodity) : t('marketplace.title'));
 
-  // "Back" returns to the same filters the person came from.
-  const search = (location.state as { search?: unknown } | null)?.search;
-  const backTo = `/marketplace${typeof search === 'string' && search.startsWith('?') ? search : ''}`;
-  const back = (
-    <Link
-      to={backTo}
-      className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
-    >
-      {t('marketplace.detail.back')}
-    </Link>
-  );
-
   if (current === null) {
     return (
       <>
-        {back}
         <p role="status" className="mt-4 text-muted">
           {t('common.loading')}
         </p>
@@ -76,7 +65,6 @@ export function MarketplaceListing() {
     const missing = current.error instanceof ApiError && current.error.status === 404;
     return (
       <>
-        {back}
         <Card className="mt-4" role="alert">
           {missing ? (
             <>
@@ -99,82 +87,110 @@ export function MarketplaceListing() {
   }
 
   const item = current.listing;
-  const unit = text.unit(item);
+  const unitName = unitNameOf(item.unit);
   const published = item.publishedAt
     ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(
         new Date(item.publishedAt),
       )
     : null;
+  // A short one-line note is a tag under the name; a long one is a paragraph.
+  const shortNote =
+    item.description !== null && item.description.length <= 40 && !item.description.includes('\n');
 
   return (
-    <>
-      {back}
-      <Card className="mt-4">
-        <h1 className="text-2xl font-bold">{text.name(item.commodity)}</h1>
-        <p className="mt-2">
-          {t('marketplace.available', { quantity: item.quantityAvailable, unit })} ·{' '}
-          {t('listings.priceLine', { price: item.pricePerUnit, unit })}
-        </p>
-        <p className="mt-1">
-          {t('marketplace.detail.stockPlace')}: {text.place(item.location)}
-        </p>
-        {published && (
-          <p className="mt-1 text-sm text-muted">
-            {t('marketplace.detail.published', { date: published })}
-          </p>
-        )}
-        <AvailableUntil day={item.availableUntil} className="mt-1 font-semibold" />
-        {item.description && (
+    <div className={item.isMine ? '' : 'pb-28'}>
+      <Card>
+        <div className="flex items-center gap-3">
+          <CommodityIcon code={item.commodity.code} />
+          <div className="min-w-0 flex-1">
+            <h1 className="text-2xl font-bold break-words">{text.name(item.commodity)}</h1>
+            {item.description && shortNote && (
+              <Pill tone="green" className="mt-1">
+                {item.description}
+              </Pill>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-4">
+          <Fact icon={<RupeeIcon size={16} />} label={t('marketplace.detail.price')}>
+            <p className="text-xl font-bold text-primary-700">
+              {t('marketplace.priceTag', { price: item.pricePerUnit, unit: unitName })}
+            </p>
+          </Fact>
+          <Fact icon={<ScaleIcon size={16} />} label={t('marketplace.detail.quantity')}>
+            <p className="text-lg font-bold">{`${item.quantityAvailable} ${unitName}`}</p>
+          </Fact>
+          <Fact
+            icon={<PinIcon size={16} />}
+            label={t('marketplace.detail.stockPlace')}
+            className="col-span-2"
+          >
+            <p className="font-semibold">{text.place(item.location)}</p>
+          </Fact>
+          {(item.availableUntil || published) && (
+            <Fact
+              icon={<CalendarIcon size={16} />}
+              label={t('marketplace.detail.dates')}
+              className="col-span-2"
+            >
+              <AvailableUntil
+                day={item.availableUntil}
+                className="inline-flex rounded-full bg-accent-soft px-3 py-1 font-bold text-accent-ink"
+              />
+              {published && (
+                <p className="mt-1 text-sm text-muted">
+                  {t('marketplace.detail.published', { date: published })}
+                </p>
+              )}
+            </Fact>
+          )}
+        </div>
+
+        {item.description && !shortNote && (
           // Plain text only (React never turns it into HTML), with the line breaks kept.
-          <p className="mt-2 break-words whitespace-pre-line">
+          <p className="mt-4 break-words whitespace-pre-line">
             <span className="font-semibold">{t('marketplace.detail.note')}: </span>
             {item.description}
           </p>
         )}
 
-        <h2 className="mt-4 text-lg font-bold">{t('marketplace.detail.qualityTitle')}</h2>
-        {item.attributes.length === 0 ? (
-          <p className="text-muted">{t('marketplace.detail.noValues')}</p>
-        ) : (
-          <ul className="mt-1 space-y-1">
-            {item.attributes.map((a) => (
-              <li key={a.key}>
-                <span className="font-semibold">{text.name(a)}: </span>
-                {text.valueText(a)}
-              </li>
-            ))}
-          </ul>
+        {item.attributes.length > 0 && (
+          <>
+            <h2 className="mt-4 text-lg font-bold">{t('marketplace.detail.qualityTitle')}</h2>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {item.attributes.map((a) => (
+                <li key={a.key}>
+                  <Pill>{`${text.name(a)}: ${text.valueText(a)}`}</Pill>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </Card>
 
-      <Card className="mt-4">
-        {item.isMine ? (
-          <>
-            <p className="font-semibold">{t('marketplace.detail.mine')}</p>
-            <div className="mt-3">
-              <ButtonLink to={`/listings/${item.id}`} variant="secondary">
-                {t('marketplace.detail.manage')}
-              </ButtonLink>
-            </div>
-          </>
-        ) : (
-          <>
-            <h2 className="text-lg font-bold">{t('marketplace.detail.sellerTitle')}</h2>
-            <p className="mt-1 text-lg font-semibold break-words">{item.seller.name}</p>
-            <p className="text-sm text-muted">{t(`business.types.${item.seller.businessType}`)}</p>
-            <p className="mt-1">
-              {t('marketplace.detail.sellerPlace')}: {text.place(item.seller.location)}
-            </p>
-            <Link
-              to={`/sellers/${item.seller.id}`}
-              className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
-            >
-              {t('seller.viewSeller')}
-            </Link>
-            <PhoneBlock phone={item.seller.phone} />
-          </>
-        )}
-      </Card>
-    </>
+      {item.isMine ? (
+        <Card className="mt-4">
+          <p className="font-semibold">{t('marketplace.detail.mine')}</p>
+          <div className="mt-3">
+            <ButtonLink to={`/listings/${item.id}`} variant="secondary">
+              {t('marketplace.detail.manage')}
+            </ButtonLink>
+          </div>
+        </Card>
+      ) : (
+        <>
+          <h2 className="mt-4 text-lg font-bold">{t('marketplace.detail.sellerTitle')}</h2>
+          <PartyCard
+            to={`/sellers/${item.seller.id}`}
+            name={item.seller.name}
+            kind={t(`business.types.${item.seller.businessType}`)}
+            place={text.place(item.seller.location)}
+          />
+        </>
+      )}
+
+      {!item.isMine && <ContactBar phone={item.seller.phone} who="seller" />}
+    </div>
   );
 }

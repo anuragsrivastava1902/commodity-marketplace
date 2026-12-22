@@ -70,6 +70,15 @@ Never show a phone number on a card. It is only on the detail page, after log in
 
 Four items at the bottom: **Home, Marketplace, Sell, My account** (a visitor sees **Log in** instead of My account). Log out is inside My account. The active item is green with a line on top. Sell has two tabs: **Listings** and **Requirements**.
 
+## Detail pages (one listing, one requirement)
+
+- No bottom menu. The header has **← Back** and the language pill. A bar fixed at the bottom has one big **Call** button with the number on it (a visitor sees **Log in** there).
+- Top card: icon, name, a short note as a tag, then price and quantity side by side (full unit name), then the place, then the last day in a soft amber badge.
+- Quality shows as tags, and only when there is something to show. No "nothing given" texts.
+- The buyer or seller is one card that is a link to their page, with a chevron.
+- "This is a requirement, not an order" stays, at the bottom, small, with an (i) icon.
+- No WhatsApp for now.
+
 ## Icons
 
 All icons are in `frontend/src/components/ui/icons.tsx`. They are only decoration (hidden from screen readers), so a text is always next to them. A commodity that has no icon of its own gets the default grain icon.
