@@ -315,7 +315,7 @@ describe('who may open the admin page', () => {
 
     fakeServer(NORMAL, pagedAnswer(1));
     renderApp('/account');
-    await screen.findByLabelText('Name');
+    await screen.findByText('Ramesh Kumar');
     expect(screen.queryByRole('link', { name: 'Manage users' })).not.toBeInTheDocument();
   });
 });

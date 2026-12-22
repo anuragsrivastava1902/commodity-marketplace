@@ -581,18 +581,17 @@ describe('My business: loading, errors, languages', () => {
 });
 
 describe('Menu and My account', () => {
-  it('has a card on My account with a button (My business is not in the menu: it would not fit)', async () => {
+  it('has rows on My account for My business, My listings and My requirements (My business is not in the menu)', async () => {
     fakeServer(null);
     renderApp('/account');
 
-    expect(await screen.findByText('Selling something?')).toBeInTheDocument();
-    expect(
-      screen.getByText('Set up your business to sell. If you only want to buy, you can skip this.'),
-    ).toBeInTheDocument();
-    const button = screen
-      .getAllByRole('link', { name: 'My business' })
-      .find((a) => a.className.includes('w-full'));
-    expect(button).toHaveAttribute('href', '/business');
+    expect(await screen.findByText('Your shop details. Skip if you only buy.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^My business/ })).toHaveAttribute('href', '/business');
+    expect(screen.getByRole('link', { name: /^My listings/ })).toHaveAttribute('href', '/listings');
+    expect(screen.getByRole('link', { name: /^My requirements/ })).toHaveAttribute(
+      'href',
+      '/requirements',
+    );
     expect(
       within(screen.getByRole('navigation', { name: 'Main menu' })).queryByRole('link', {
         name: 'My business',
@@ -603,7 +602,7 @@ describe('Menu and My account', () => {
   it('a person who only wants to buy causes no request for a business on My account', async () => {
     const server = fakeServer(null);
     renderApp('/account');
-    await screen.findByText('Selling something?');
+    await screen.findByText('Your shop details. Skip if you only buy.');
 
     expect(businessCalls(server)).toEqual([]);
   });

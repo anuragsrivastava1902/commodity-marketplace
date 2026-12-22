@@ -342,6 +342,26 @@ The owner looks at Part 1 on a phone (English and Hindi), and says what to chang
 
 ---
 
+## UI-S12 — The My account page
+
+**Status:** Done in code, NOT checked in a real browser  
+**Depends on:** UI-S11. Asked by the owner after looking at the page on a phone.
+
+**Story:** As a user, I want My account to show who I am and let me go to my things in one tap, not an open form.
+
+**Decisions made with the owner:**
+
+1. The name is shown as a **profile header** (a round avatar with the first letter, the name, the mobile number). The box to change the name opens only after **Edit** (with Save and Cancel). The line "mobile number cannot be changed here" shows only then.
+2. The links are **rows of one card**: My business, My listings, My requirements, each with an icon, a short line and a chevron. The admin links (Manage users, places, commodities) are rows in the same card, for admins only. Log out stays a separate button below.
+3. Short help lines. My business: "Your shop details. Skip if you only buy." (the "skip" part tells a new buyer that a business is not needed). My requirements: "Manage what you want to buy." My listings is a new row, because My requirements was already here and both are also in the Sell tab.
+4. The bottom menu stays (this is a main page).
+
+**Not taken:** "Manage your shop & listings" for My business (that page has no listings; they are in Sell).
+
+**Done when:** tests for the header, Edit and Cancel, Save closing the box, the rows (and the admin rows), and the menu pass; the owner has looked at it on a phone (English and Hindi).
+
+---
+
 ## Older idea list (for My listings)
 
 Kept from the first layout suggestion. Only the look is part of this step.

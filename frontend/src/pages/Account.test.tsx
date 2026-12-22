@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { saveToken } from '../auth/tokenStorage';
@@ -12,6 +12,8 @@ async function openAccount(...answers: Array<Response | Error>) {
   saveToken('saved-token');
   const fetchMock = mockFetch(okResponse({ user: USER }), ...answers);
   renderApp('/account');
+  // The name is plain text; the box opens after Edit.
+  await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
   const nameBox = await screen.findByLabelText('Name');
   return { fetchMock, nameBox: nameBox as HTMLInputElement };
 }
@@ -24,13 +26,50 @@ async function changeName(box: HTMLElement, text: string) {
 }
 
 describe('My account: profile', () => {
-  it('shows the current name in a box and the phone as plain text with +91', async () => {
-    const { nameBox } = await openAccount();
+  it('shows the name, the phone with +91 and the first letter, with no box until Edit', async () => {
+    saveToken('saved-token');
+    mockFetch(okResponse({ user: USER }));
+    renderApp('/account');
 
-    expect(nameBox).toHaveValue('Ramesh Kumar');
+    expect(await screen.findByText('Ramesh Kumar')).toBeInTheDocument();
     expect(screen.getByText('+91 9876543210')).toBeInTheDocument();
+    expect(screen.getByText('R')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('Your mobile number cannot be changed here.'),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(screen.getByLabelText('Name')).toHaveValue('Ramesh Kumar');
     expect(screen.getByText('Your mobile number cannot be changed here.')).toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: 'Mobile number' })).not.toBeInTheDocument();
+  });
+
+  it('has the links as rows of one card (admin rows join it) and keeps the bottom menu', async () => {
+    saveToken('saved-token');
+    mockFetch(okResponse({ user: { ...USER, systemRole: 'ADMIN' } }));
+    renderApp('/account');
+
+    const business = await screen.findByRole('link', { name: /^My business/ });
+    const list = business.closest('ul') as HTMLElement;
+    for (const name of [/^My listings/, /^My requirements/, /^Manage users/, /^Manage places/]) {
+      expect(within(list).getByRole('link', { name })).toBeInTheDocument();
+    }
+    expect(screen.getByRole('navigation', { name: 'Main menu' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
+  });
+
+  it('Cancel closes the box and forgets what was typed', async () => {
+    const { nameBox } = await openAccount();
+    await userEvent.type(nameBox, 'xyz');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
+    expect(screen.getByText('Ramesh Kumar')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(screen.getByLabelText('Name')).toHaveValue('Ramesh Kumar');
   });
 
   it('keeps Save off until the name changes, and off again if it is changed back', async () => {
@@ -61,18 +100,18 @@ describe('My account: profile', () => {
     expect(url).toMatch(/\/users\/me$/);
     expect(options.method).toBe('PUT');
     expect(JSON.parse(options.body as string)).toEqual({ name: 'Suresh Patel' });
-    // The box shows the cleaned name, and the page now treats it as the current name.
-    expect(nameBox).toHaveValue('Suresh Patel');
-    expect(saveButton()).toBeDisabled();
+    // The box closes and the page shows the cleaned name.
+    expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
+    expect(screen.getByText('Suresh Patel')).toBeInTheDocument();
   });
 
-  it('hides "Saved." when the person starts typing again', async () => {
+  it('hides "Saved." when the person taps Edit again', async () => {
     const { nameBox } = await openAccount(okResponse({ user: { ...PROFILE, name: 'Suresh' } }));
     await changeName(nameBox, 'Suresh');
     await userEvent.click(saveButton());
     await screen.findByRole('status');
 
-    await userEvent.type(nameBox, 'x');
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
 
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
@@ -86,7 +125,7 @@ describe('My account: profile', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Home' }));
     await userEvent.click(screen.getByRole('link', { name: 'My account' }));
 
-    expect(await screen.findByLabelText('Name')).toHaveValue('Suresh');
+    expect(await screen.findByText('Suresh')).toBeInTheDocument();
   });
 
   it.each([
@@ -159,6 +198,7 @@ describe('My account: profile', () => {
     const fetchMock = mockFetch(okResponse({ user: USER }));
     fetchMock.mockReturnValueOnce(slow);
     renderApp('/account');
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
     const nameBox = await screen.findByLabelText('Name');
 
     await changeName(nameBox, 'Suresh');

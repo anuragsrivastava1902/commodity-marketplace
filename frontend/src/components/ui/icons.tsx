@@ -177,3 +177,25 @@ export function IconCircle({ children }: { children: ReactNode }) {
     </span>
   );
 }
+
+export const PencilIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+    <path d="m13.5 6.5 4 4" />
+  </Icon>
+);
+
+export const ClipboardIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9 4h6v3H9z" />
+    <path d="M7 5.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1h-1" />
+    <path d="M8.5 12h7M8.5 16h5" />
+  </Icon>
+);
+
+export const BoxIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m12 3 8 4v10l-8 4-8-4V7l8-4z" />
+    <path d="m4 7 8 4 8-4M12 11v10" />
+  </Icon>
+);

@@ -178,13 +178,14 @@
     "saved": "सहेज लिया गया।",
     "manageUsers": "उपयोगकर्ता देखें",
     "manageLocations": "जगहें संभालें",
-    "businessTitle": "कुछ बेचना है?",
-    "businessText": "बेचने के लिए अपना व्यवसाय जोड़ें। अगर आपको सिर्फ़ ख़रीदना है, तो इसे छोड़ सकते हैं।",
+    "businessText": "आपकी दुकान की जानकारी। सिर्फ़ ख़रीदना है तो छोड़ें।",
     "manageBusiness": "मेरा व्यवसाय",
     "manageCommodities": "वस्तुएँ प्रबंधित करें",
-    "requirementsTitle": "मेरी ज़रूरतें",
-    "requirementsText": "आप क्या खरीदना चाहते हैं। विक्रेता इसे देख सकते हैं और आपको फ़ोन कर सकते हैं।",
-    "manageRequirements": "मेरी ज़रूरतें"
+    "requirementsText": "जो ख़रीदना है, उसे संभालें।",
+    "manageRequirements": "मेरी ज़रूरतें",
+    "edit": "बदलें",
+    "cancel": "रद्द करें",
+    "listingsText": "बिक्री के लिए रखा माल संभालें।"
   },
   "admin": {
     "notAllowedTitle": "अनुमति नहीं है",

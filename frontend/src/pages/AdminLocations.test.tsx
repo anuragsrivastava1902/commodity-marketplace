@@ -490,7 +490,7 @@ describe('My account: Manage places button', () => {
 
     fakeServer(NORMAL);
     renderApp('/account');
-    await screen.findByLabelText('Name');
+    await screen.findByRole('heading', { level: 1, name: 'My account' });
     expect(screen.queryByRole('link', { name: 'Manage places' })).toBeNull();
   });
 });

@@ -1087,7 +1087,7 @@ describe('my requirements (P2.6-S3)', () => {
   it('My listings and My account lead to My requirements', async () => {
     fakeServer({ requirements: [] });
     renderApp('/account');
-    expect(await screen.findByRole('link', { name: 'My requirements' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /^My requirements/ })).toHaveAttribute(
       'href',
       '/requirements',
     );

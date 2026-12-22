@@ -112,3 +112,8 @@ A long form is split into **small cards** (for example What are you selling? / W
 - The summary keeps the bottom menu. When the form is open (Edit, or the first set up) the menu and the footer are hidden, the header has **← My account**, and Save and Cancel are in the fixed bar.
 - The form has three cards (Business details, Location, Status). The status is a switch with a helper line and the word On or Off.
 - A round Store icon is next to the title.
+
+## My account
+
+- The top card is a profile header (round avatar with the first letter, name, mobile number) with an **Edit** button. The name box, Save and Cancel open only after Edit.
+- The links are rows of one card (icon, name, one short help line, chevron). Admin rows are in the same card. Log out is a separate button below. The bottom menu stays.

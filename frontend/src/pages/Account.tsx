@@ -7,7 +7,17 @@ import { fieldMessage, splitApiError, type FieldCodes } from '../auth/formErrors
 import { validateName } from '../auth/validation';
 import { TextField } from '../components/form/TextField';
 import { Button } from '../components/ui/Button';
-import { ButtonLink } from '../components/ui/ButtonLink';
+import { MenuRow, MenuRows } from '../components/layout/MenuRows';
+import {
+  BoxIcon,
+  ClipboardIcon,
+  IconCircle,
+  LeafIcon,
+  PencilIcon,
+  PinIcon,
+  StoreIcon,
+  UserIcon,
+} from '../components/ui/icons';
 import { LogoutButton } from '../components/layout/LogoutButton';
 import { Card } from '../components/ui/Card';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -24,6 +34,8 @@ export function Account() {
   // The error itself is kept (not its text), so the text follows the chosen language.
   const [formProblem, setFormProblem] = useState<unknown>(null);
   const [saved, setSaved] = useState(false);
+  // The name is shown as plain text. The box opens only when the person taps Edit.
+  const [editing, setEditing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [failedSubmits, setFailedSubmits] = useState(0);
 
@@ -63,6 +75,7 @@ export function Account() {
       });
       setName(profile.name);
       setSaved(true);
+      setEditing(false);
     } catch (error) {
       const { fieldCodes: fromServer, other } = splitApiError(error);
       setFieldCodes(fromServer);
@@ -77,83 +90,130 @@ export function Account() {
     <>
       <h1 className="text-2xl font-bold">{t('account.title')}</h1>
       <Card className="mt-4">
-        <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-4">
-          {formProblem != null && (
-            <p
-              role="alert"
-              tabIndex={-1}
-              className="rounded-lg border border-danger p-3 font-semibold text-danger"
+        {editing ? (
+          <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-4">
+            {formProblem != null && (
+              <p
+                role="alert"
+                tabIndex={-1}
+                className="rounded-lg border border-danger p-3 font-semibold text-danger"
+              >
+                {getErrorMessage(t, formProblem)}
+              </p>
+            )}
+
+            <TextField
+              label={t('account.name')}
+              autoComplete="name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              error={fieldCodes.name ? fieldMessage(t, 'name', fieldCodes.name) : undefined}
+            />
+
+            <div>
+              <p className="font-semibold">{t('account.phone')}</p>
+              {/* The +91 is added only on screen. We store and send the 10 digits. */}
+              <p className="mt-1 text-lg">
+                {t('auth.countryCode')} {user.phone}
+              </p>
+              <p className="mt-1 text-sm text-muted">{t('account.phoneHint')}</p>
+            </div>
+
+            <div className="flex gap-3">
+              <Button type="submit" disabled={submitting || !changed} className="flex-1">
+                {submitting ? t('auth.pleaseWait') : t('account.save')}
+              </Button>
+              <Button
+                variant="secondary"
+                disabled={submitting}
+                onClick={() => {
+                  setEditing(false);
+                  setName(user.name);
+                  setFieldCodes({});
+                  setFormProblem(null);
+                }}
+                className="flex-1"
+              >
+                {t('account.cancel')}
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <div className="flex items-center gap-3">
+            <IconCircle>
+              <span aria-hidden="true" className="text-xl font-bold">
+                {Array.from(user.name.trim())[0] ?? ''}
+              </span>
+            </IconCircle>
+            <div className="min-w-0 flex-1">
+              <p className="text-xl font-bold break-words">{user.name}</p>
+              {/* The +91 is added only on screen. We store and send the 10 digits. */}
+              <p className="text-muted">
+                {t('auth.countryCode')} {user.phone}
+              </p>
+            </div>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setSaved(false);
+                setEditing(true);
+              }}
+              className="shrink-0 gap-2"
             >
-              {getErrorMessage(t, formProblem)}
-            </p>
-          )}
-
-          <TextField
-            label={t('account.name')}
-            autoComplete="name"
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-              setSaved(false);
-            }}
-            error={fieldCodes.name ? fieldMessage(t, 'name', fieldCodes.name) : undefined}
-          />
-
-          <div>
-            <p className="font-semibold">{t('account.phone')}</p>
-            {/* The +91 is added only on screen. We store and send the 10 digits. */}
-            <p className="mt-1 text-lg">
-              {t('auth.countryCode')} {user.phone}
-            </p>
-            <p className="mt-1 text-sm text-muted">{t('account.phoneHint')}</p>
+              <PencilIcon size={18} />
+              {t('account.edit')}
+            </Button>
           </div>
+        )}
+        {saved && !editing && (
+          <p role="status" className="mt-3 font-semibold text-primary-700">
+            {t('account.saved')}
+          </p>
+        )}
+      </Card>
 
-          <Button type="submit" disabled={submitting || !changed} className="w-full">
-            {submitting ? t('auth.pleaseWait') : t('account.save')}
-          </Button>
-
-          {saved && (
-            <p role="status" className="font-semibold text-primary-700">
-              {t('account.saved')}
-            </p>
+      <div className="mt-4">
+        <MenuRows>
+          <MenuRow
+            to="/business"
+            icon={<StoreIcon size={26} />}
+            title={t('account.manageBusiness')}
+            help={t('account.businessText')}
+          />
+          <MenuRow
+            to="/listings"
+            icon={<BoxIcon size={26} />}
+            title={t('listings.title')}
+            help={t('account.listingsText')}
+          />
+          <MenuRow
+            to="/requirements"
+            icon={<ClipboardIcon size={26} />}
+            title={t('account.manageRequirements')}
+            help={t('account.requirementsText')}
+          />
+          {/* Only admins see these. The server checks the role again. */}
+          {user.systemRole === 'ADMIN' && (
+            <>
+              <MenuRow
+                to="/admin/users"
+                icon={<UserIcon size={26} />}
+                title={t('account.manageUsers')}
+              />
+              <MenuRow
+                to="/admin/locations"
+                icon={<PinIcon size={26} />}
+                title={t('account.manageLocations')}
+              />
+              <MenuRow
+                to="/admin/commodities"
+                icon={<LeafIcon size={26} />}
+                title={t('account.manageCommodities')}
+              />
+            </>
           )}
-        </form>
-      </Card>
-
-      <Card className="mt-4">
-        <h2 className="text-lg font-semibold">{t('account.businessTitle')}</h2>
-        <p className="mt-1 text-muted">{t('account.businessText')}</p>
-        <div className="mt-3">
-          <ButtonLink to="/business" variant="secondary" className="w-full">
-            {t('account.manageBusiness')}
-          </ButtonLink>
-        </div>
-      </Card>
-
-      <Card className="mt-4">
-        <h2 className="text-lg font-semibold">{t('account.requirementsTitle')}</h2>
-        <p className="mt-1 text-muted">{t('account.requirementsText')}</p>
-        <div className="mt-3">
-          <ButtonLink to="/requirements" variant="secondary" className="w-full">
-            {t('account.manageRequirements')}
-          </ButtonLink>
-        </div>
-      </Card>
-
-      {/* Only admins see these. The server checks the role again. */}
-      {user.systemRole === 'ADMIN' && (
-        <div className="mt-4 space-y-3">
-          <ButtonLink to="/admin/users" variant="secondary" className="w-full">
-            {t('account.manageUsers')}
-          </ButtonLink>
-          <ButtonLink to="/admin/locations" variant="secondary" className="w-full">
-            {t('account.manageLocations')}
-          </ButtonLink>
-          <ButtonLink to="/admin/commodities" variant="secondary" className="w-full">
-            {t('account.manageCommodities')}
-          </ButtonLink>
-        </div>
-      )}
+        </MenuRows>
+      </div>
       <div className="mt-4">
         <LogoutButton />
       </div>

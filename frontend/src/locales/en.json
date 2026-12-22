@@ -178,13 +178,14 @@
     "saved": "Saved.",
     "manageUsers": "Manage users",
     "manageLocations": "Manage places",
-    "businessTitle": "Selling something?",
-    "businessText": "Set up your business to sell. If you only want to buy, you can skip this.",
+    "businessText": "Your shop details. Skip if you only buy.",
     "manageBusiness": "My business",
     "manageCommodities": "Manage commodities",
-    "requirementsTitle": "My requirements",
-    "requirementsText": "What you want to buy. Sellers can see it and call you.",
-    "manageRequirements": "My requirements"
+    "requirementsText": "Manage what you want to buy.",
+    "manageRequirements": "My requirements",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "listingsText": "Manage your stock for sale."
   },
   "admin": {
     "notAllowedTitle": "Not allowed",
