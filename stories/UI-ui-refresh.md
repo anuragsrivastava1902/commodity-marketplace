@@ -157,7 +157,9 @@ The owner looks at Part 1 on a phone (English and Hindi), and says what to chang
 
 ## UI-S5 — Apply to every other page
 
-**Status:** To Do  
+**Status:** Done in code, NOT checked in a real browser
+
+**Notes:** All pages already use the theme, cards and buttons from S1 to S4. In this step: the main button is now 48px everywhere (soft and secondary 44px); every typing/select box uses the stronger `edge` border (a test guards this); the Home button is full width; `docs/UI_GUIDE.md` has a Forms part. The real-browser check per page (360px, tablet, desktop, English and Hindi) could not be done here, so that "Done when" point is still open for the owner.
 **Depends on:** UI-S4 and the owner's check
 
 **Story:** As a person using the website, I want every page to look like the Marketplace.

@@ -21,7 +21,7 @@ describe('Login page', () => {
     expect(screen.getByLabelText('Mobile number')).toBeInTheDocument();
     expect(screen.getByLabelText('Password')).toHaveAttribute('autocomplete', 'current-password');
     expect(screen.getByText('+91')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Log in' })).toHaveClass('min-h-11');
+    expect(screen.getByRole('button', { name: 'Log in' })).toHaveClass('min-h-12');
     expect(
       within(screen.getByRole('main')).getByRole('link', { name: 'Create an account' }),
     ).toHaveAttribute('href', '/register');

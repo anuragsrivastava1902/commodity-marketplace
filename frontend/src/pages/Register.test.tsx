@@ -27,7 +27,7 @@ describe('Register page', () => {
     expect(screen.getByLabelText('Password')).toHaveAccessibleDescription(
       'At least 8 characters, with at least 1 letter and 1 number.',
     );
-    expect(screen.getByRole('button', { name: 'Create account' })).toHaveClass('min-h-11');
+    expect(screen.getByRole('button', { name: 'Create account' })).toHaveClass('min-h-12');
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'Log in' })).toHaveAttribute(
       'href',
       '/login',

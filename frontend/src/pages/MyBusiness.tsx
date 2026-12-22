@@ -204,7 +204,7 @@ function BusinessForm({ organisation, onSaved, onAlreadyHas, onCancel }: FormPro
           aria-invalid={problems.businessType ? true : undefined}
           aria-describedby={problems.businessType ? 'business-type-error' : undefined}
           className={`mt-1 min-h-11 w-full min-w-0 rounded-lg border bg-surface px-3 text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
-            problems.businessType ? 'border-danger' : 'border-line'
+            problems.businessType ? 'border-danger' : 'border-edge'
           }`}
         >
           <option value="">{t('locations.select')}</option>

@@ -244,7 +244,7 @@ export function LocationPicker({
                 aria-busy={loading}
                 onChange={(event) => choose(level, event.target.value)}
                 className={`mt-1 min-h-11 w-full min-w-0 rounded-lg border bg-surface px-3 text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:opacity-60 ${
-                  invalid ? 'border-danger' : 'border-line'
+                  invalid ? 'border-danger' : 'border-edge'
                 }`}
               >
                 <option value="">{loading ? t('common.loading') : t('locations.select')}</option>

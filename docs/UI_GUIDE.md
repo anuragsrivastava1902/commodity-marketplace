@@ -45,7 +45,7 @@ We checked every pair (WCAG AA: 4.5 to 1 for text, 3 to 1 for the border of a bo
 
 ## Sizes
 
-- Every button, link and menu item that can be tapped is **at least 44px** high. The main button on a card is **48px**.
+- Every button, link and menu item that can be tapped is **at least 44px** high. The **main button is 48px**. The soft and secondary buttons are 44px (a soft button on a card is 48px).
 - Cards have a 12px corner, a thin border and a very light shadow.
 - The font is the phone's own font (no download). Hindi uses Noto Sans Devanagari when the phone has it.
 - No dark mode, no animation and no big pictures. A small icon in a soft green circle is the only picture.
@@ -73,3 +73,7 @@ Four items at the bottom: **Home, Marketplace, Sell, My account** (a visitor see
 ## Icons
 
 All icons are in `frontend/src/components/ui/icons.tsx`. They are only decoration (hidden from screen readers), so a text is always next to them. A commodity that has no icon of its own gets the default grain icon.
+
+## Forms
+
+A form has one main button at the bottom (48px, full width on a phone). Boxes where a person types or chooses use the `edge` border, so they are easy to see.

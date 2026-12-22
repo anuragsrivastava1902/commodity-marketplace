@@ -164,7 +164,7 @@ export function MyListings() {
             setFilter(event.target.value as FilterKey);
             setPages(1);
           }}
-          className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+          className="mt-1 min-h-11 w-full rounded-lg border border-edge bg-surface px-3 text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
         >
           {(Object.keys(FILTERS[group]) as ChoiceKey[]).map((f) => (
             <option key={f} value={f}>

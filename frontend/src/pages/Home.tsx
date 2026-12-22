@@ -14,7 +14,9 @@ export function Home() {
       <Card className="mt-4">
         <p className="text-muted">{t('home.intro')}</p>
         <div className="mt-4">
-          <ButtonLink to="/marketplace">{t('home.browse')}</ButtonLink>
+          <ButtonLink to="/marketplace" className="w-full">
+            {t('home.browse')}
+          </ButtonLink>
         </div>
       </Card>
       <ApiStatusCard />

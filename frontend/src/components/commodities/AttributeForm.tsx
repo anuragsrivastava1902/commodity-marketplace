@@ -225,7 +225,7 @@ export function AttributeForm({ attribute, onSubmit, onCancel }: Props) {
           aria-invalid={fields.type ? true : undefined}
           aria-describedby={fields.type ? `${titleId}-type-error` : undefined}
           className={`mt-1 min-h-11 w-full min-w-0 rounded-lg border bg-surface px-3 text-base disabled:opacity-70 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
-            fields.type ? 'border-danger' : 'border-line'
+            fields.type ? 'border-danger' : 'border-edge'
           }`}
         >
           <option value="">{t('locations.select')}</option>

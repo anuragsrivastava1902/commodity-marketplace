@@ -45,7 +45,7 @@ const BUSINESS_BOXES = ['business.name', 'business.businessType', 'business.phon
 
 const SELECT_CLASS = (invalid: boolean) =>
   `mt-1 min-h-11 w-full min-w-0 rounded-lg border bg-surface px-3 text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 disabled:opacity-70 ${
-    invalid ? 'border-danger' : 'border-line'
+    invalid ? 'border-danger' : 'border-edge'
   }`;
 
 // The range of a number as a short hint, for example "From 0 to 15 %".
