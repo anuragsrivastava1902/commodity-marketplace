@@ -13,7 +13,10 @@ import {
 import { useAuth } from '../auth/AuthContext';
 import { fieldMessage } from '../auth/formErrors';
 import { validatePhone } from '../auth/validation';
+import { FormBar, FormSection, PlaceSummary, usePlaceLine } from '../components/form/FormParts';
 import { isComplete, LocationPicker } from '../components/form/LocationPicker';
+import { useFormPage } from '../components/layout/FormPage';
+import { IconCircle, StoreIcon } from '../components/ui/icons';
 import { PhoneField } from '../components/form/PhoneField';
 import { TextField } from '../components/form/TextField';
 import { Button } from '../components/ui/Button';
@@ -91,6 +94,10 @@ function BusinessForm({ organisation, onSaved, onAlreadyHas, onCancel }: FormPro
   const { user } = useAuth();
   const text = useProblemText();
   const formRef = useRef<HTMLFormElement>(null);
+  useFormPage(true);
+  const placeLine = usePlaceLine();
+  const [changingPlace, setChangingPlace] = useState(false);
+  const collapsed = organisation !== null && !changingPlace;
 
   const [name, setName] = useState(organisation?.name ?? '');
   const [businessType, setBusinessType] = useState<BusinessType | ''>(
@@ -185,76 +192,109 @@ function BusinessForm({ organisation, onSaved, onAlreadyHas, onCancel }: FormPro
         </p>
       )}
 
-      <TextField
-        label={t('business.name')}
-        autoComplete="organization"
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        error={text.name(problems.name)}
-      />
+      <FormSection title={t('business.sectionDetails')}>
+        <TextField
+          label={t('business.name')}
+          autoComplete="organization"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          error={text.name(problems.name)}
+        />
 
-      <div>
-        <label htmlFor="business-type" className="block font-semibold">
-          {t('business.type')}
-        </label>
-        <select
-          id="business-type"
-          value={businessType}
-          onChange={(event) => setBusinessType(event.target.value as BusinessType | '')}
-          aria-invalid={problems.businessType ? true : undefined}
-          aria-describedby={problems.businessType ? 'business-type-error' : undefined}
-          className={`mt-1 min-h-11 w-full min-w-0 rounded-lg border bg-surface px-3 text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
-            problems.businessType ? 'border-danger' : 'border-edge'
-          }`}
-        >
-          <option value="">{t('locations.select')}</option>
-          {BUSINESS_TYPES.map((type) => (
-            <option key={type} value={type}>
-              {t(`business.types.${type}`)}
-            </option>
-          ))}
-        </select>
-        {problems.businessType && (
-          <p id="business-type-error" className="mt-1 text-sm font-semibold text-danger">
-            {text.businessType(problems.businessType)}
-          </p>
-        )}
-      </div>
-
-      <div>
-        <p className="font-semibold">{t('business.place')}</p>
-        <div className="mt-1">
-          <LocationPicker
-            value={locationId}
-            onChange={onPlaceChange}
-            requiredLevel="VILLAGE"
-            error={text.locationId(problems.locationId)}
-          />
+        <div>
+          <label htmlFor="business-type" className="block font-semibold">
+            {t('business.type')}
+          </label>
+          <select
+            id="business-type"
+            value={businessType}
+            onChange={(event) => setBusinessType(event.target.value as BusinessType | '')}
+            aria-invalid={problems.businessType ? true : undefined}
+            aria-describedby={problems.businessType ? 'business-type-error' : undefined}
+            className={`mt-1 min-h-11 w-full min-w-0 rounded-lg border bg-surface px-3 text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
+              problems.businessType ? 'border-danger' : 'border-edge'
+            }`}
+          >
+            <option value="">{t('locations.select')}</option>
+            {BUSINESS_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {t(`business.types.${type}`)}
+              </option>
+            ))}
+          </select>
+          {problems.businessType && (
+            <p id="business-type-error" className="mt-1 text-sm font-semibold text-danger">
+              {text.businessType(problems.businessType)}
+            </p>
+          )}
         </div>
-      </div>
 
-      <PhoneField
-        label={t('business.phone')}
-        hint={t('business.phoneHint')}
-        countryCode={t('auth.countryCode')}
-        value={phone}
-        onValueChange={setPhone}
-        error={text.phone(problems.phone)}
-      />
+        <PhoneField
+          label={t('business.phone')}
+          hint={t('business.phoneHint')}
+          countryCode={t('auth.countryCode')}
+          value={phone}
+          onValueChange={setPhone}
+          error={text.phone(problems.phone)}
+        />
+      </FormSection>
+
+      <FormSection title={t('business.sectionPlace')}>
+        {collapsed ? (
+          <PlaceSummary
+            line={placeLine(organisation.location.path)}
+            onChange={() => setChangingPlace(true)}
+          />
+        ) : (
+          <div>
+            <div className="mt-1">
+              <LocationPicker
+                value={locationId}
+                onChange={onPlaceChange}
+                requiredLevel="VILLAGE"
+                error={text.locationId(problems.locationId)}
+              />
+            </div>
+          </div>
+        )}
+      </FormSection>
 
       {organisation && (
-        <label className="flex min-h-11 items-center gap-3 font-semibold">
-          <input
-            type="checkbox"
-            className="size-6 shrink-0 accent-primary-600"
-            checked={isActive}
-            onChange={(event) => setIsActive(event.target.checked)}
-          />
-          {t('business.active')}
-        </label>
+        <FormSection title={t('business.sectionStatus')}>
+          <label className="flex min-h-11 items-center justify-between gap-3">
+            <span className="min-w-0">
+              <span id="business-active" className="block font-semibold">
+                {t('business.active')}
+              </span>
+              <span id="business-active-hint" className="block text-sm text-muted">
+                {t('business.activeHint')}
+              </span>
+            </span>
+            <span className="flex shrink-0 items-center gap-2">
+              <span className="font-semibold">
+                {isActive ? t('business.on') : t('business.offSwitch')}
+              </span>
+              <input
+                type="checkbox"
+                role="switch"
+                aria-labelledby="business-active"
+                aria-describedby="business-active-hint"
+                className="peer sr-only"
+                checked={isActive}
+                onChange={(event) => setIsActive(event.target.checked)}
+              />
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-14 items-center rounded-full bg-subtle p-1 peer-checked:justify-end peer-checked:bg-primary-600 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary-600"
+              >
+                <span className="size-6 rounded-full bg-surface" />
+              </span>
+            </span>
+          </label>
+        </FormSection>
       )}
 
-      <div className="flex flex-wrap gap-3">
+      <FormBar>
         <Button type="submit" disabled={submitting || !changed} className="flex-1">
           {submitting
             ? t('auth.pleaseWait')
@@ -267,7 +307,7 @@ function BusinessForm({ organisation, onSaved, onAlreadyHas, onCancel }: FormPro
             {t('business.cancel')}
           </Button>
         )}
-      </div>
+      </FormBar>
     </form>
   );
 }
@@ -329,7 +369,12 @@ export function MyBusiness() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{t('business.title')}</h1>
+      <div className="flex items-center gap-3">
+        <IconCircle>
+          <StoreIcon size={26} />
+        </IconCircle>
+        <h1 className="text-2xl font-bold">{t('business.title')}</h1>
+      </div>
 
       {loading && (
         <p role="status" className="mt-4 text-muted">
@@ -349,10 +394,12 @@ export function MyBusiness() {
       )}
 
       {!loading && error == null && organisation === null && (
-        <Card className="mt-4">
-          <h2 className="text-xl font-bold">{t('business.setupTitle')}</h2>
-          <p className="mt-1">{t('business.intro')}</p>
-          <p className="mt-1 text-sm text-muted">{t('business.buyerNote')}</p>
+        <>
+          <Card className="mt-4">
+            <h2 className="text-xl font-bold">{t('business.setupTitle')}</h2>
+            <p className="mt-1">{t('business.intro')}</p>
+            <p className="mt-1 text-sm text-muted">{t('business.buyerNote')}</p>
+          </Card>
           <div className="mt-4">
             <BusinessForm
               organisation={null}
@@ -363,7 +410,7 @@ export function MyBusiness() {
               }}
             />
           </div>
-        </Card>
+        </>
       )}
 
       {!loading && error == null && organisation !== null && (
@@ -374,7 +421,7 @@ export function MyBusiness() {
             </p>
           )}
           {editing ? (
-            <Card className="mt-4">
+            <div className="mt-4">
               <BusinessForm
                 organisation={organisation}
                 onAlreadyHas={reload}
@@ -385,7 +432,7 @@ export function MyBusiness() {
                   setNotice('saved');
                 }}
               />
-            </Card>
+            </div>
           ) : (
             <BusinessCard
               organisation={organisation}

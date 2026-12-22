@@ -106,3 +106,9 @@ A long form is split into **small cards** (for example What are you selling? / W
 - A card is one link (no Open button) with a chevron. It has the icon and name, the status badge at the top right, the amount with the full unit name, the place and one date.
 - Chips are short (`All · 1`), the open chip is light green, and the row has no scroll bar.
 - Links that belong to My account (My business) are not repeated on these pages.
+
+## My business
+
+- The summary keeps the bottom menu. When the form is open (Edit, or the first set up) the menu and the footer are hidden, the header has **← My account**, and Save and Cancel are in the fixed bar.
+- The form has three cards (Business details, Location, Status). The status is a switch with a helper line and the word On or Off.
+- A round Store icon is next to the title.

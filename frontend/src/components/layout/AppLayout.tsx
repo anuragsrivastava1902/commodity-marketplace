@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import {
@@ -9,6 +10,7 @@ import {
   StoreIcon,
   UserIcon,
 } from '../ui/icons';
+import { FormPageContext } from './FormPage';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 // Four items, with an icon each (more do not fit on a 360px phone). Log out is in My account.
@@ -63,8 +65,12 @@ interface Back {
   describe: string;
 }
 
-function useBack(pathname: string, state: unknown): Back | null {
+function useBack(pathname: string, state: unknown, formPage: boolean): Back | null {
   const { t } = useTranslation();
+  // My business has a bar of its own only while its form is open.
+  if (pathname === '/business' && formPage) {
+    return { to: '/account', label: t('nav.account'), describe: t('business.back') };
+  }
   if (OWNER_DETAIL.test(pathname)) {
     return pathname.startsWith('/listings/')
       ? { to: '/listings', label: t('listings.back'), describe: t('listings.back') }
@@ -93,7 +99,8 @@ export function AppLayout() {
   const { t } = useTranslation();
   const { status } = useAuth();
   const { pathname, state } = useLocation();
-  const back = useBack(pathname, state);
+  const [formPage, setFormPage] = useState(false);
+  const back = useBack(pathname, state, formPage);
   const detail = back !== null;
 
   return (
@@ -160,7 +167,9 @@ export function AppLayout() {
       )}
 
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 p-4 outline-none">
-        <Outlet />
+        <FormPageContext.Provider value={setFormPage}>
+          <Outlet />
+        </FormPageContext.Provider>
       </main>
 
       {/* The pages with a bar at the bottom have no footer (it would hide behind the bar). */}

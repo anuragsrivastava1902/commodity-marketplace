@@ -316,6 +316,32 @@ The owner looks at Part 1 on a phone (English and Hindi), and says what to chang
 
 ---
 
+## UI-S11 — The My business page
+
+**Status:** Done in code, NOT checked in a real browser  
+**Depends on:** UI-S9, UI-S10. Asked by the owner after looking at the page on a phone.
+
+**Story:** As a seller or buyer, I want my business page to be short and clear, like my own profile, not one long form.
+
+**Decisions made with the owner:**
+
+1. The bottom menu and the footer are hidden **only while the form is open** (Edit, or setting up the first business). The summary card keeps the menu. The page tells the layout when its form is open.
+2. A small round **Store icon** is next to the title, in the summary and in the form. There is no icon for each business type yet.
+
+**What the form shows:**
+
+- Header: **← My account** and the language pill. No menu, no footer.
+- Three cards: **Business details** (name, type, mobile number), **Location**, **Status**.
+- A saved village is one line with **Change**; a new business has the village boxes open.
+- Status is a switch: "Business active", the helper line "If off, buyers cannot see your business.", and the word On or Off next to it (the colour is not the only sign). The status card is only for a business that already exists.
+- Save and Cancel are in a bar fixed at the bottom. Save is greyed until something changes. A new business has only the main button.
+
+**Not taken:** an icon for each business type (Dairy, Farmer...), hex colours (the colour tokens are used).
+
+**Done when:** tests for the cards, the switch, the bar, the Back link and the hidden menu and footer pass; the owner has tried the page on a phone (English and Hindi).
+
+---
+
 ## Older idea list (for My listings)
 
 Kept from the first layout suggestion. Only the look is part of this step.

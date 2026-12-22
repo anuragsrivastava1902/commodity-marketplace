@@ -378,7 +378,11 @@ describe('My business: I have a business', () => {
     expect(screen.getByLabelText('Business name')).toHaveValue('Shree Ram Dairy');
     expect(box('Business type')).toHaveValue('DAIRY');
     expect(screen.getByLabelText('Business mobile number')).toHaveValue('9123456789');
-    expect(screen.getByRole('checkbox', { name: /Active/ })).toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Business active' })).toBeChecked();
+    // The saved place is one line with Change; the four boxes open only after Change.
+    expect(screen.getByText('Amhata, Rudauli, Ayodhya')).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Village' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Change' }));
     await waitFor(() => expect(box('Village')).toHaveValue('amhata'));
     expect(box('State')).toHaveValue('up');
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
@@ -387,7 +391,7 @@ describe('My business: I have a business', () => {
   it('saves only what changed with PUT, closes the form and shows the new values', async () => {
     const server = await openPage(makeOrganisation());
     await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
-    await waitFor(() => expect(box('Village')).toHaveValue('amhata'));
+    await screen.findByLabelText('Business name');
 
     await fillForm({ name: 'Shree Ram Dairy and Sons', type: 'Wholesaler' });
     await userEvent.click(submitButton());
@@ -407,6 +411,7 @@ describe('My business: I have a business', () => {
   it('sends the new village when the place was changed', async () => {
     const server = await openPage(makeOrganisation());
     await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Change' }));
     await waitFor(() => expect(box('Village')).toHaveValue('amhata'));
     await waitFor(() =>
       expect(within(box('Village')).getByRole('option', { name: 'Bari' })).toBeInTheDocument(),
@@ -422,7 +427,7 @@ describe('My business: I have a business', () => {
   it('switches the business off and shows the Off badge', async () => {
     const server = await openPage(makeOrganisation());
     await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
-    await userEvent.click(screen.getByRole('checkbox', { name: /Active/ }));
+    await userEvent.click(screen.getByRole('switch', { name: 'Business active' }));
 
     await userEvent.click(submitButton());
 
@@ -463,6 +468,62 @@ describe('My business: I have a business', () => {
 
     expect(await screen.findByText('Member')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+  });
+});
+
+describe('My business form look (UI-S11)', () => {
+  it('the form has cards, the buttons in a bar, Back to My account, and no menu or footer', async () => {
+    await openPage(makeOrganisation());
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+
+    for (const title of ['Business details', 'Location', 'Status']) {
+      expect(screen.getByRole('heading', { name: title, level: 3 })).toBeInTheDocument();
+    }
+    for (const name of ['Save', 'Cancel']) {
+      expect(screen.getByRole('button', { name }).closest('.fixed')).not.toBeNull();
+    }
+    expect(screen.queryByRole('navigation', { name: 'Main menu' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Helping villages trade farm products.')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to My account' })).toHaveAttribute(
+      'href',
+      '/account',
+    );
+
+    // Cancel closes the form, and the menu and footer come back.
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(await screen.findByRole('navigation', { name: 'Main menu' })).toBeInTheDocument();
+    expect(screen.getByText('Helping villages trade farm products.')).toBeInTheDocument();
+  });
+
+  it('the status is a switch with a helper line, and shows On or Off', async () => {
+    await openPage(makeOrganisation());
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+
+    const toggle = screen.getByRole('switch', { name: 'Business active' });
+    expect(toggle).toHaveAccessibleDescription('If off, buyers cannot see your business.');
+    expect(screen.getByText('On')).toBeInTheDocument();
+    await userEvent.click(toggle);
+    expect(screen.getByText('Off')).toBeInTheDocument();
+  });
+
+  it('a new business has no Cancel, no status card, open village boxes and the same bar', async () => {
+    await openPage(null);
+    await screen.findByRole('heading', { name: 'Set up your business' });
+
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'State' })).toBeInTheDocument();
+    expect(submitButton().closest('.fixed')).not.toBeNull();
+  });
+
+  it('the summary keeps the menu and shows the business avatar next to the title', async () => {
+    await openPage(makeOrganisation());
+    await screen.findByRole('button', { name: 'Edit' });
+
+    expect(screen.getByRole('navigation', { name: 'Main menu' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'My business' }).previousElementSibling).toHaveClass(
+      'rounded-full',
+    );
   });
 });
 
