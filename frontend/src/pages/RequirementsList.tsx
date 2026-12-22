@@ -151,6 +151,7 @@ export function RequirementsList() {
         commodityId={commodityId}
         onChooseCommodity={chooseCommodity}
         count={activeCount}
+        summary={shown.length > 0 ? t('marketplace.countRequirements', { total }) : undefined}
         draftCommodityId={draft.commodity}
         onDraftCommodity={(id) => {
           setDraft((old) => ({ ...old, commodity: id, quantity: '' }));
@@ -242,9 +243,6 @@ export function RequirementsList() {
 
       {shown.length > 0 && (
         <>
-          <p className="mt-3 text-sm text-muted">
-            {t('marketplace.showing', { shown: shown.length, total })}
-          </p>
           <ul className="mt-2 space-y-3">
             {shown.map((r) => (
               <RequirementCard key={r.id} requirement={r} />

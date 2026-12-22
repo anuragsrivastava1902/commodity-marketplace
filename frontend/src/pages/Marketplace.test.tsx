@@ -244,21 +244,19 @@ describe('Marketplace list (S4)', () => {
     const found = await cards();
     expect(found).toHaveLength(2);
     expect(within(found[0]).getByRole('heading', { name: 'Milk' })).toBeInTheDocument();
-    expect(within(found[0]).getByText('₹52.5 / L')).toBeInTheDocument();
-    expect(within(found[0]).getByText('20 L available')).toBeInTheDocument();
+    expect(within(found[0]).getByText('₹52.5 / Litre')).toBeInTheDocument();
+    expect(within(found[0]).getByText('20 Litre available')).toBeInTheDocument();
     expect(within(found[0]).getByText('Fat %: 4.5 %')).toBeInTheDocument();
     expect(within(found[0]).getByText('Amhata, Rudauli, Ayodhya')).toBeInTheDocument();
-    expect(within(found[0]).getByRole('link', { name: 'Seller: Shree Ram Dairy' })).toHaveAttribute(
-      'href',
-      '/sellers/org1',
-    );
-    expect(within(found[0]).getByRole('link', { name: /View details/ })).toHaveAttribute(
-      'href',
-      '/marketplace/l1',
-    );
-    expect(within(found[1]).getByText('₹2100 / q')).toBeInTheDocument();
-    expect(within(found[1]).getByText('3 q available')).toBeInTheDocument();
-    expect(screen.getByText('Showing 2 of 2')).toBeInTheDocument();
+    // The whole card is one link; the seller is plain text in the foot, next to "View details".
+    const link = within(found[0]).getByRole('link');
+    expect(link).toHaveAttribute('href', '/marketplace/l1');
+    expect(link).toHaveTextContent('Shree Ram Dairy');
+    expect(link).toHaveTextContent('View details →');
+    expect(within(found[0]).getAllByRole('link')).toHaveLength(1);
+    expect(within(found[1]).getByText('₹2100 / Quintal')).toBeInTheDocument();
+    expect(within(found[1]).getByText('3 Quintal available')).toBeInTheDocument();
+    expect(screen.getByText('2 listings')).toBeInTheDocument();
     expect(server.calls.some((c) => c.includes('/auth/'))).toBe(false);
   });
 
@@ -270,7 +268,7 @@ describe('Marketplace list (S4)', () => {
     expect(document.body.textContent).not.toContain(PHONE);
   });
 
-  it('shows only the first three quality values and "+ n more"', async () => {
+  it('shows only the first two quality values and no "+ n more"', async () => {
     fakeServer({
       listings: [
         makeListing('l1', {
@@ -286,10 +284,47 @@ describe('Marketplace list (S4)', () => {
     renderApp('/marketplace');
 
     const card = (await cards())[0];
-    for (const shown of ['Fat %: 4.5 %', 'SNF %: 8.5 %', 'Water %: 1 %', '+ 1 more']) {
+    for (const shown of ['Fat %: 4.5 %', 'SNF %: 8.5 %']) {
       expect(within(card).getByText(shown)).toBeInTheDocument();
     }
-    expect(within(card).queryByText(/Protein/)).not.toBeInTheDocument();
+    expect(within(card).queryByText(/Water|Protein|more/)).not.toBeInTheDocument();
+  });
+
+  it('shows only the first three commodities as chips (and the chosen one), without scrolling', async () => {
+    const many = ['Garlic', 'Milk', 'Mustard', 'Potato', 'Rice'].map(
+      (name) => ({ ...MILK, id: name.toLowerCase(), code: name.toUpperCase(), name }) as Commodity,
+    );
+    fakeServer({ listings: [makeListing('l1')], commodities: many });
+    renderApp('/marketplace?commodity=rice');
+
+    const group = await screen.findByRole('group', { name: 'Commodity' });
+    await waitFor(() =>
+      expect(within(group).getByRole('button', { name: 'Rice' })).toBeInTheDocument(),
+    );
+    const names = within(group)
+      .getAllByRole('button')
+      .map((b) => b.textContent);
+    // All, the first three, and the chosen one (Rice) even though it is not among the first three.
+    expect(names).toEqual(['All', 'Garlic', 'Milk', 'Mustard', 'Rice']);
+    expect(group).toHaveClass('flex-wrap');
+    expect(group).not.toHaveClass('overflow-x-auto');
+    // The Filters button is not inside the chips, so a tap cannot hit a chip by mistake.
+    expect(within(group).queryByRole('button', { name: /Filters/ })).not.toBeInTheDocument();
+  });
+
+  it('shows a friendly count next to Filters and the tabs as a grey pill', async () => {
+    fakeServer({ listings: [makeListing('l1'), makeListing('l2')] });
+    renderApp('/marketplace');
+    await cards();
+
+    expect(screen.getByText('2 listings')).toBeInTheDocument();
+    expect(screen.queryByText(/Showing/)).not.toBeInTheDocument();
+    const tabs = screen.getByRole('tablist');
+    expect(tabs).toHaveClass('bg-line');
+    expect(within(tabs).getByRole('tab', { name: 'Goods for sale' })).toHaveClass('bg-surface');
+    expect(within(tabs).getByRole('tab', { name: 'Buyers want' })).not.toHaveClass(
+      'bg-primary-600',
+    );
   });
 
   it('a commodity chip chooses the commodity at once and keeps it in the address', async () => {
@@ -432,17 +467,15 @@ describe('Marketplace list (S4)', () => {
     expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument();
   });
 
-  it('the card has an icon, a green price and a View details button of at least 48px', async () => {
+  it('the card has an icon, a green price and a View details text in the foot (no big button)', async () => {
     fakeServer({ listings: [makeListing('l1')] });
     renderApp('/marketplace');
 
     const card = (await cards())[0];
     expect(card.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
-    expect(within(card).getByText('₹52.5 / L')).toHaveClass('text-primary-600');
-    expect(within(card).getByRole('link', { name: /View details/ })).toHaveClass(
-      'min-h-12',
-      'w-full',
-    );
+    expect(within(card).getByText('₹52.5 / Litre')).toHaveClass('text-primary-600');
+    expect(within(card).getByText('View details →')).not.toHaveClass('bg-primary-100');
+    expect(within(card).getByRole('link')).not.toHaveClass('min-h-12');
     // No phone on the card.
     expect(card.querySelector('a[href^="tel:"]')).toBeNull();
   });
@@ -467,11 +500,11 @@ describe('Marketplace list (S4)', () => {
     renderApp('/marketplace');
 
     expect(await cards()).toHaveLength(12);
-    expect(screen.getByText('Showing 12 of 14')).toBeInTheDocument();
+    expect(screen.getByText('14 listings')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Show more' }));
 
     await waitFor(async () => expect(await cards()).toHaveLength(14));
-    expect(screen.getByText('Showing 14 of 14')).toBeInTheDocument();
+    expect(screen.getByText('14 listings')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument();
     expect(server.marketQueries.map((q) => q.get('page'))).toEqual(['1', '2']);
   });
@@ -753,7 +786,7 @@ describe('Price filter (P2.1-S2, in the sheet since UI-S4)', () => {
     expect(lastQuery(server).get('minPrice')).toBe('50');
     expect(lastQuery(server).get('maxPrice')).toBe('60');
     expect(lastQuery(server).get('page')).toBe('1');
-    expect(within((await cards())[0]).getByText('₹55 / L')).toBeInTheDocument();
+    expect(within((await cards())[0]).getByText('₹55 / Litre')).toBeInTheDocument();
     // Commodity and the price range count as 2 filters.
     expect(screen.getByRole('button', { name: 'Filters (2)' })).toBeInTheDocument();
   });
@@ -1133,13 +1166,11 @@ describe('Seller page (P2.2-S2, S3)', () => {
     );
   });
 
-  it('the seller name on a marketplace card opens the seller page', async () => {
+  it('the seller of a marketplace card is plain text; the seller page opens from the listing page', async () => {
     fakeServer({ listings: [makeListing('a1')] });
     renderApp('/marketplace');
-    const link = within((await cards())[0]).getByRole('link', { name: 'Seller: Shree Ram Dairy' });
-    expect(link).toHaveAttribute('href', '/sellers/org1');
-
-    await userEvent.click(link);
+    await userEvent.click(within((await cards())[0]).getByRole('link'));
+    await userEvent.click(await screen.findByRole('link', { name: /Shree Ram Dairy/ }));
 
     expect(
       await screen.findByRole('heading', { name: 'Shree Ram Dairy', level: 1 }),
@@ -1180,8 +1211,8 @@ describe('End date on the marketplace (P2.3-S4)', () => {
     renderApp('/marketplace');
 
     expect(await cards()).toHaveLength(2);
-    expect(screen.getAllByText(/Available until/)).toHaveLength(1);
-    expect(screen.getByText('Available until 25 Dec')).toBeInTheDocument();
+    expect(screen.getAllByText(/^Until /)).toHaveLength(1);
+    expect(screen.getByText('Until 25 Dec')).toBeInTheDocument();
   });
 
   it('the listing page shows the date, in Hindi too', async () => {

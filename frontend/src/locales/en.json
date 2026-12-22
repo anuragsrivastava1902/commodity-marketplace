@@ -102,8 +102,8 @@
     },
     "tabsLabel": "What do you want to see?",
     "tabs": {
-      "supply": "Available supply",
-      "requirements": "Buyer requirements"
+      "supply": "Goods for sale",
+      "requirements": "Buyers want"
     },
     "all": "All",
     "filters": "Filters",
@@ -111,7 +111,10 @@
     "showResults": "Show results",
     "stopAnyLevel": "Stop at any level",
     "priceTag": "₹{{price}} / {{unit}}",
-    "viewDetails": "View details"
+    "viewDetails": "View details",
+    "until": "Until {{date}}",
+    "countListings": "{{total}} listings",
+    "countRequirements": "{{total}} requirements"
   },
   "login": {
     "title": "Log in",

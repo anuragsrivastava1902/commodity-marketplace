@@ -27,19 +27,27 @@ interface FilterBarProps {
   onClear: () => void;
   // The boxes between Commodity and Place (price, how often, quantity).
   children?: ReactNode;
+  // The short line on the left of the Filters button (how many results).
+  summary?: ReactNode;
 }
+
+const SHOWN_CHIPS = 3;
 
 const SELECT =
   'mt-1 min-h-11 w-full min-w-0 rounded-lg border border-edge bg-surface px-3 text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600';
 
-// One slim bar instead of a big filter form: commodity chips that scroll sideways, and a
-// Filters button that opens a bottom sheet with the rest. The list stays right below the bar.
+// One slim bar instead of a big filter form: a few commodity chips (they wrap, no sideways
+// scrolling), and a Filters button that opens a bottom sheet with the rest.
 export function FilterBar(props: FilterBarProps) {
   const { t } = useTranslation();
   const text = useListingText();
   const [open, setOpen] = useState(false);
+  // A few chips, not all: the first ones and the one that is chosen. The rest are in the Filters.
+  const shownChips = props.commodities.filter(
+    (c, index) => index < SHOWN_CHIPS || c.id === props.commodityId,
+  );
   const chip = (active: boolean) =>
-    `min-h-11 shrink-0 rounded-full border px-4 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
+    `min-h-11 rounded-full border px-4 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
       active
         ? 'border-primary-600 bg-primary-600 text-white'
         : 'border-line bg-surface text-ink hover:bg-primary-50'
@@ -47,32 +55,34 @@ export function FilterBar(props: FilterBarProps) {
 
   return (
     <>
-      <div className="mt-3 flex items-center gap-2">
-        <div
-          role="group"
-          aria-label={t('marketplace.commodity')}
-          className="flex min-w-0 flex-1 gap-2 overflow-x-auto py-1"
+      <div
+        role="group"
+        aria-label={t('marketplace.commodity')}
+        className="mt-3 flex flex-wrap gap-2"
+      >
+        <button
+          type="button"
+          aria-pressed={props.commodityId === ''}
+          onClick={() => props.onChooseCommodity('')}
+          className={chip(props.commodityId === '')}
         >
+          {t('marketplace.all')}
+        </button>
+        {shownChips.map((c) => (
           <button
+            key={c.id}
             type="button"
-            aria-pressed={props.commodityId === ''}
-            onClick={() => props.onChooseCommodity('')}
-            className={chip(props.commodityId === '')}
+            aria-pressed={props.commodityId === c.id}
+            onClick={() => props.onChooseCommodity(c.id)}
+            className={chip(props.commodityId === c.id)}
           >
-            {t('marketplace.all')}
+            {text.name(c)}
           </button>
-          {props.commodities.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              aria-pressed={props.commodityId === c.id}
-              onClick={() => props.onChooseCommodity(c.id)}
-              className={chip(props.commodityId === c.id)}
-            >
-              {text.name(c)}
-            </button>
-          ))}
-        </div>
+        ))}
+      </div>
+      {/* The count is on the left and the Filters button on its own on the right, away from the chips. */}
+      <div className="mt-3 flex min-h-11 items-center justify-between gap-3">
+        <div className="min-w-0 text-sm text-muted">{props.summary}</div>
         <button
           type="button"
           aria-haspopup="dialog"

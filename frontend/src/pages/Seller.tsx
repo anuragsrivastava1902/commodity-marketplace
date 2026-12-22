@@ -207,7 +207,7 @@ export function Seller() {
       {shown.length > 0 && (
         <ul className="mt-2 space-y-3">
           {shown.map((listing) => (
-            <MarketCard key={listing.id} listing={listing} />
+            <MarketCard key={listing.id} listing={listing} showSeller={false} />
           ))}
         </ul>
       )}

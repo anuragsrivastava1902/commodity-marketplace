@@ -362,6 +362,30 @@ The owner looks at Part 1 on a phone (English and Hindi), and says what to chang
 
 ---
 
+## UI-S13 — The Marketplace page (browse)
+
+**Status:** Done in code, NOT checked in a real browser  
+**Depends on:** UI-S12. Asked by the owner after looking at the page on a phone.
+
+**Story:** As a buyer or a seller in a village, I want the browse page to be calm and easy to read, so I find what I need without scrolling sideways.
+
+**Decisions made with the owner:**
+
+1. The tabs are a grey pill with the open one in white, and new simple names: **Goods for sale** | **Buyers want** (Hindi: बिक्री का माल | ख़रीदार चाहते हैं).
+2. **Commodity chips:** All, the first three commodities, and the commodity that is chosen. They wrap (no sideways scroll). All others are in **Filters**. The Filters button is on its own on the right, with the count on the left.
+3. The seller (or buyer) name in the card foot is **plain text**, not a link. The seller page opens from the listing page.
+4. The same card for both tabs.
+
+**What the card shows:** icon and name, the price in green with the full unit name (`₹65 / Litre`), the amount as plain text (`25 Litre available`; for a requirement `500 Litre · Daily`), at most two quality chips (the rest are on the details page), the place, one line `Until 31 Dec`, and a foot with the seller or buyer on the left and **View details →** (a text, no green bar) on the right. The whole card is one link. On a seller's own page the seller name is not repeated.
+
+**Count:** `2 listings` or `2 requirements` (the total). Not "nearby": we do not filter by distance.
+
+**Not taken:** "popular" commodities (we have no data; later it can be by number of open listings), a comma in prices (`₹1,000`; the other pages have none), hex colours, `rounded-2xl`, the press animation.
+
+**Done when:** tests for the tabs, the chips, the count, the card (both tabs) and the seller page pass; the owner has looked at it on a phone (English and Hindi).
+
+---
+
 ## Older idea list (for My listings)
 
 Kept from the first layout suggestion. Only the look is part of this step.

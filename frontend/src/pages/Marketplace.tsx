@@ -24,7 +24,7 @@ type Result =
   | { key: string; status: 'ok'; listings: Listing[]; total: number }
   | { key: string; status: 'error'; error: unknown };
 
-// The "Available supply" tab: open listings of everybody, for anyone (no login). The filters live
+// The "Goods for sale" tab: open listings of everybody, for anyone (no login). The filters live
 // in the address (?commodity=...&place=...), so a refresh and the back button keep them.
 function SupplyList() {
   const { t } = useTranslation();
@@ -167,6 +167,7 @@ function SupplyList() {
         commodityId={commodityId}
         onChooseCommodity={chooseCommodity}
         count={activeCount}
+        summary={shown.length > 0 ? t('marketplace.countListings', { total }) : undefined}
         draftCommodityId={draft.commodity}
         onDraftCommodity={(id) => {
           setDraft((old) => ({ ...old, commodity: id, minPrice: '', maxPrice: '' }));
@@ -247,9 +248,6 @@ function SupplyList() {
 
       {shown.length > 0 && (
         <>
-          <p className="mt-3 text-sm text-muted">
-            {t('marketplace.showing', { shown: shown.length, total })}
-          </p>
           <ul className="mt-2 space-y-3">
             {shown.map((listing) => (
               <MarketCard key={listing.id} listing={listing} />
@@ -312,7 +310,7 @@ export function Marketplace() {
         role="tablist"
         aria-label={t('marketplace.tabsLabel')}
         onKeyDown={onKeyDown}
-        className="flex gap-2"
+        className="flex gap-1 rounded-full bg-line p-1"
       >
         {TABS.map((name) => (
           <button
@@ -324,10 +322,8 @@ export function Marketplace() {
             aria-controls="market-panel"
             tabIndex={tab === name ? 0 : -1}
             onClick={() => choose(name)}
-            className={`min-h-11 flex-1 rounded-lg border px-3 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
-              tab === name
-                ? 'border-primary-600 bg-primary-600 text-white'
-                : 'border-line bg-surface text-primary-700'
+            className={`min-h-11 flex-1 rounded-full px-3 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
+              tab === name ? 'bg-surface text-ink shadow-card' : 'text-muted'
             }`}
           >
             {t(`marketplace.tabs.${name}`)}

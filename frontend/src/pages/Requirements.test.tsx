@@ -341,12 +341,12 @@ afterEach(async () => {
 // ---------------------------------------------------------------- P2.6-S1: the tabs and the list
 
 describe('the marketplace tabs (P2.6-S1)', () => {
-  it('opens on Available supply, with two real tabs', async () => {
+  it('opens on Goods for sale, with two real tabs', async () => {
     fakeServer({ loggedIn: false });
     renderApp('/marketplace');
 
     const tabs = await screen.findAllByRole('tab');
-    expect(tabs.map((t) => t.textContent)).toEqual(['Available supply', 'Buyer requirements']);
+    expect(tabs.map((t) => t.textContent)).toEqual(['Goods for sale', 'Buyers want']);
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
     expect(tabs[1]).toHaveAttribute('aria-selected', 'false');
     expect(screen.getByRole('tabpanel')).toBeInTheDocument();
@@ -356,10 +356,10 @@ describe('the marketplace tabs (P2.6-S1)', () => {
   it('the Buyer requirements tab shows the cards and the rule, and keeps the tab in the address', async () => {
     const { fake } = fakeServer({ loggedIn: false, requirements: [makeReq('r1'), makeReq('r2')] });
     renderApp('/marketplace');
-    await userEvent.click(await screen.findByRole('tab', { name: 'Buyer requirements' }));
+    await userEvent.click(await screen.findByRole('tab', { name: 'Buyers want' }));
 
     expect(await cards()).toHaveLength(2);
-    expect(screen.getByRole('tab', { name: 'Buyer requirements' })).toHaveAttribute(
+    expect(screen.getByRole('tab', { name: 'Buyers want' })).toHaveAttribute(
       'aria-selected',
       'true',
     );
@@ -378,7 +378,7 @@ describe('the marketplace tabs (P2.6-S1)', () => {
     renderApp('/marketplace?type=requirements');
 
     expect(await cards()).toHaveLength(1);
-    expect(screen.getByRole('tab', { name: 'Buyer requirements' })).toHaveAttribute(
+    expect(screen.getByRole('tab', { name: 'Buyers want' })).toHaveAttribute(
       'aria-selected',
       'true',
     );
@@ -387,18 +387,18 @@ describe('the marketplace tabs (P2.6-S1)', () => {
   it('the arrow keys move between the tabs', async () => {
     fakeServer({ loggedIn: false, requirements: [makeReq('r1')] });
     renderApp('/marketplace');
-    const supply = await screen.findByRole('tab', { name: 'Available supply' });
+    const supply = await screen.findByRole('tab', { name: 'Goods for sale' });
     supply.focus();
 
     await userEvent.keyboard('{ArrowRight}');
 
-    const demand = screen.getByRole('tab', { name: 'Buyer requirements' });
+    const demand = screen.getByRole('tab', { name: 'Buyers want' });
     expect(demand).toHaveAttribute('aria-selected', 'true');
     expect(demand).toHaveFocus();
     expect(demand).toHaveAttribute('tabindex', '0');
     expect(supply).toHaveAttribute('tabindex', '-1');
     await userEvent.keyboard('{ArrowLeft}');
-    expect(screen.getByRole('tab', { name: 'Available supply' })).toHaveAttribute(
+    expect(screen.getByRole('tab', { name: 'Goods for sale' })).toHaveAttribute(
       'aria-selected',
       'true',
     );
@@ -411,8 +411,8 @@ describe('the marketplace tabs (P2.6-S1)', () => {
     await waitFor(() => expect(chip('Milk')).toHaveAttribute('aria-pressed', 'true'));
     expect(screen.getByRole('button', { name: 'Filters (2)' })).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('tab', { name: 'Available supply' }));
-    await userEvent.click(screen.getByRole('tab', { name: 'Buyer requirements' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Goods for sale' }));
+    await userEvent.click(screen.getByRole('tab', { name: 'Buyers want' }));
 
     await cards();
     expect(chip('All')).toHaveAttribute('aria-pressed', 'true');
@@ -443,21 +443,18 @@ describe('the requirement card and the filters (P2.6-S1)', () => {
     const [card] = await cards();
 
     expect(within(card).getByRole('heading', { name: 'Milk' })).toBeInTheDocument();
-    expect(card).toHaveTextContent('Needs 500 L · Daily');
-    expect(card).toHaveTextContent('₹55 / L');
+    expect(card).toHaveTextContent('500 Litre · Daily');
+    expect(card).toHaveTextContent('₹55 / Litre');
+    // At most two quality chips, no "+ n more".
     expect(card).toHaveTextContent('Fat %: at least 6.5 %');
     expect(card).toHaveTextContent('SNF %: at most 9 %');
-    expect(card).toHaveTextContent('Protein: from 2 to 4 %');
-    expect(card).not.toHaveTextContent('Water');
-    expect(card).toHaveTextContent('+ 1 more');
+    expect(card).not.toHaveTextContent('Protein');
+    expect(card).not.toHaveTextContent('more');
     expect(card).toHaveTextContent('Ayodhya');
-    expect(card).toHaveTextContent('Valid until');
-    expect(card).toHaveTextContent('Buyer: Gupta Dairy');
+    expect(card).toHaveTextContent('Until ');
+    expect(card).toHaveTextContent('Gupta Dairy');
     expect(card).not.toHaveTextContent(PHONE);
-    expect(within(card).getByRole('link', { name: /View details/ })).toHaveAttribute(
-      'href',
-      '/marketplace/requirements/r1',
-    );
+    expect(within(card).getByRole('link')).toHaveAttribute('href', '/marketplace/requirements/r1');
   });
 
   it('a choice need shows the accepted options', async () => {
@@ -588,7 +585,7 @@ describe('the requirement card and the filters (P2.6-S1)', () => {
     renderApp('/marketplace?type=requirements');
     const [card] = await cards();
 
-    expect(screen.getByRole('tab', { name: 'खरीदारों की ज़रूरतें' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'ख़रीदार चाहते हैं' })).toBeInTheDocument();
     expect(card).toHaveTextContent('रोज़');
     expect(card).toHaveTextContent('दूध');
     expect(screen.getAllByTestId('not-an-order')[0]).toHaveTextContent('ऑर्डर नहीं');

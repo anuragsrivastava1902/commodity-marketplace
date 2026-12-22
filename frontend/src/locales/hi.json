@@ -102,8 +102,8 @@
     },
     "tabsLabel": "आप क्या देखना चाहते हैं?",
     "tabs": {
-      "supply": "उपलब्ध माल",
-      "requirements": "खरीदारों की ज़रूरतें"
+      "supply": "बिक्री का माल",
+      "requirements": "ख़रीदार चाहते हैं"
     },
     "all": "सभी",
     "filters": "फ़िल्टर",
@@ -111,7 +111,10 @@
     "showResults": "नतीजे दिखाएँ",
     "stopAnyLevel": "किसी भी स्तर पर रुकें",
     "priceTag": "₹{{price}} / {{unit}}",
-    "viewDetails": "पूरा विवरण"
+    "viewDetails": "पूरा विवरण",
+    "until": "{{date}} तक",
+    "countListings": "{{total}} माल",
+    "countRequirements": "{{total}} ज़रूरतें"
   },
   "login": {
     "title": "लॉग इन",

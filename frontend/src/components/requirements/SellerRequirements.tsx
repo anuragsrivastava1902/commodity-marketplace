@@ -70,7 +70,7 @@ export function BusinessRequirements({ businessId }: { businessId: string }) {
       </h2>
       <ul className="mt-2 space-y-3">
         {items.map((r) => (
-          <RequirementCard key={r.id} requirement={r} />
+          <RequirementCard key={r.id} requirement={r} showBuyer={false} />
         ))}
       </ul>
       {items.length < total && (

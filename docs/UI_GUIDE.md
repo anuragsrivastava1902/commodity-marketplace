@@ -117,3 +117,8 @@ A long form is split into **small cards** (for example What are you selling? / W
 
 - The top card is a profile header (round avatar with the first letter, name, mobile number) with an **Edit** button. The name box, Save and Cancel open only after Edit.
 - The links are rows of one card (icon, name, one short help line, chevron). Admin rows are in the same card. Log out is a separate button below. The bottom menu stays.
+
+## Marketplace (browse)
+
+- The tabs are a grey pill (Goods for sale | Buyers want). The chips are All, the first three commodities and the chosen one; they wrap, there is no sideways scroll. The Filters button is on the right of the count line.
+- A card is one link: icon, name, price, the amount as plain text, at most two quality chips, the place, one date line, and a foot with the seller (plain text) and "View details →".
