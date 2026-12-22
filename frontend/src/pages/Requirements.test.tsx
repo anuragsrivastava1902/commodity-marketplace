@@ -295,6 +295,12 @@ const cards = () => main().findAllByRole('listitem');
 const calls = (fake: ReturnType<typeof fakeServer>['fake']) =>
   fake.mock.calls.map(([url]) => String(url));
 
+// The filters are in a bottom sheet (UI-S4): open it, change the boxes, press Show results.
+const openFilters = () => userEvent.click(screen.getByRole('button', { name: /^Filters/ }));
+const showResults = () =>
+  userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Show results' }));
+const chip = (name: string) => screen.getByRole('button', { name });
+
 async function chooseDistrict() {
   await waitFor(() => expect(box('State')).toBeEnabled());
   await userEvent.selectOptions(box('State'), 'Uttar Pradesh');
@@ -396,13 +402,15 @@ describe('the marketplace tabs (P2.6-S1)', () => {
     const { listQueries } = fakeServer({ loggedIn: false, requirements: [makeReq('r1')] });
     renderApp('/marketplace?type=requirements&commodity=milk&frequency=DAILY');
     await cards();
-    expect(box('Commodity')).toHaveValue('milk');
+    await waitFor(() => expect(chip('Milk')).toHaveAttribute('aria-pressed', 'true'));
+    expect(screen.getByRole('button', { name: 'Filters (2)' })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('tab', { name: 'Available supply' }));
     await userEvent.click(screen.getByRole('tab', { name: 'Buyer requirements' }));
 
     await cards();
-    expect(box('Commodity')).toHaveValue('');
+    expect(chip('All')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument();
     expect(listQueries.at(-1)?.get('commodityId')).toBeNull();
   });
 });
@@ -430,7 +438,7 @@ describe('the requirement card and the filters (P2.6-S1)', () => {
 
     expect(within(card).getByRole('heading', { name: 'Milk' })).toBeInTheDocument();
     expect(card).toHaveTextContent('Needs 500 L · Daily');
-    expect(card).toHaveTextContent('Expected price ₹55 per L');
+    expect(card).toHaveTextContent('₹55 / L');
     expect(card).toHaveTextContent('Fat %: at least 6.5 %');
     expect(card).toHaveTextContent('SNF %: at most 9 %');
     expect(card).toHaveTextContent('Protein: from 2 to 4 %');
@@ -440,7 +448,7 @@ describe('the requirement card and the filters (P2.6-S1)', () => {
     expect(card).toHaveTextContent('Valid until');
     expect(card).toHaveTextContent('Buyer: Gupta Dairy');
     expect(card).not.toHaveTextContent(PHONE);
-    expect(within(card).getByRole('link', { name: /View/ })).toHaveAttribute(
+    expect(within(card).getByRole('link', { name: /View details/ })).toHaveAttribute(
       'href',
       '/marketplace/requirements/r1',
     );
@@ -478,23 +486,29 @@ describe('the requirement card and the filters (P2.6-S1)', () => {
     });
     renderApp('/marketplace?type=requirements');
     expect(await cards()).toHaveLength(3);
-    // The quantity box only appears after a commodity is chosen.
-    expect(screen.queryByLabelText('At least this quantity')).not.toBeInTheDocument();
+    await waitFor(() => expect(chip('Milk')).toBeInTheDocument());
 
-    await userEvent.selectOptions(box('Commodity'), 'Milk');
+    // A chip chooses the commodity at once.
+    await userEvent.click(chip('Milk'));
     await waitFor(async () => expect(await cards()).toHaveLength(2));
-    await userEvent.selectOptions(box('How often'), 'Weekly');
-    await waitFor(async () => expect(await cards()).toHaveLength(1));
-    await userEvent.selectOptions(box('How often'), 'Any');
-    await type('At least this quantity', '100');
-    await userEvent.tab();
-    await waitFor(async () => expect(await cards()).toHaveLength(1));
-    expect(listQueries.at(-1)?.get('minQuantity')).toBe('100');
-    expect(listQueries.at(-1)?.get('commodityId')).toBe('milk');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    await openFilters();
+    await userEvent.selectOptions(box('How often'), 'Weekly');
+    await type('At least this quantity', '10');
+    await showResults();
+    await waitFor(async () => expect(await cards()).toHaveLength(1));
+    expect(listQueries.at(-1)?.get('frequency')).toBe('WEEKLY');
+    expect(listQueries.at(-1)?.get('minQuantity')).toBe('10');
+    expect(listQueries.at(-1)?.get('commodityId')).toBe('milk');
+    expect(screen.getByRole('button', { name: 'Filters (3)' })).toBeInTheDocument();
+
+    await openFilters();
+    await userEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Clear filters' }),
+    );
     await waitFor(async () => expect(await cards()).toHaveLength(3));
-    expect(screen.queryByLabelText('At least this quantity')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument();
   });
 
   it('filters by place', async () => {
@@ -502,21 +516,25 @@ describe('the requirement card and the filters (P2.6-S1)', () => {
     renderApp('/marketplace?type=requirements');
     await cards();
 
+    await openFilters();
     await chooseDistrict();
+    await showResults();
 
     await waitFor(() => expect(listQueries.at(-1)?.get('locationId')).toBe('ayodhya'));
   });
 
-  it('a wrong quantity is not sent and shows a message', async () => {
+  it('a wrong quantity is not sent and shows a message, and the sheet stays open', async () => {
     const { listQueries } = fakeServer({ requirements: [makeReq('r1')] });
     renderApp('/marketplace?type=requirements&commodity=milk');
     await cards();
     const before = listQueries.length;
 
+    await openFilters();
     await type('At least this quantity', 'abc');
-    await userEvent.tab();
+    await showResults();
 
     expect(await screen.findByText(/Type a quantity in numbers/)).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(listQueries.length).toBe(before);
   });
 
@@ -526,7 +544,8 @@ describe('the requirement card and the filters (P2.6-S1)', () => {
     expect(await screen.findByText('No requirements found')).toBeInTheDocument();
     expect(screen.getByText(/No buyer has posted a requirement yet/)).toBeInTheDocument();
 
-    await userEvent.selectOptions(box('Commodity'), 'Wheat');
+    await waitFor(() => expect(chip('Wheat')).toBeInTheDocument());
+    await userEvent.click(chip('Wheat'));
     expect(await screen.findByText(/Try another commodity or place/)).toBeInTheDocument();
   });
 
@@ -903,7 +922,8 @@ describe('my requirements (P2.6-S3)', () => {
     expect(items[1]).toHaveTextContent('Paused');
     expect(items[0]).not.toHaveTextContent(PHONE);
     expect(screen.getByRole('link', { name: 'Post a requirement' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'My listings' })).toHaveAttribute('href', '/listings');
+    // The Sell tabs: Listings | Requirements.
+    expect(screen.getByRole('link', { name: 'Listings' })).toHaveAttribute('href', '/listings');
   });
 
   it('Closed shows closed and expired ones and keeps the tab in the address', async () => {

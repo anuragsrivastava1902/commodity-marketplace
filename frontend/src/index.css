@@ -2,23 +2,33 @@
 
 /* A short list of design choices. Use these names in the screens, for example `bg-primary-600`. */
 @theme {
-  /* Main colour: a calm green (farming, milk) */
-  --color-primary-50: #f0f9f1;
-  --color-primary-100: #d9f0dc;
-  --color-primary-600: #2f7d3b;
-  --color-primary-700: #25652f;
+  /* Main colour: a deep forest green (farming, milk). `primary-600` is for main buttons, the
+     active tab and the price. `primary-700` is the darker green for text and hover. */
+  --color-primary-50: #f0fdf4;
+  --color-primary-100: #dcfce7;
+  --color-primary-600: #15803d;
+  --color-primary-700: #1b5e20;
+
+  /* Warm amber: small tags and highlights only (use dark text on it, never amber text). */
+  --color-accent: #d97706;
+  --color-accent-soft: #fef3c7;
+  --color-accent-ink: #92400e;
 
   /* Messages */
-  --color-success: #1f7a3a;
+  --color-success: #15803d;
   --color-warning: #b45309;
   --color-danger: #b91c1c;
 
   /* Text and background */
-  --color-ink: #1f2937;
+  --color-ink: #111827;
   --color-muted: #4b5563;
+  --color-subtle: #6b7280;
   --color-surface: #ffffff;
-  --color-page: #f7f8f5;
-  --color-line: #d7dbd2;
+  --color-page: #f8f9fa;
+  /* The thin border of a card. */
+  --color-line: #e5e7eb;
+  /* The border of a box the person types in or taps (at least 3:1 on white). */
+  --color-edge: #8b929d;
 
   /* Fonts that are already on the phone or computer (no downloads).
      "Noto Sans Devanagari" and the system fonts show Hindi text. */
@@ -26,6 +36,7 @@
     system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
 
   --radius-card: 0.75rem;
+  --shadow-card: 0 1px 2px rgb(17 24 39 / 0.06);
 }
 
 @layer base {

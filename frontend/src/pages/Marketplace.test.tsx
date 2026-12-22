@@ -202,6 +202,18 @@ function fakeServer(options: Options = {}) {
 const box = (name: string) => screen.getByRole('combobox', { name });
 const cards = () => within(screen.getByRole('main')).findAllByRole('listitem');
 
+// The filters are in a bottom sheet: open it, change the boxes, then press Show results.
+const openFilters = () => userEvent.click(screen.getByRole('button', { name: /^(Filters|फ़िल्टर)/ }));
+const showResults = () =>
+  userEvent.click(
+    within(screen.getByRole('dialog')).getByRole('button', { name: /Show results|नतीजे दिखाएँ/ }),
+  );
+const clearFilters = () =>
+  userEvent.click(
+    within(screen.getByRole('dialog')).getByRole('button', { name: 'Clear filters' }),
+  );
+const chip = (name: string) => screen.getByRole('button', { name });
+
 async function chooseVillage() {
   await waitFor(() => expect(box('State')).toBeEnabled());
   await userEvent.selectOptions(box('State'), 'Uttar Pradesh');
@@ -232,15 +244,20 @@ describe('Marketplace list (S4)', () => {
     const found = await cards();
     expect(found).toHaveLength(2);
     expect(within(found[0]).getByRole('heading', { name: 'Milk' })).toBeInTheDocument();
-    expect(within(found[0]).getByText(/20 L available · ₹52.5 per L/)).toBeInTheDocument();
+    expect(within(found[0]).getByText('₹52.5 / L')).toBeInTheDocument();
+    expect(within(found[0]).getByText('20 L available')).toBeInTheDocument();
     expect(within(found[0]).getByText('Fat %: 4.5 %')).toBeInTheDocument();
     expect(within(found[0]).getByText('Amhata, Rudauli, Ayodhya')).toBeInTheDocument();
-    expect(within(found[0]).getByText('Seller: Shree Ram Dairy')).toBeInTheDocument();
-    expect(within(found[0]).getByRole('link', { name: 'View Milk' })).toHaveAttribute(
+    expect(within(found[0]).getByRole('link', { name: 'Seller: Shree Ram Dairy' })).toHaveAttribute(
+      'href',
+      '/sellers/org1',
+    );
+    expect(within(found[0]).getByRole('link', { name: /View details/ })).toHaveAttribute(
       'href',
       '/marketplace/l1',
     );
-    expect(within(found[1]).getByText(/3 q available · ₹2100 per q/)).toBeInTheDocument();
+    expect(within(found[1]).getByText('₹2100 / q')).toBeInTheDocument();
+    expect(within(found[1]).getByText('3 q available')).toBeInTheDocument();
     expect(screen.getByText('Showing 2 of 2')).toBeInTheDocument();
     expect(server.calls.some((c) => c.includes('/auth/'))).toBe(false);
   });
@@ -269,13 +286,13 @@ describe('Marketplace list (S4)', () => {
     renderApp('/marketplace');
 
     const card = (await cards())[0];
-    expect(
-      within(card).getByText(/Fat %: 4.5 % · SNF %: 8.5 % · Water %: 1 % · \+ 1 more/),
-    ).toBeInTheDocument();
+    for (const shown of ['Fat %: 4.5 %', 'SNF %: 8.5 %', 'Water %: 1 %', '+ 1 more']) {
+      expect(within(card).getByText(shown)).toBeInTheDocument();
+    }
     expect(within(card).queryByText(/Protein/)).not.toBeInTheDocument();
   });
 
-  it('filters by commodity and keeps the filter in the address', async () => {
+  it('a commodity chip chooses the commodity at once and keeps it in the address', async () => {
     const server = fakeServer({
       listings: [
         makeListing('l1'),
@@ -286,14 +303,68 @@ describe('Marketplace list (S4)', () => {
     });
     renderApp('/marketplace');
     await cards();
-    await waitFor(() => expect(within(box('Commodity')).getAllByRole('option')).toHaveLength(3));
+    // The chips are the real commodities of the server, after "All".
+    await waitFor(() => expect(chip('Wheat')).toBeInTheDocument());
+    expect(chip('All')).toHaveAttribute('aria-pressed', 'true');
+    expect(chip('Milk')).toHaveAttribute('aria-pressed', 'false');
 
-    await userEvent.selectOptions(box('Commodity'), 'Wheat');
+    await userEvent.click(chip('Wheat'));
 
     await waitFor(async () => expect(await cards()).toHaveLength(1));
     expect(server.marketQueries.at(-1)?.get('commodityId')).toBe('wheat');
-    expect(box('Commodity')).toHaveValue('wheat');
-    expect(screen.getByRole('button', { name: 'Clear filters' })).toBeInTheDocument();
+    expect(chip('Wheat')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Filters (1)' })).toBeInTheDocument();
+
+    await userEvent.click(chip('All'));
+    await waitFor(() => expect(server.marketQueries.at(-1)?.get('commodityId')).toBeNull());
+    expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument();
+  });
+
+  it('the sheet changes nothing until Show results, and closing it changes nothing', async () => {
+    const server = fakeServer({ listings: [makeListing('l1')] });
+    renderApp('/marketplace');
+    await cards();
+    await waitFor(() => expect(chip('Wheat')).toBeInTheDocument());
+    const before = server.marketQueries.length;
+
+    await openFilters();
+    expect(screen.getByRole('dialog', { name: 'Filters' })).toBeInTheDocument();
+    await userEvent.selectOptions(box('Commodity'), 'Wheat');
+    expect(server.marketQueries).toHaveLength(before);
+    await userEvent.keyboard('{Escape}');
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(server.marketQueries).toHaveLength(before);
+    expect(chip('All')).toHaveAttribute('aria-pressed', 'true');
+
+    // Opening it again starts from what is applied, not from the unapplied choice.
+    await openFilters();
+    expect(box('Commodity')).toHaveValue('');
+  });
+
+  it('the sheet applies commodity and place with Show results, and shows the count', async () => {
+    const server = fakeServer({
+      listings: [
+        makeListing('l1'),
+        makeListing('l2', {
+          commodity: { id: 'wheat', code: 'WHEAT', name: 'Wheat', nameHi: null },
+        }),
+      ],
+    });
+    renderApp('/marketplace');
+    await cards();
+    await waitFor(() => expect(chip('Wheat')).toBeInTheDocument());
+
+    await openFilters();
+    expect(screen.getByText('Stop at any level')).toBeInTheDocument();
+    await userEvent.selectOptions(box('Commodity'), 'Wheat');
+    await chooseVillage();
+    await showResults();
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() => expect(server.marketQueries.at(-1)?.get('commodityId')).toBe('wheat'));
+    expect(server.marketQueries.at(-1)?.get('locationId')).toBe('ayodhya');
+    expect(screen.getByRole('button', { name: 'Filters (2)' })).toBeInTheDocument();
   });
 
   it('filters by place (the deepest chosen place is sent) and by both together', async () => {
@@ -309,11 +380,13 @@ describe('Marketplace list (S4)', () => {
     });
     renderApp('/marketplace');
     await cards();
-    await waitFor(() => expect(within(box('Commodity')).getAllByRole('option')).toHaveLength(3));
+    await waitFor(() => expect(chip('Milk')).toBeInTheDocument());
 
+    await openFilters();
     await chooseVillage();
+    await showResults();
     await waitFor(() => expect(server.marketQueries.at(-1)?.get('locationId')).toBe('ayodhya'));
-    await userEvent.selectOptions(box('Commodity'), 'Milk');
+    await userEvent.click(chip('Milk'));
     await waitFor(() => expect(server.marketQueries.at(-1)?.get('commodityId')).toBe('milk'));
 
     expect(server.marketQueries.at(-1)?.get('locationId')).toBe('ayodhya');
@@ -334,32 +407,58 @@ describe('Marketplace list (S4)', () => {
     await waitFor(() => expect(server.marketQueries.length).toBeGreaterThan(0));
     expect(server.marketQueries[0].get('commodityId')).toBe('wheat');
     expect(server.marketQueries[0].get('locationId')).toBe('amhata');
-    // The boxes are filled from the address.
+    // The chip and the count follow the address, and the sheet is filled from it.
+    await waitFor(() => expect(chip('Wheat')).toHaveAttribute('aria-pressed', 'true'));
+    expect(screen.getByRole('button', { name: 'Filters (2)' })).toBeInTheDocument();
+    await openFilters();
     await waitFor(() => expect(box('Village')).toHaveValue('amhata'));
-    await waitFor(() => expect(box('Commodity')).toHaveValue('wheat'));
+    expect(box('Commodity')).toHaveValue('wheat');
   });
 
-  it('Clear filters removes both filters and asks for all listings again', async () => {
+  it('Clear filters (in the sheet) removes both filters, closes the sheet and asks again', async () => {
     const server = fakeServer({ listings: [makeListing('l1')] });
     renderApp('/marketplace?commodity=milk&place=ayodhya');
     await cards();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    await openFilters();
+    await clearFilters();
 
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await waitFor(() => {
       const last = server.marketQueries.at(-1)!;
       expect(last.get('commodityId')).toBeNull();
       expect(last.get('locationId')).toBeNull();
     });
-    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument();
   });
 
-  it('has no Clear filters button when no filter is chosen', async () => {
+  it('the card has an icon, a green price and a View details button of at least 48px', async () => {
+    fakeServer({ listings: [makeListing('l1')] });
+    renderApp('/marketplace');
+
+    const card = (await cards())[0];
+    expect(card.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(card).getByText('₹52.5 / L')).toHaveClass('text-primary-600');
+    expect(within(card).getByRole('link', { name: /View details/ })).toHaveClass(
+      'min-h-12',
+      'w-full',
+    );
+    // No phone on the card.
+    expect(card.querySelector('a[href^="tel:"]')).toBeNull();
+  });
+
+  it('there is no filter form before the list: only the chips and one Filters button', async () => {
     fakeServer({ listings: [makeListing('l1')] });
     renderApp('/marketplace');
     await cards();
 
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument();
+    // The page title and the help text are gone (the title stays for screen readers).
+    expect(screen.getByRole('heading', { level: 1, name: 'Marketplace' })).toHaveClass('sr-only');
+    expect(screen.queryByText(/Open listings from sellers/)).not.toBeInTheDocument();
   });
 
   it('Show more adds the next page below the first one', async () => {
@@ -414,6 +513,8 @@ describe('Marketplace list (S4)', () => {
     renderApp('/marketplace');
 
     expect(await cards()).toHaveLength(1);
+    expect(chip('All')).toBeInTheDocument();
+    await openFilters();
     expect(within(box('Commodity')).getAllByRole('option')).toHaveLength(1);
   });
 
@@ -435,6 +536,10 @@ describe('Marketplace list (S4)', () => {
     expect(within(card).getByText('अमहटा, Rudauli, अयोध्या')).toBeInTheDocument();
     expect(within(card).getByText(/20 लीटर|20 L उपलब्ध/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'बाज़ार', level: 1 })).toBeInTheDocument();
+    expect(chip('सभी')).toBeInTheDocument();
+    await waitFor(() => expect(chip('दूध')).toBeInTheDocument());
+    await openFilters();
+    expect(screen.getByRole('dialog', { name: 'फ़िल्टर' })).toBeInTheDocument();
     expect(within(box('वस्तु')).getByRole('option', { name: 'दूध' })).toBeInTheDocument();
   });
 });
@@ -579,7 +684,7 @@ describe('Marketplace listing page (S5)', () => {
   it('Back to the marketplace keeps the filters the person came with', async () => {
     fakeServer({ listings: [makeListing('l1')] });
     renderApp('/marketplace?commodity=milk');
-    await userEvent.click(await screen.findByRole('link', { name: 'View Milk' }));
+    await userEvent.click(await screen.findByRole('link', { name: /View details/ }));
 
     const back = await screen.findByRole('link', { name: 'Back to the marketplace' });
     expect(back).toHaveAttribute('href', '/marketplace?commodity=milk');
@@ -600,7 +705,7 @@ describe('Marketplace listing page (S5)', () => {
   });
 });
 
-describe('Price filter (P2.1-S2)', () => {
+describe('Price filter (P2.1-S2, in the sheet since UI-S4)', () => {
   const cheap = () => makeListing('cheap', { pricePerUnit: 40 });
   const middle = () => makeListing('middle', { pricePerUnit: 55 });
   const dear = () => makeListing('dear', { pricePerUnit: 90 });
@@ -608,9 +713,11 @@ describe('Price filter (P2.1-S2)', () => {
   const highest = () => screen.getByLabelText('Highest price');
   const lastQuery = (server: ReturnType<typeof fakeServer>) => server.marketQueries.at(-1)!;
 
+  // Opens the sheet with Milk already applied (from the address).
   async function openWithMilk(server = fakeServer({ listings: [cheap(), middle(), dear()] })) {
     renderApp('/marketplace?commodity=milk');
     await cards();
+    await openFilters();
     await screen.findByLabelText('Lowest price');
     return server;
   }
@@ -619,7 +726,8 @@ describe('Price filter (P2.1-S2)', () => {
     fakeServer({ listings: [cheap()] });
     renderApp('/marketplace');
     await cards();
-    await waitFor(() => expect(within(box('Commodity')).getAllByRole('option')).toHaveLength(3));
+    await waitFor(() => expect(chip('Milk')).toBeInTheDocument());
+    await openFilters();
     expect(screen.queryByLabelText('Lowest price')).not.toBeInTheDocument();
 
     await userEvent.selectOptions(box('Commodity'), 'Milk');
@@ -630,33 +738,22 @@ describe('Price filter (P2.1-S2)', () => {
     expect(lowest()).toHaveAttribute('inputmode', 'decimal');
   });
 
-  it('sends the prices when the person leaves the boxes, and keeps them in the address', async () => {
+  it('sends the prices with Show results, and keeps them in the address', async () => {
     const server = await openWithMilk();
 
     await userEvent.type(lowest(), '50');
-    await userEvent.tab();
-    // The focus moved to the other price box: nothing was sent yet.
-    expect(server.marketQueries.filter((q) => q.get('minPrice') !== null)).toHaveLength(0);
     await userEvent.type(highest(), '60');
-    await userEvent.tab();
+    // Nothing is sent until Show results.
+    expect(server.marketQueries.filter((q) => q.get('minPrice') !== null)).toHaveLength(0);
+    await showResults();
 
     await waitFor(async () => expect(await cards()).toHaveLength(1));
     expect(lastQuery(server).get('minPrice')).toBe('50');
     expect(lastQuery(server).get('maxPrice')).toBe('60');
     expect(lastQuery(server).get('page')).toBe('1');
-    expect(within((await cards())[0]).getByText(/₹55 per L/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Clear filters' })).toBeInTheDocument();
-  });
-
-  it('applies with the Enter key and keeps the focus in the box', async () => {
-    const server = await openWithMilk();
-
-    await userEvent.type(highest(), '60{Enter}');
-
-    await waitFor(() => expect(lastQuery(server).get('maxPrice')).toBe('60'));
-    expect(lowest()).toHaveValue('');
-    expect(highest()).toHaveValue('60');
-    expect(highest()).toHaveFocus();
+    expect(within((await cards())[0]).getByText('₹55 / L')).toBeInTheDocument();
+    // Commodity and the price range count as 2 filters.
+    expect(screen.getByRole('button', { name: 'Filters (2)' })).toBeInTheDocument();
   });
 
   it('reads the prices from the address when the page opens and fills the boxes', async () => {
@@ -666,22 +763,22 @@ describe('Price filter (P2.1-S2)', () => {
     await waitFor(() => expect(server.marketQueries.length).toBeGreaterThan(0));
     expect(server.marketQueries[0].get('minPrice')).toBe('50');
     expect(server.marketQueries[0].get('maxPrice')).toBe('60');
+    expect(await cards()).toHaveLength(1);
+    await openFilters();
     await waitFor(() => expect(lowest()).toHaveValue('50'));
     expect(highest()).toHaveValue('60');
-    expect(await cards()).toHaveLength(1);
   });
 
-  it('shows a message and does NOT ask the server when a price is not a number', async () => {
+  it('shows a message, keeps the sheet open and does NOT ask the server when a price is not a number', async () => {
     const server = await openWithMilk();
     const before = server.marketQueries.length;
 
-    await userEvent.type(lowest(), 'cheap{Enter}');
-
-    expect(await screen.findByText(/Type a price in numbers/)).toBeInTheDocument();
-    for (const wrong of ['-5', '1.234', '1,5']) {
+    for (const wrong of ['cheap', '-5', '1.234', '1,5']) {
       await userEvent.clear(lowest());
-      await userEvent.type(lowest(), `${wrong}{Enter}`);
+      await userEvent.type(lowest(), wrong);
+      await showResults();
       expect(screen.getByText(/Type a price in numbers/)).toBeInTheDocument();
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
     }
     expect(server.marketQueries).toHaveLength(before);
   });
@@ -691,7 +788,8 @@ describe('Price filter (P2.1-S2)', () => {
     const before = server.marketQueries.length;
 
     await userEvent.type(lowest(), '80');
-    await userEvent.type(highest(), '40{Enter}');
+    await userEvent.type(highest(), '40');
+    await showResults();
 
     expect(
       await screen.findByText('The lowest price must not be more than the highest price.'),
@@ -701,50 +799,54 @@ describe('Price filter (P2.1-S2)', () => {
 
   it('removes the message as soon as the person types again, and works after a fix', async () => {
     const server = await openWithMilk();
-    await userEvent.type(lowest(), 'x{Enter}');
+    await userEvent.type(lowest(), 'x');
+    await showResults();
     await screen.findByText(/Type a price in numbers/);
 
     await userEvent.clear(lowest());
     expect(screen.queryByText(/Type a price in numbers/)).not.toBeInTheDocument();
-    await userEvent.type(lowest(), '50{Enter}');
+    await userEvent.type(lowest(), '50');
+    await showResults();
 
     await waitFor(() => expect(lastQuery(server).get('minPrice')).toBe('50'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('removes a price when the box is emptied', async () => {
     const server = fakeServer({ listings: [cheap(), middle(), dear()] });
     renderApp('/marketplace?commodity=milk&minPrice=50');
     await cards();
+    await openFilters();
     await waitFor(() => expect(lowest()).toHaveValue('50'));
 
     await userEvent.clear(lowest());
-    await userEvent.type(highest(), '{Enter}');
-    await userEvent.tab();
+    await showResults();
 
     await waitFor(() => expect(lastQuery(server).get('minPrice')).toBeNull());
     expect(await cards()).toHaveLength(3);
   });
 
-  it('clears the prices when another commodity is chosen (the unit changed)', async () => {
+  it('a chip for another commodity clears the prices (the unit changed)', async () => {
     const server = fakeServer({ listings: [cheap(), middle()] });
     renderApp('/marketplace?commodity=milk&minPrice=50&maxPrice=60');
     await cards();
-    await waitFor(() => expect(lowest()).toHaveValue('50'));
+    await waitFor(() => expect(chip('Wheat')).toBeInTheDocument());
 
-    await userEvent.selectOptions(box('Commodity'), 'Wheat');
+    await userEvent.click(chip('Wheat'));
 
     await waitFor(() => expect(lastQuery(server).get('commodityId')).toBe('wheat'));
     expect(lastQuery(server).get('minPrice')).toBeNull();
     expect(lastQuery(server).get('maxPrice')).toBeNull();
-    await waitFor(() => expect(lowest()).toHaveValue(''));
+    expect(screen.getByRole('button', { name: 'Filters (1)' })).toBeInTheDocument();
   });
 
-  it('forgets a price that was typed but not applied when the commodity changes', async () => {
+  it('forgets a price that was typed in the sheet when the commodity there changes', async () => {
     fakeServer({ listings: [cheap()] });
     await openWithMilk();
     await userEvent.type(lowest(), '12');
 
     await userEvent.selectOptions(box('Commodity'), 'Wheat');
+    await userEvent.selectOptions(box('Commodity'), 'Milk');
 
     await waitFor(() => expect(lowest()).toHaveValue(''));
   });
@@ -754,11 +856,11 @@ describe('Price filter (P2.1-S2)', () => {
     renderApp('/marketplace?commodity=milk&minPrice=50');
     await cards();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    await openFilters();
+    await clearFilters();
 
     await waitFor(() => expect(lastQuery(server).get('minPrice')).toBeNull());
     expect(lastQuery(server).get('commodityId')).toBeNull();
-    expect(screen.queryByLabelText('Lowest price')).not.toBeInTheDocument();
   });
 
   it('ignores a wrong price typed into the address, and a price with no commodity', async () => {
@@ -776,6 +878,7 @@ describe('Price filter (P2.1-S2)', () => {
     await cards();
 
     expect(server.marketQueries.every((q) => q.get('minPrice') === null)).toBe(true);
+    await openFilters();
     expect(screen.queryByLabelText('Lowest price')).not.toBeInTheDocument();
   });
 
@@ -806,7 +909,9 @@ describe('Price filter (P2.1-S2)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Show more' }));
     await waitFor(async () => expect(await cards()).toHaveLength(14));
 
-    await userEvent.type(lowest(), '10{Enter}');
+    await openFilters();
+    await userEvent.type(lowest(), '10');
+    await showResults();
 
     await waitFor(() => expect(lastQuery(server).get('minPrice')).toBe('10'));
     expect(lastQuery(server).get('page')).toBe('1');
@@ -817,10 +922,13 @@ describe('Price filter (P2.1-S2)', () => {
     fakeServer({ listings: [cheap()] });
     await i18n.changeLanguage('hi');
     renderApp('/marketplace?commodity=milk');
+    await cards();
+    await openFilters();
 
     expect(await screen.findByLabelText('सबसे कम कीमत')).toBeInTheDocument();
     expect(screen.getByLabelText('सबसे ज़्यादा कीमत')).toBeInTheDocument();
     expect(screen.getByText('एक L की कीमत')).toBeInTheDocument();
+    expect(screen.getByText('किसी भी स्तर पर रुकें')).toBeInTheDocument();
   });
 });
 

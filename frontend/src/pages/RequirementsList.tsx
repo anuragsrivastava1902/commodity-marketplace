@@ -9,9 +9,9 @@ import {
   type Frequency,
   type Requirement,
 } from '../api/requirements';
-import { LocationPicker } from '../components/form/LocationPicker';
 import { TextField } from '../components/form/TextField';
-import { NotAnOrder, useRequirementText } from '../components/requirements/requirementText';
+import { FILTER_SELECT_CLASS, FilterBar } from '../components/market/FilterBar';
+import { NotAnOrder } from '../components/requirements/requirementText';
 import { RequirementCard } from '../components/requirements/RequirementCard';
 import { Button } from '../components/ui/Button';
 import { ButtonLink } from '../components/ui/ButtonLink';
@@ -29,7 +29,6 @@ type Result =
 // The filters live in the address (?type=requirements&commodity=...).
 export function RequirementsList() {
   const { t } = useTranslation();
-  const text = useRequirementText();
   const [params, setParams] = useSearchParams();
   const commodityId = params.get('commodity') ?? '';
   const placeId = params.get('place') ?? '';
@@ -41,9 +40,6 @@ export function RequirementsList() {
   const rawQuantity = params.get('minQuantity') ?? '';
   const minQuantity = commodityId !== '' && QUANTITY.test(rawQuantity) ? rawQuantity : '';
   const filterKey = `${commodityId}|${placeId}|${frequency}|${minQuantity}`;
-
-  const [draft, setDraft] = useState<string | undefined>(undefined);
-  const [quantityError, setQuantityError] = useState(false);
 
   const [commodities, setCommodities] = useState<Commodity[]>([]);
   useEffect(() => {
@@ -99,87 +95,93 @@ export function RequirementsList() {
   const shown = result?.status === 'ok' && sameFilter ? result.items : [];
   const total = result?.status === 'ok' && sameFilter ? result.total : 0;
   const failed = current?.status === 'error' ? current.error : null;
-  const filtered = commodityId !== '' || placeId !== '' || frequency !== '';
-  const chosen = commodities.find((c) => c.id === commodityId);
-  const shownQuantity = draft ?? minQuantity;
+  const activeCount =
+    (commodityId ? 1 : 0) + (placeId ? 1 : 0) + (frequency ? 1 : 0) + (minQuantity !== '' ? 1 : 0);
+  const filtered = activeCount > 0;
 
-  function setFilter(name: 'commodity' | 'place' | 'frequency', value: string) {
+  // ---- the filter sheet: a draft that is applied with "Show results" ----
+  const [draft, setDraft] = useState({ commodity: '', place: '', frequency: '', quantity: '' });
+  const [quantityError, setQuantityError] = useState(false);
+  const draftCommodity = commodities.find((c) => c.id === draft.commodity);
+
+  // A chip chooses the commodity at once. A quantity is for ONE commodity, so it is dropped.
+  function chooseCommodity(id: string) {
     setParams(
       (old) => {
         const next = new URLSearchParams(old);
-        if (value) next.set(name, value);
-        else next.delete(name);
-        if (name === 'commodity') next.delete('minQuantity');
+        if (id) next.set('commodity', id);
+        else next.delete('commodity');
+        next.delete('minQuantity');
         return next;
       },
       { replace: true },
     );
-    if (name === 'commodity') {
-      setDraft(undefined);
-      setQuantityError(false);
-    }
   }
 
-  function applyQuantity() {
-    if (draft === undefined) return;
-    const value = draft.trim();
-    if (value !== '' && !QUANTITY.test(value)) {
+  function apply(): boolean {
+    const quantity = draftCommodity ? draft.quantity.trim() : '';
+    if (quantity !== '' && !QUANTITY.test(quantity)) {
       setQuantityError(true);
-      return;
+      return false;
     }
     setQuantityError(false);
-    setDraft(undefined);
     setParams(
       (old) => {
         const next = new URLSearchParams(old);
-        if (value) next.set('minQuantity', value);
-        else next.delete('minQuantity');
+        for (const [name, value] of [
+          ['commodity', draft.commodity],
+          ['place', draft.place],
+          ['frequency', draft.frequency],
+          ['minQuantity', quantity],
+        ] as const) {
+          if (value) next.set(name, value);
+          else next.delete(name);
+        }
         return next;
       },
       { replace: true },
     );
+    return true;
   }
-
-  const selectClass =
-    'mt-1 min-h-11 w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600';
 
   return (
     <>
-      <p className="mt-1 text-muted">{t('requirements.intro')}</p>
-      <NotAnOrder className="mt-1" />
-      <div className="mt-3">
-        <ButtonLink to="/requirements/new">{t('requirements.post')}</ButtonLink>
-      </div>
-
-      <Card className="mt-4 space-y-4">
-        <div>
-          <label htmlFor="req-commodity" className="block font-semibold">
-            {t('marketplace.commodity')}
-          </label>
-          <select
-            id="req-commodity"
-            value={commodities.some((c) => c.id === commodityId) ? commodityId : ''}
-            onChange={(event) => setFilter('commodity', event.target.value)}
-            className={selectClass}
-          >
-            <option value="">{t('marketplace.allCommodities')}</option>
-            {commodities.map((c) => (
-              <option key={c.id} value={c.id}>
-                {text.name(c)}
-              </option>
-            ))}
-          </select>
-        </div>
-
+      <FilterBar
+        commodities={commodities}
+        commodityId={commodityId}
+        onChooseCommodity={chooseCommodity}
+        count={activeCount}
+        draftCommodityId={draft.commodity}
+        onDraftCommodity={(id) => {
+          setDraft((old) => ({ ...old, commodity: id, quantity: '' }));
+          setQuantityError(false);
+        }}
+        draftPlaceId={draft.place}
+        onDraftPlace={(id) => setDraft((old) => ({ ...old, place: id }))}
+        onOpen={() => {
+          setDraft({
+            commodity: commodityId,
+            place: placeId,
+            frequency,
+            quantity: minQuantity,
+          });
+          setQuantityError(false);
+        }}
+        onApply={apply}
+        onClear={() => {
+          setParams({ type: 'requirements' }, { replace: true });
+          setQuantityError(false);
+        }}
+      >
         <div>
           <label htmlFor="req-frequency" className="block font-semibold">
             {t('requirements.frequencyLabel')}
           </label>
           <select
             id="req-frequency"
-            value={frequency}
-            onChange={(event) => setFilter('frequency', event.target.value)}
-            className={selectClass}
+            value={draft.frequency}
+            onChange={(event) => setDraft((old) => ({ ...old, frequency: event.target.value }))}
+            className={FILTER_SELECT_CLASS}
           >
             <option value="">{t('requirements.allFrequencies')}</option>
             {FREQUENCIES.map((f) => (
@@ -189,56 +191,28 @@ export function RequirementsList() {
             ))}
           </select>
         </div>
-
-        {chosen && (
-          <div>
-            <TextField
-              label={t('requirements.minQuantity')}
-              hint={t('requirements.minQuantityHint', { unit: chosen.unit.symbol })}
-              inputMode="decimal"
-              autoComplete="off"
-              value={shownQuantity}
-              onChange={(event) => {
-                setDraft(event.target.value);
-                setQuantityError(false);
-              }}
-              onBlur={applyQuantity}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  event.preventDefault();
-                  applyQuantity();
-                }
-              }}
-              error={quantityError ? t('requirements.minQuantityInvalid') : undefined}
-            />
-          </div>
-        )}
-
-        <div>
-          <p className="font-semibold">{t('marketplace.place')}</p>
-          <p className="text-sm text-muted">{t('requirements.placeHint')}</p>
-          <div className="mt-1">
-            <LocationPicker
-              value={placeId || null}
-              onChange={(id) => setFilter('place', id ?? '')}
-              requiredLevel={null}
-            />
-          </div>
-        </div>
-
-        {filtered && (
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setParams({ type: 'requirements' }, { replace: true });
-              setDraft(undefined);
+        {draftCommodity && (
+          <TextField
+            label={t('requirements.minQuantity')}
+            hint={t('requirements.minQuantityHint', { unit: draftCommodity.unit.symbol })}
+            inputMode="decimal"
+            autoComplete="off"
+            value={draft.quantity}
+            onChange={(event) => {
+              setDraft((old) => ({ ...old, quantity: event.target.value }));
               setQuantityError(false);
             }}
-          >
-            {t('marketplace.clear')}
-          </Button>
+            error={quantityError ? t('requirements.minQuantityInvalid') : undefined}
+          />
         )}
-      </Card>
+      </FilterBar>
+
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <NotAnOrder className="flex-1" />
+        <ButtonLink to="/requirements/new" variant="soft" className="shrink-0">
+          {t('requirements.post')}
+        </ButtonLink>
+      </div>
 
       {loading && failed === null && (
         <p role="status" className="mt-4 text-muted">
@@ -268,7 +242,7 @@ export function RequirementsList() {
 
       {shown.length > 0 && (
         <>
-          <p className="mt-4 text-sm text-muted">
+          <p className="mt-3 text-sm text-muted">
             {t('marketplace.showing', { shown: shown.length, total })}
           </p>
           <ul className="mt-2 space-y-3">
@@ -285,7 +259,7 @@ export function RequirementsList() {
             variant="secondary"
             disabled={loading || current === null}
             onClick={() => setPageState({ filterKey, page: page + 1 })}
-            className="w-full"
+            className="min-h-12 w-full"
           >
             {current === null ? t('auth.pleaseWait') : t('marketplace.showMore')}
           </Button>

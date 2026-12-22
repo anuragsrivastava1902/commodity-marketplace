@@ -1,0 +1,75 @@
+# UI guide
+
+This page tells how the website should look. Keep it simple: **one thing to do per screen, big buttons, few words.**
+
+## Where the look is set
+
+All colours, the font, the card corner and the card shadow are written **once**, in `frontend/src/index.css` (the `@theme` part). A screen never writes a colour of its own (a test checks this). To change the main colour of the whole site, change `primary-600` and `primary-700` there.
+
+## Colours
+
+| Name                         | Colour                | Use                                                       |
+| ---------------------------- | --------------------- | --------------------------------------------------------- |
+| `primary-600`                | `#15803D`             | Main buttons, the price, the active menu item             |
+| `primary-700`                | `#1B5E20`             | Dark green text, hover                                    |
+| `primary-100`                | `#DCFCE7`             | Soft green: icon circle, soft button, green pill          |
+| `primary-50`                 | `#F0FDF4`             | Very light green on hover                                 |
+| `accent`                     | `#D97706`             | Small tags only. **Only as a background, with dark text** |
+| `accent-soft` / `accent-ink` | `#FEF3C7` / `#92400E` | Soft amber tag with dark brown text                       |
+| `ink`                        | `#111827`             | Normal text                                               |
+| `muted`                      | `#4B5563`             | Help text                                                 |
+| `subtle`                     | `#6B7280`             | Small hints                                               |
+| `page`                       | `#F8F9FA`             | Page background                                           |
+| `surface`                    | `#FFFFFF`             | Cards, header, menu                                       |
+| `line`                       | `#E5E7EB`             | Thin border of a card                                     |
+| `edge`                       | `#8B929D`             | Border of a box where a person types or taps              |
+| `danger`                     | `#B91C1C`             | Errors                                                    |
+
+## Is the text easy to read? (contrast)
+
+We checked every pair (WCAG AA: 4.5 to 1 for text, 3 to 1 for the border of a box). A test (`src/theme.test.ts`) keeps this true.
+
+| Pair                                     | Result                                                                                          |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Dark text on page and on cards           | 16.8 to 1, good                                                                                 |
+| Muted text on page                       | 7.2 to 1, good                                                                                  |
+| Subtle text on white / on page           | 4.8 / 4.6 to 1, good                                                                            |
+| White on a main (green) button           | 5.0 to 1, good                                                                                  |
+| Green price on a card                    | 5.0 to 1, good                                                                                  |
+| Green text on soft green                 | 4.6 to 1 (dark green 7.2), good                                                                 |
+| Dark text on amber                       | 5.6 to 1, good                                                                                  |
+| Amber **as text** on white               | 3.2 to 1, **fails**, so amber is never used as text                                             |
+| Border of a typing box (`edge`) on white | 3.1 to 1, good                                                                                  |
+| Thin card border (`line`)                | about 1.2 to 1: fine, it is only decoration, the card is also separated by space and background |
+| Focus ring (3px green outline)           | same green as the main button, 5.0 to 1, good                                                   |
+
+## Sizes
+
+- Every button, link and menu item that can be tapped is **at least 44px** high. The main button on a card is **48px**.
+- Cards have a 12px corner, a thin border and a very light shadow.
+- The font is the phone's own font (no download). Hindi uses Noto Sans Devanagari when the phone has it.
+- No dark mode, no animation and no big pictures. A small icon in a soft green circle is the only picture.
+
+## Which button?
+
+- **Main** (solid green): the one action of the screen, for example _Show results_, _Save_.
+- **Soft** (soft green): an action on a card, for example _View details_.
+- **Secondary** (white with a green border): the second choice, for example _Clear filters_, _Try again_.
+- **Link** (green underlined text): inside a sentence or a small extra, for example the seller name.
+
+## The card pattern
+
+1. Icon in a soft green circle, the name, and the price in green on the right.
+2. Small pills: quantity, then the first 3 quality values, then "+ n more".
+3. A pin icon with the place, then the seller or buyer.
+4. One full-width soft button at the bottom.
+
+Never show a phone number on a card. It is only on the detail page, after log in.
+
+## Menu
+
+Four items at the bottom: **Home, Marketplace, Sell, My account** (a visitor sees **Log in** instead of My account). Log out is inside My account. The active item is green with a line on top. Sell has two tabs: **Listings** and **Requirements**.
+
+## Icons
+
+All icons are in `frontend/src/components/ui/icons.tsx`. They are only decoration (hidden from screen readers), so a text is always next to them. A commodity that has no icon of its own gets the default grain icon.

@@ -6,7 +6,11 @@ export function LanguageSwitcher() {
   const { t, i18n } = useTranslation();
 
   return (
-    <div role="group" aria-label={t('common.language')} className="flex gap-1">
+    <div
+      role="group"
+      aria-label={t('common.language')}
+      className="flex gap-0.5 rounded-full border border-edge bg-surface p-0.5"
+    >
       {LANGUAGES.map(({ code, label }) => {
         const active = i18n.resolvedLanguage === code;
         return (
@@ -17,10 +21,8 @@ export function LanguageSwitcher() {
             aria-pressed={active}
             onClick={() => void i18n.changeLanguage(code)}
             className={
-              'min-h-11 min-w-11 rounded-lg border px-3 text-base font-semibold transition-colors ' +
-              (active
-                ? 'border-primary-600 bg-primary-600 text-white'
-                : 'border-line bg-surface text-ink hover:bg-primary-50')
+              'min-h-10 min-w-11 rounded-full px-3 text-base font-semibold transition-colors ' +
+              (active ? 'bg-primary-600 text-white' : 'text-ink hover:bg-primary-50')
             }
           >
             {label}

@@ -611,9 +611,11 @@ describe('My listings (S8)', () => {
     expect(found).toHaveLength(2);
     expect(within(found[0]).getByRole('heading', { name: 'Milk' })).toBeInTheDocument();
     expect(within(found[0]).getByText('Active')).toBeInTheDocument();
-    expect(within(found[0]).getByText(/10 L · ₹5 per L/)).toBeInTheDocument();
+    expect(found[0]).toHaveTextContent('10 L');
+    expect(within(found[0]).getByText('₹5 per L')).toBeInTheDocument();
     expect(within(found[0]).getByText('Amhata, Rudauli, Ayodhya')).toBeInTheDocument();
-    expect(within(found[1]).getByText(/3 q · ₹2100 per q/)).toBeInTheDocument();
+    expect(found[1]).toHaveTextContent('3 q');
+    expect(within(found[1]).getByText('₹2100 per q')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Post stock' })).toHaveAttribute(
       'href',
       '/listings/new',
@@ -668,12 +670,9 @@ describe('My listings (S8)', () => {
     fakeServer({ listings: [] });
     renderApp('/listings');
     await screen.findByText('You have not posted anything yet.');
-    expect(
-      within(screen.getByRole('navigation')).getByRole('link', { name: 'Sell' }),
-    ).toHaveAttribute('href', '/listings');
-    expect(
-      within(screen.getByRole('navigation')).queryByRole('link', { name: 'My business' }),
-    ).not.toBeInTheDocument();
+    const menu = screen.getByRole('navigation', { name: 'Main menu' });
+    expect(within(menu).getByRole('link', { name: 'Sell' })).toHaveAttribute('href', '/listings');
+    expect(within(menu).queryByRole('link', { name: 'My business' })).not.toBeInTheDocument();
     expect(
       within(screen.getByRole('main')).getByRole('link', { name: 'My business' }),
     ).toHaveAttribute('href', '/business');

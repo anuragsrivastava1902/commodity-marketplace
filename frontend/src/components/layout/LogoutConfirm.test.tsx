@@ -6,8 +6,8 @@ import i18n from '../../i18n';
 import { HEALTH_DATA, mockFetch, okResponse, renderApp } from '../../test/helpers';
 
 const USER = { id: 'u1', name: 'Ramesh Kumar', phone: '9876543210', systemRole: 'USER' };
-const menu = () => screen.getByRole('navigation', { name: 'Main menu' });
-const logoutItem = () => within(menu()).getByRole('button', { name: 'Log out' });
+// Log out is a button in My account (not in the menu).
+const logoutItem = () => within(screen.getByRole('main')).getByRole('button', { name: 'Log out' });
 
 async function openAccount() {
   saveToken('saved-token');
@@ -57,7 +57,7 @@ describe('Log out asks first', () => {
     expect(screen.getByRole('heading', { name: 'My account' })).toBeInTheDocument();
   });
 
-  it('Esc closes the popup and keeps the login, and the focus returns to the menu item', async () => {
+  it('Esc closes the popup and keeps the login, and the focus returns to the Log out button', async () => {
     await openAccount();
     await userEvent.click(logoutItem());
 
@@ -109,9 +109,7 @@ describe('Log out asks first', () => {
     await i18n.changeLanguage('hi');
 
     await userEvent.click(
-      within(screen.getByRole('navigation', { name: 'मुख्य मेनू' })).getByRole('button', {
-        name: 'लॉग आउट',
-      }),
+      within(screen.getByRole('main')).getByRole('button', { name: 'लॉग आउट' }),
     );
 
     const dialog = screen.getByRole('dialog', { name: 'लॉग आउट करें?' });

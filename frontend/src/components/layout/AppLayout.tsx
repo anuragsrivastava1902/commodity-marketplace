@@ -1,37 +1,55 @@
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
-import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { HomeIcon, LeafIcon, PlusCircleIcon, StoreIcon, UserIcon } from '../ui/icons';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
-const commonItems = [
-  { to: '/', key: 'nav.home', end: true },
-  { to: '/marketplace', key: 'nav.marketplace', end: false },
-] as const;
-
-// Five items at most: six do not fit on a 360px phone. My business is reached from My account
-// and from My listings.
-// The last menu item depends on whether the person is logged in.
-const guestItem = { to: '/login', key: 'nav.login', end: false } as const;
-const memberItems = [
-  { to: '/listings', key: 'nav.sell', end: false },
-  { to: '/account', key: 'nav.account', end: false },
-] as const;
-
-const itemClass = (active: boolean) =>
-  'flex min-h-14 w-full items-center justify-center px-2 text-base font-semibold md:min-h-12 ' +
-  (active
-    ? 'border-t-4 border-primary-600 bg-primary-50 text-primary-700 md:border-t-0 md:border-b-4'
-    : 'border-t-4 border-transparent text-muted hover:bg-primary-50 md:border-t-0 md:border-b-4');
+// Four items, with an icon each (more do not fit on a 360px phone). Log out is in My account.
+// A visitor sees Log in instead of My account. Sell opens My listings and My requirements.
+const items = (loggedIn: boolean) =>
+  [
+    { to: '/', key: 'nav.home', end: true, Icon: HomeIcon, strong: false, also: [] },
+    {
+      to: '/marketplace',
+      key: 'nav.marketplace',
+      end: false,
+      Icon: StoreIcon,
+      strong: false,
+      also: [],
+    },
+    {
+      to: '/listings',
+      key: 'nav.sell',
+      end: false,
+      Icon: PlusCircleIcon,
+      strong: true,
+      also: ['/requirements'],
+    },
+    loggedIn
+      ? ({
+          to: '/account',
+          key: 'nav.account',
+          end: false,
+          Icon: UserIcon,
+          strong: false,
+          also: [],
+        } as const)
+      : ({
+          to: '/login',
+          key: 'nav.login',
+          end: false,
+          Icon: UserIcon,
+          strong: false,
+          also: [],
+        } as const),
+  ] as const;
 
 // Header, menu, page content and footer. Every page is shown inside this.
 // The menu is a bottom bar on phones and a bar under the header on wider screens.
 export function AppLayout() {
   const { t } = useTranslation();
-  const { status, logout } = useAuth();
-  const [askingLogout, setAskingLogout] = useState(false);
-  const navItems = [...commonItems, ...(status === 'loggedIn' ? memberItems : [guestItem])];
+  const { status } = useAuth();
+  const { pathname } = useLocation();
 
   return (
     <div className="flex min-h-screen flex-col pb-16 md:pb-0">
@@ -43,11 +61,12 @@ export function AppLayout() {
       </a>
 
       <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 p-4">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-2">
           <Link
             to="/"
-            className="inline-flex min-h-11 items-center text-lg font-bold text-primary-700"
+            className="inline-flex min-h-11 items-center gap-2 text-base leading-tight font-bold text-primary-700"
           >
+            <LeafIcon size={24} className="shrink-0 text-primary-600" />
             {t('app.name')}
           </Link>
           <LanguageSwitcher />
@@ -59,40 +78,28 @@ export function AppLayout() {
         className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface md:static md:border-t-0 md:border-b"
       >
         <ul className="mx-auto flex max-w-3xl">
-          {navItems.map(({ to, key, end }) => (
+          {items(status === 'loggedIn').map(({ to, key, end, Icon, strong, also }) => (
             <li key={to} className="flex-1">
-              <NavLink to={to} end={end} className={({ isActive }) => itemClass(isActive)}>
-                {t(key)}
+              <NavLink
+                to={to}
+                end={end}
+                className={({ isActive }) => {
+                  const active = isActive || also.some((extra) => pathname.startsWith(extra));
+                  return (
+                    'flex min-h-14 w-full flex-col items-center justify-center gap-0.5 border-t-4 px-1 text-xs font-semibold md:min-h-12 md:border-t-0 md:border-b-4 ' +
+                    (active
+                      ? 'border-primary-600 bg-primary-50 text-primary-600'
+                      : `border-transparent hover:bg-primary-50 ${strong ? 'text-primary-600' : 'text-muted'}`)
+                  );
+                }}
+              >
+                <Icon size={strong ? 26 : 22} />
+                <span>{t(key)}</span>
               </NavLink>
             </li>
           ))}
-          {status === 'loggedIn' && (
-            <li className="flex-1">
-              <button
-                type="button"
-                onClick={() => setAskingLogout(true)}
-                className={itemClass(false)}
-              >
-                {t('nav.logout')}
-              </button>
-            </li>
-          )}
         </ul>
       </nav>
-
-      {askingLogout && (
-        <ConfirmDialog
-          title={t('nav.logoutTitle')}
-          text={t('nav.logoutText')}
-          confirmLabel={t('nav.logoutConfirm')}
-          cancelLabel={t('nav.logoutStay')}
-          onCancel={() => setAskingLogout(false)}
-          onConfirm={() => {
-            setAskingLogout(false);
-            logout();
-          }}
-        />
-      )}
 
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 p-4 outline-none">
         <Outlet />

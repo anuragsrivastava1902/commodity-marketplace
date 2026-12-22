@@ -5,6 +5,8 @@ const base =
 
 const variants = {
   primary: 'bg-primary-600 text-white hover:bg-primary-700',
+  // A soft green button: for a card action such as "View details".
+  soft: 'bg-primary-100 text-primary-700 hover:bg-primary-100/70',
   secondary: 'border border-primary-600 bg-surface text-primary-700 hover:bg-primary-50',
 };
 

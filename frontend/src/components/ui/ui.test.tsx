@@ -57,3 +57,12 @@ describe('Card', () => {
     expect(screen.getByText('Inside')).toBeInTheDocument();
   });
 });
+
+describe('the soft button and the main button size (UI-S2)', () => {
+  it('has a soft variant that is still at least 44px high', () => {
+    render(<Button variant="soft">View</Button>);
+
+    const button = screen.getByRole('button', { name: 'View' });
+    expect(button).toHaveClass('min-h-11', 'bg-primary-100');
+  });
+});

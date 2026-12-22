@@ -4,10 +4,9 @@ import { useSearchParams } from 'react-router-dom';
 import { getCommodities, type Commodity } from '../api/commodities';
 import { getErrorMessage } from '../api/errorMessage';
 import { getMarketplace, type Listing } from '../api/listings';
-import { LocationPicker } from '../components/form/LocationPicker';
 import { TextField } from '../components/form/TextField';
+import { FilterBar } from '../components/market/FilterBar';
 import { MarketCard } from '../components/listings/MarketCard';
-import { useListingText } from '../components/listings/problems';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -29,7 +28,6 @@ type Result =
 // in the address (?commodity=...&place=...), so a refresh and the back button keep them.
 function SupplyList() {
   const { t } = useTranslation();
-  const text = useListingText();
   const [params, setParams] = useSearchParams();
   const commodityId = params.get('commodity') ?? '';
   const placeId = params.get('place') ?? '';
@@ -46,10 +44,6 @@ function SupplyList() {
       ? priceFromAddress('maxPrice')
       : '';
   const filterKey = `${commodityId}|${placeId}|${minPrice}|${maxPrice}`;
-
-  // What the person typed in the price boxes and has not applied yet.
-  const [draft, setDraft] = useState<Partial<Record<PriceName, string>>>({});
-  const [priceError, setPriceError] = useState<PriceError | null>(null);
 
   // The commodities for the filter. Not being able to load them does not stop the list.
   const [commodities, setCommodities] = useState<Commodity[]>([]);
@@ -108,51 +102,51 @@ function SupplyList() {
   const shown = result?.status === 'ok' && sameFilter ? result.listings : [];
   const total = result?.status === 'ok' && sameFilter ? result.total : 0;
   const failed = current?.status === 'error' ? current.error : null;
-  const filtered = commodityId !== '' || placeId !== '';
-  const chosenCommodity = commodities.find((c) => c.id === commodityId);
-  const shownMin = draft.minPrice ?? minPrice;
-  const shownMax = draft.maxPrice ?? maxPrice;
+  const chosenCommodity = (id: string) => commodities.find((c) => c.id === id);
+  const activeCount =
+    (commodityId ? 1 : 0) + (placeId ? 1 : 0) + (minPrice !== '' || maxPrice !== '' ? 1 : 0);
+  const filtered = activeCount > 0;
 
-  function setFilter(name: 'commodity' | 'place', value: string) {
+  // ---- the filter sheet: a draft that is applied with "Show results" ----
+  const [draft, setDraft] = useState({ commodity: '', place: '', minPrice: '', maxPrice: '' });
+  const [priceError, setPriceError] = useState<PriceError | null>(null);
+  const draftCommodity = chosenCommodity(draft.commodity);
+
+  // A chip chooses the commodity at once. Another commodity has another unit, so the old price
+  // does not fit any more.
+  function chooseCommodity(id: string) {
     setParams(
       (old) => {
         const next = new URLSearchParams(old);
-        if (value) next.set(name, value);
-        else next.delete(name);
-        // Another commodity has another unit, so the old price does not fit any more.
-        if (name === 'commodity') {
-          next.delete('minPrice');
-          next.delete('maxPrice');
-        }
+        if (id) next.set('commodity', id);
+        else next.delete('commodity');
+        next.delete('minPrice');
+        next.delete('maxPrice');
         return next;
       },
       { replace: true },
     );
-    if (name === 'commodity') {
-      setDraft({});
-      setPriceError(null);
-    }
   }
 
-  // Check what is typed in the price boxes. A wrong value is NOT sent: the person sees a message.
-  function applyPrice() {
-    if (draft.minPrice === undefined && draft.maxPrice === undefined) return;
-    const low = shownMin.trim();
-    const high = shownMax.trim();
+  // Check what is typed in the sheet. A wrong value is NOT applied: the person sees a message.
+  function apply(): boolean {
+    const low = draftCommodity ? draft.minPrice.trim() : '';
+    const high = draftCommodity ? draft.maxPrice.trim() : '';
     if ((low !== '' && !PRICE.test(low)) || (high !== '' && !PRICE.test(high))) {
       setPriceError('invalid');
-      return;
+      return false;
     }
     if (low !== '' && high !== '' && Number(low) > Number(high)) {
       setPriceError('order');
-      return;
+      return false;
     }
     setPriceError(null);
-    setDraft({});
     setParams(
       (old) => {
         const next = new URLSearchParams(old);
         for (const [name, value] of [
+          ['commodity', draft.commodity],
+          ['place', draft.place],
           ['minPrice', low],
           ['maxPrice', high],
         ] as const) {
@@ -163,69 +157,55 @@ function SupplyList() {
       },
       { replace: true },
     );
-  }
-
-  function typePrice(name: PriceName, value: string) {
-    setDraft((old) => ({ ...old, [name]: value }));
-    setPriceError(null);
+    return true;
   }
 
   return (
     <>
-      <p className="mt-1 text-muted">{t('marketplace.intro')}</p>
-
-      <Card className="mt-4 space-y-4">
-        <div>
-          <label htmlFor="market-commodity" className="block font-semibold">
-            {t('marketplace.commodity')}
-          </label>
-          <select
-            id="market-commodity"
-            value={commodities.some((c) => c.id === commodityId) ? commodityId : ''}
-            onChange={(event) => setFilter('commodity', event.target.value)}
-            className="mt-1 min-h-11 w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
-          >
-            <option value="">{t('marketplace.allCommodities')}</option>
-            {commodities.map((c) => (
-              <option key={c.id} value={c.id}>
-                {text.name(c)}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {chosenCommodity && (
-          <div
-            role="group"
-            aria-label={t('marketplace.price.title')}
-            onBlur={(event) => {
-              // Apply when the focus leaves the two boxes (not when it moves between them).
-              if (!event.currentTarget.contains(event.relatedTarget)) applyPrice();
-            }}
-          >
+      <FilterBar
+        commodities={commodities}
+        commodityId={commodityId}
+        onChooseCommodity={chooseCommodity}
+        count={activeCount}
+        draftCommodityId={draft.commodity}
+        onDraftCommodity={(id) => {
+          setDraft((old) => ({ ...old, commodity: id, minPrice: '', maxPrice: '' }));
+          setPriceError(null);
+        }}
+        draftPlaceId={draft.place}
+        onDraftPlace={(id) => setDraft((old) => ({ ...old, place: id }))}
+        onOpen={() => {
+          setDraft({ commodity: commodityId, place: placeId, minPrice, maxPrice });
+          setPriceError(null);
+        }}
+        onApply={apply}
+        onClear={() => {
+          setParams({}, { replace: true });
+          setPriceError(null);
+        }}
+      >
+        {draftCommodity && (
+          <div role="group" aria-label={t('marketplace.price.title')}>
             <p className="text-sm text-muted">
-              {t('marketplace.price.hint', { unit: chosenCommodity.unit.symbol })}
+              {t('marketplace.price.hint', { unit: draftCommodity.unit.symbol })}
             </p>
             <div className="mt-1 grid grid-cols-2 gap-3">
               {(
                 [
-                  ['minPrice', 'marketplace.price.lowest', shownMin],
-                  ['maxPrice', 'marketplace.price.highest', shownMax],
+                  ['minPrice', 'marketplace.price.lowest'],
+                  ['maxPrice', 'marketplace.price.highest'],
                 ] as const
-              ).map(([name, label, value]) => (
+              ).map(([name, label]) => (
                 <TextField
                   key={name}
                   label={t(label)}
                   inputMode="decimal"
                   autoComplete="off"
                   prefix="₹"
-                  value={value}
-                  onChange={(event) => typePrice(name, event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      event.preventDefault();
-                      applyPrice();
-                    }
+                  value={draft[name]}
+                  onChange={(event) => {
+                    setDraft((old) => ({ ...old, [name]: event.target.value }));
+                    setPriceError(null);
                   }}
                 />
               ))}
@@ -237,32 +217,7 @@ function SupplyList() {
             )}
           </div>
         )}
-
-        <div>
-          <p className="font-semibold">{t('marketplace.place')}</p>
-          <p className="text-sm text-muted">{t('marketplace.placeHint')}</p>
-          <div className="mt-1">
-            <LocationPicker
-              value={placeId || null}
-              onChange={(id) => setFilter('place', id ?? '')}
-              requiredLevel={null}
-            />
-          </div>
-        </div>
-
-        {filtered && (
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setParams({}, { replace: true });
-              setDraft({});
-              setPriceError(null);
-            }}
-          >
-            {t('marketplace.clear')}
-          </Button>
-        )}
-      </Card>
+      </FilterBar>
 
       {loading && failed === null && (
         <p role="status" className="mt-4 text-muted">
@@ -292,7 +247,7 @@ function SupplyList() {
 
       {shown.length > 0 && (
         <>
-          <p className="mt-4 text-sm text-muted">
+          <p className="mt-3 text-sm text-muted">
             {t('marketplace.showing', { shown: shown.length, total })}
           </p>
           <ul className="mt-2 space-y-3">
@@ -309,7 +264,7 @@ function SupplyList() {
             variant="secondary"
             disabled={loading || current === null}
             onClick={() => setPageState({ filterKey, page: page + 1 })}
-            className="w-full"
+            className="min-h-12 w-full"
           >
             {current === null ? t('auth.pleaseWait') : t('marketplace.showMore')}
           </Button>
@@ -352,12 +307,12 @@ export function Marketplace() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{t('marketplace.title')}</h1>
+      <h1 className="sr-only">{t('marketplace.title')}</h1>
       <div
         role="tablist"
         aria-label={t('marketplace.tabsLabel')}
         onKeyDown={onKeyDown}
-        className="mt-3 flex gap-2"
+        className="flex gap-2"
       >
         {TABS.map((name) => (
           <button

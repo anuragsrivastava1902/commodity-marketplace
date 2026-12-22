@@ -48,7 +48,9 @@ Contrast of every pair is checked (WCAG AA). `#6B7280` on white is only for smal
 
 ## UI-S1 — The theme in one place
 
-**Status:** To Do  
+**Status:** Done (Part 1)
+
+**Notes:** Tokens are in `frontend/src/index.css`; `docs/UI_GUIDE.md` is written with the contrast results; `src/theme.test.ts` checks every colour pair and that no screen writes its own colour. Amber is used only as a background with dark text (amber text fails AA). A new `edge` colour is used for the border of typing boxes (3:1). Other pages still use `border-line` on their own select boxes; that is for UI-S5.
 **Depends on:** Phase 2 done
 
 **Story:** As the owner, I want the look defined in one place, so that a change of colour is made once.
@@ -69,7 +71,9 @@ Contrast of every pair is checked (WCAG AA). `#6B7280` on white is only for smal
 
 ## UI-S2 — Icons and shared building blocks
 
-**Status:** To Do  
+**Status:** Done (Part 1)
+
+**Notes:** `components/ui/icons.tsx`, `Pill`, `BottomSheet` (with tests for focus, Esc, tap outside, scrolling), soft button variant. Card/Button/ButtonLink keep their texts and roles.
 **Depends on:** UI-S1
 
 **Story:** As a developer, I want the same few blocks everywhere, so that every page looks the same.
@@ -91,7 +95,9 @@ Contrast of every pair is checked (WCAG AA). `#6B7280` on white is only for smal
 
 ## UI-S3 — Header and the bottom menu
 
-**Status:** To Do  
+**Status:** Done (Part 1)
+
+**Notes:** 4 items with icons; a visitor sees Sell and Log in; Log out moved into My account (still asks first); Sell shows Listings | Requirements tabs on both pages; old addresses work. Tests: `Menu.test.tsx`, updated logout and route tests.
 **Depends on:** UI-S2
 
 **Story:** As a person on a phone, I want a short header and a clear bottom menu with icons, so that I always know where I am and cannot log out by mistake.
@@ -114,7 +120,9 @@ Contrast of every pair is checked (WCAG AA). `#6B7280` on white is only for smal
 
 ## UI-S4 — The Marketplace: listings first, filters in a sheet, new cards
 
-**Status:** To Do  
+**Status:** Done (Part 1)
+
+**Notes:** Chips + Filters (n) + bottom sheet for both tabs; same card pattern in Marketplace, My listings, My requirements and seller page. Clear filters in the sheet resets and closes it at once. Old filter tests were rewritten for the sheet.
 **Depends on:** UI-S3
 
 **Story:** As a buyer or a seller, I want to see listings (or requirements) at once, and to open the filters only when I need them.
@@ -138,6 +146,8 @@ Contrast of every pair is checked (WCAG AA). `#6B7280` on white is only for smal
 ---
 
 ## Check after Part 1 (owner)
+
+**Not yet checked in a real browser at 360px** (the built-in browser could not reach the local servers); please look at it on a phone, in English and Hindi.
 
 The owner looks at Part 1 on a phone (English and Hindi), and says what to change before Part 2. Real-browser notes for 360px are written here.
 

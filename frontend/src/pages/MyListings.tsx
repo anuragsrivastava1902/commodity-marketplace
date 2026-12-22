@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getErrorMessage } from '../api/errorMessage';
 import { getMyListings, type Listing, type ListingStatus } from '../api/listings';
+import { SellTabs } from '../components/layout/SellTabs';
 import { StatusBadge } from '../components/listings/StatusBadge';
 import { AvailableUntil } from '../components/listings/AvailableUntil';
 import { useListingText } from '../components/listings/problems';
 import { Button } from '../components/ui/Button';
 import { ButtonLink } from '../components/ui/ButtonLink';
 import { Card } from '../components/ui/Card';
+import { ArrowRightIcon, CommodityIcon, PinIcon } from '../components/ui/icons';
 import { formatMoment } from '../format/day';
 import { usePageTitle } from '../hooks/usePageTitle';
 
@@ -44,30 +46,39 @@ export function ListingCard({ listing }: { listing: Listing }) {
   return (
     <li>
       <Card>
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <h2 className="text-lg font-bold">{text.name(listing.commodity)}</h2>
-          <StatusBadge status={listing.status} />
+        <div className="flex gap-3">
+          <CommodityIcon code={listing.commodity.code} />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <h2 className="text-lg font-bold">{text.name(listing.commodity)}</h2>
+              <StatusBadge status={listing.status} />
+            </div>
+            <p className="mt-1">
+              {t('listings.quantityLine', { quantity: listing.quantityTotal, unit })} ·{' '}
+              <span className="font-bold text-primary-600">
+                {t('listings.priceLine', { price: listing.pricePerUnit, unit })}
+              </span>
+            </p>
+            <p className="mt-1 flex items-start gap-1.5 text-sm text-muted">
+              <PinIcon size={16} className="mt-0.5 shrink-0" />
+              <span>{text.place(listing.location)}</span>
+            </p>
+            {listing.closedAt && (
+              <p className="mt-1 text-sm font-semibold">
+                {t('listings.closedOn', { date: formatMoment(listing.closedAt, i18n.language) })}
+              </p>
+            )}
+            <AvailableUntil day={listing.availableUntil} className="mt-1 text-sm" />
+          </div>
         </div>
-        <p className="mt-1">
-          {t('listings.quantityLine', { quantity: listing.quantityTotal, unit })} ·{' '}
-          {t('listings.priceLine', { price: listing.pricePerUnit, unit })}
-        </p>
-        <p className="mt-1 text-sm text-muted">{text.place(listing.location)}</p>
-        {listing.closedAt && (
-          <p className="mt-1 text-sm font-semibold">
-            {t('listings.closedOn', { date: formatMoment(listing.closedAt, i18n.language) })}
-          </p>
-        )}
-        <AvailableUntil day={listing.availableUntil} className="mt-1 text-sm" />
-        <div className="mt-3">
-          <Link
-            to={`/listings/${listing.id}`}
-            className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
-          >
-            {t('listings.open')}
-            <span className="sr-only"> {text.name(listing.commodity)}</span>
-          </Link>
-        </div>
+        <ButtonLink
+          to={`/listings/${listing.id}`}
+          variant="soft"
+          className="mt-2 min-h-12 w-full gap-2"
+        >
+          {t('listings.open')} <ArrowRightIcon size={18} />
+          <span className="sr-only"> {text.name(listing.commodity)}</span>
+        </ButtonLink>
       </Card>
     </li>
   );
@@ -114,6 +125,7 @@ export function MyListings() {
 
   return (
     <>
+      <SellTabs />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{t('listings.title')}</h1>
         <ButtonLink to="/listings/new">{t('listings.postStock')}</ButtonLink>
@@ -201,14 +213,6 @@ export function MyListings() {
         </div>
       )}
       <p className="mt-6">
-        <Link
-          to="/requirements"
-          className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
-        >
-          {t('requirements.mine.title')}
-        </Link>
-      </p>
-      <p className="mt-2">
         <Link
           to="/business"
           className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"

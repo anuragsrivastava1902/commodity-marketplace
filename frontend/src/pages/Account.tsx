@@ -8,6 +8,7 @@ import { validateName } from '../auth/validation';
 import { TextField } from '../components/form/TextField';
 import { Button } from '../components/ui/Button';
 import { ButtonLink } from '../components/ui/ButtonLink';
+import { LogoutButton } from '../components/layout/LogoutButton';
 import { Card } from '../components/ui/Card';
 import { usePageTitle } from '../hooks/usePageTitle';
 
@@ -153,6 +154,9 @@ export function Account() {
           </ButtonLink>
         </div>
       )}
+      <div className="mt-4">
+        <LogoutButton />
+      </div>
     </>
   );
 }

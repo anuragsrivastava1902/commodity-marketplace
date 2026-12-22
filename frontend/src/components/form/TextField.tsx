@@ -37,7 +37,7 @@ export function TextField({
 
       <div
         className={`mt-1 flex min-h-11 items-center rounded-lg border bg-surface focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary-600 ${
-          error ? 'border-danger' : 'border-line'
+          error ? 'border-danger' : 'border-edge'
         }`}
       >
         {prefix && (

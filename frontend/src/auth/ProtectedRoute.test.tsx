@@ -98,7 +98,7 @@ describe('login and register pages for a logged in person', () => {
 });
 
 async function logOutWithConfirm() {
-  await userEvent.click(within(menu()).getByRole('button', { name: 'Log out' }));
+  await userEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Log out' }));
   await userEvent.click(
     within(screen.getByRole('dialog', { name: 'Log out?' })).getByRole('button', {
       name: 'Log out',
@@ -107,15 +107,15 @@ async function logOutWithConfirm() {
 }
 
 describe('menu', () => {
-  it('shows Home, Marketplace and Log in when logged out (no Log out)', () => {
+  it('shows Home, Marketplace, Sell and Log in when logged out (no Log out)', () => {
     renderApp('/marketplace');
 
     const links = within(menu()).getAllByRole('link');
-    expect(links.map((l) => l.textContent)).toEqual(['Home', 'Marketplace', 'Log in']);
+    expect(links.map((l) => l.textContent)).toEqual(['Home', 'Marketplace', 'Sell', 'Log in']);
     expect(within(menu()).queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument();
   });
 
-  it('shows Home, Marketplace, Sell, My account and Log out when logged in', async () => {
+  it('shows Home, Marketplace, Sell and My account when logged in (4 items, no Log out)', async () => {
     saveToken('saved-token');
     mockFetch(okResponse({ user: USER }));
     // The account page makes no other request (the marketplace page does, and would use up the fake).
@@ -125,7 +125,12 @@ describe('menu', () => {
     const links = within(menu()).getAllByRole('link');
     expect(links.map((l) => l.textContent)).toEqual(['Home', 'Marketplace', 'Sell', 'My account']);
     expect(within(menu()).queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument();
-    expect(within(menu()).getByRole('button', { name: 'Log out' })).toHaveClass('min-h-14');
+    expect(within(menu()).queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument();
+    for (const link of links) expect(link).toHaveClass('min-h-14');
+    // Log out is in My account.
+    expect(
+      within(screen.getByRole('main')).getByRole('button', { name: 'Log out' }),
+    ).toBeInTheDocument();
   });
 
   it('logs out: clears the token, goes to the home page and shows the logged out menu', async () => {
@@ -167,7 +172,9 @@ describe('menu', () => {
 
     const hindiMenu = screen.getByRole('navigation', { name: 'मुख्य मेनू' });
     expect(within(hindiMenu).getByRole('link', { name: 'मेरा खाता' })).toBeInTheDocument();
-    expect(within(hindiMenu).getByRole('button', { name: 'लॉग आउट' })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('main')).getByRole('button', { name: 'लॉग आउट' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'मेरा खाता' })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('+91 9876543210')).toBeInTheDocument());
   });

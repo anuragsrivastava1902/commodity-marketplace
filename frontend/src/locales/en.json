@@ -7,7 +7,8 @@
     "loading": "Loading...",
     "tryAgain": "Try again",
     "comingSoon": "Coming soon",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "close": "Close"
   },
   "home": {
     "intro": "Buy and sell milk and other farm products near your village.",
@@ -98,7 +99,14 @@
     "tabs": {
       "supply": "Available supply",
       "requirements": "Buyer requirements"
-    }
+    },
+    "all": "All",
+    "filters": "Filters",
+    "filtersCount": "Filters ({{count}})",
+    "showResults": "Show results",
+    "stopAnyLevel": "Stop at any level",
+    "priceTag": "₹{{price}} / {{unit}}",
+    "viewDetails": "View details"
   },
   "login": {
     "title": "Log in",
@@ -668,5 +676,10 @@
     "seller": {
       "title": "Buyer requirements of this business"
     }
+  },
+  "sell": {
+    "label": "Sell",
+    "listings": "Listings",
+    "requirements": "Requirements"
   }
 }

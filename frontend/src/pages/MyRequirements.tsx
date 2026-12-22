@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { getErrorMessage } from '../api/errorMessage';
 import { getMyRequirements, type Requirement } from '../api/requirements';
+import { SellTabs } from '../components/layout/SellTabs';
 import { NotAnOrder } from '../components/requirements/requirementText';
 import { RequirementCard } from '../components/requirements/RequirementCard';
 import { Button } from '../components/ui/Button';
@@ -49,6 +50,7 @@ export function MyRequirements() {
 
   return (
     <>
+      <SellTabs />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{t('requirements.mine.title')}</h1>
         <ButtonLink to="/requirements/new">{t('requirements.post')}</ButtonLink>
@@ -116,14 +118,6 @@ export function MyRequirements() {
           </Button>
         </div>
       )}
-      <p className="mt-6">
-        <Link
-          to="/listings"
-          className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
-        >
-          {t('listings.title')}
-        </Link>
-      </p>
     </>
   );
 }
