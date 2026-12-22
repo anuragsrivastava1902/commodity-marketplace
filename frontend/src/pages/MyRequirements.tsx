@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { getErrorMessage } from '../api/errorMessage';
 import { getMyRequirements, type Requirement } from '../api/requirements';
+import { GroupTabs } from '../components/layout/GroupTabs';
 import { SellTabs } from '../components/layout/SellTabs';
 import { NotAnOrder } from '../components/requirements/requirementText';
 import { RequirementCard } from '../components/requirements/RequirementCard';
 import { Button } from '../components/ui/Button';
 import { ButtonLink } from '../components/ui/ButtonLink';
 import { Card } from '../components/ui/Card';
+import { PlusCircleIcon } from '../components/ui/icons';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const PAGE_SIZE = 10;
@@ -51,32 +53,21 @@ export function MyRequirements() {
   return (
     <>
       <SellTabs />
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{t('requirements.mine.title')}</h1>
-        <ButtonLink to="/requirements/new">{t('requirements.post')}</ButtonLink>
+        <ButtonLink to="/requirements/new" className="shrink-0 gap-2 whitespace-nowrap">
+          <PlusCircleIcon size={20} />
+          {t('requirements.postShort')}
+        </ButtonLink>
       </div>
-      <NotAnOrder className="mt-1" />
 
-      <div role="group" aria-label={t('listings.groupLabel')} className="mt-4 flex gap-2">
-        {(['open', 'closed'] as const).map((g) => (
-          <button
-            key={g}
-            type="button"
-            aria-pressed={group === g}
-            onClick={() => {
-              setParams(g === 'closed' ? { group: 'closed' } : {}, { replace: true });
-              setPages(1);
-            }}
-            className={`min-h-11 flex-1 rounded-lg border px-4 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
-              group === g
-                ? 'border-primary-600 bg-primary-600 text-white'
-                : 'border-line bg-surface text-primary-700'
-            }`}
-          >
-            {t(`listings.group.${g}`)}
-          </button>
-        ))}
-      </div>
+      <GroupTabs
+        group={group}
+        onChange={(g) => {
+          setParams(g === 'closed' ? { group: 'closed' } : {}, { replace: true });
+          setPages(1);
+        }}
+      />
 
       {loading && (
         <p role="status" className="mt-4 text-muted">
@@ -118,6 +109,9 @@ export function MyRequirements() {
           </Button>
         </div>
       )}
+
+      {/* The reminder is at the end of the list, so it does not push the cards down. */}
+      <NotAnOrder withIcon className="mt-6" />
     </>
   );
 }

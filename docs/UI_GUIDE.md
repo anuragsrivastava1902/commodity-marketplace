@@ -99,3 +99,10 @@ All icons are in `frontend/src/components/ui/icons.tsx`. They are only decoratio
 ## Forms
 
 A long form is split into **small cards** (for example What are you selling? / Where is the stock? / More details). The buttons are in a **bar fixed at the bottom**; the page has no bottom menu and no footer. A known village shows as one line with a **Change** button. Labels show the unit ("Quantity (Litre)"). A quality part or helper text that is not needed yet is not shown. The older rule: a form has one main button at the bottom (48px, full width on a phone). Boxes where a person types or chooses use the `edge` border, so they are easy to see.
+
+## List pages (My listings, My requirements)
+
+- Listings | Requirements is a grey pill with the open page in white. Open | Closed are tabs with a line under the open one. The only solid green button is Post (with a plus icon).
+- A card is one link (no Open button) with a chevron. It has the icon and name, the status badge at the top right, the amount with the full unit name, the place and one date.
+- Chips are short (`All · 1`), the open chip is light green, and the row has no scroll bar.
+- Links that belong to My account (My business) are not repeated on these pages.

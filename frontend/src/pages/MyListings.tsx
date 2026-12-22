@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { getErrorMessage } from '../api/errorMessage';
 import {
   getMyListingCounts,
@@ -8,21 +8,23 @@ import {
   type Listing,
   type ListingStatus,
 } from '../api/listings';
+import { GroupTabs, type Group } from '../components/layout/GroupTabs';
 import { SellTabs } from '../components/layout/SellTabs';
+import { OwnerCard } from '../components/market/OwnerCard';
+import { useUnitName } from '../components/market/DetailParts';
 import { StatusBadge } from '../components/listings/StatusBadge';
 import { AvailableUntil } from '../components/listings/AvailableUntil';
 import { useListingText } from '../components/listings/problems';
 import { Button } from '../components/ui/Button';
 import { ButtonLink } from '../components/ui/ButtonLink';
 import { Card } from '../components/ui/Card';
-import { ArrowRightIcon, CommodityIcon, PinIcon } from '../components/ui/icons';
+import { PlusCircleIcon } from '../components/ui/icons';
 import { formatMoment } from '../format/day';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const PAGE_SIZE = 10;
 
 // The two groups (tabs) and the finer choice inside each. ALL = the whole group.
-type Group = 'open' | 'closed';
 const FILTERS = {
   open: {
     ALL: [],
@@ -51,46 +53,35 @@ type Result =
 export function ListingCard({ listing }: { listing: Listing }) {
   const { t, i18n } = useTranslation();
   const text = useListingText();
-  const unit = text.unit(listing);
+  const unitName = useUnitName();
+  const unit = unitName(listing.unit);
 
   return (
-    <li>
-      <Card>
-        <div className="flex gap-3">
-          <CommodityIcon code={listing.commodity.code} />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <h2 className="text-lg font-bold">{text.name(listing.commodity)}</h2>
-              <StatusBadge status={listing.status} />
-            </div>
-            <p className="mt-1">
-              {t('listings.quantityLine', { quantity: listing.quantityTotal, unit })} ·{' '}
-              <span className="font-bold text-primary-600">
-                {t('listings.priceLine', { price: listing.pricePerUnit, unit })}
-              </span>
-            </p>
-            <p className="mt-1 flex items-start gap-1.5 text-sm text-muted">
-              <PinIcon size={16} className="mt-0.5 shrink-0" />
-              <span>{text.place(listing.location)}</span>
-            </p>
-            {listing.closedAt && (
-              <p className="mt-1 text-sm font-semibold">
-                {t('listings.closedOn', { date: formatMoment(listing.closedAt, i18n.language) })}
-              </p>
-            )}
-            <AvailableUntil day={listing.availableUntil} className="mt-1 text-sm" />
-          </div>
-        </div>
-        <ButtonLink
-          to={`/listings/${listing.id}`}
-          variant="soft"
-          className="mt-2 min-h-12 w-full gap-2"
-        >
-          {t('listings.open')} <ArrowRightIcon size={18} />
-          <span className="sr-only"> {text.name(listing.commodity)}</span>
-        </ButtonLink>
-      </Card>
-    </li>
+    <OwnerCard
+      to={`/listings/${listing.id}`}
+      code={listing.commodity.code}
+      name={text.name(listing.commodity)}
+      badge={<StatusBadge status={listing.status} />}
+      info={
+        <>
+          {t('listings.quantityLine', { quantity: listing.quantityTotal, unit })} ·{' '}
+          <span className="font-bold text-primary-600">
+            {t('listings.priceSlash', { price: listing.pricePerUnit, unit })}
+          </span>
+        </>
+      }
+      place={text.place(listing.location)}
+      // One date only: a closed listing shows when it closed, the others show the last day.
+      date={
+        listing.closedAt ? (
+          <p className="mt-1 text-sm font-semibold">
+            {t('listings.closedOn', { date: formatMoment(listing.closedAt, i18n.language) })}
+          </p>
+        ) : (
+          <AvailableUntil day={listing.availableUntil} className="mt-1 text-sm" />
+        )
+      }
+    />
   );
 }
 
@@ -149,37 +140,27 @@ export function MyListings() {
   return (
     <>
       <SellTabs />
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{t('listings.title')}</h1>
-        <ButtonLink to="/listings/new">{t('listings.postStock')}</ButtonLink>
+        <ButtonLink to="/listings/new" className="shrink-0 gap-2 whitespace-nowrap">
+          <PlusCircleIcon size={20} />
+          {t('listings.postStock')}
+        </ButtonLink>
       </div>
 
-      <div role="group" aria-label={t('listings.groupLabel')} className="mt-4 flex gap-2">
-        {(['open', 'closed'] as const).map((g) => (
-          <button
-            key={g}
-            type="button"
-            aria-pressed={group === g}
-            onClick={() => {
-              setParams(g === 'closed' ? { group: 'closed' } : {}, { replace: true });
-              setFilter('ALL');
-              setPages(1);
-            }}
-            className={`min-h-11 flex-1 rounded-lg border px-4 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
-              group === g
-                ? 'border-primary-600 bg-primary-600 text-white'
-                : 'border-line bg-surface text-primary-700'
-            }`}
-          >
-            {t(`listings.group.${g}`)}
-          </button>
-        ))}
-      </div>
+      <GroupTabs
+        group={group}
+        onChange={(g) => {
+          setParams(g === 'closed' ? { group: 'closed' } : {}, { replace: true });
+          setFilter('ALL');
+          setPages(1);
+        }}
+      />
 
       <div
         role="group"
         aria-label={t('listings.filterLabel')}
-        className="mt-3 flex gap-2 overflow-x-auto py-1"
+        className="scrollbar-none mt-3 flex gap-2 overflow-x-auto py-1"
       >
         {(Object.keys(FILTERS[group]) as ChoiceKey[]).map((f) => {
           const wanted: readonly ListingStatus[] =
@@ -197,9 +178,9 @@ export function MyListings() {
                 setFilter(f);
                 setPages(1);
               }}
-              className={`min-h-11 shrink-0 rounded-full border px-4 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
+              className={`min-h-11 shrink-0 rounded-full border px-3 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
                 filter === f
-                  ? 'border-primary-600 bg-primary-600 text-white'
+                  ? 'border-primary-600 bg-primary-100 text-primary-700'
                   : 'border-line bg-surface text-ink hover:bg-primary-50'
               }`}
             >
@@ -247,14 +228,6 @@ export function MyListings() {
           </Button>
         </div>
       )}
-      <p className="mt-6">
-        <Link
-          to="/business"
-          className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
-        >
-          {t('nav.business')}
-        </Link>
-      </p>
     </>
   );
 }

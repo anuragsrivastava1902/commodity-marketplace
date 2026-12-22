@@ -568,7 +568,8 @@
     },
     "emptyClosed": "अभी कोई बंद सूची नहीं है।",
     "closedOn": "{{date}} को बंद हुई",
-    "withCount": "{{label}} ({{count}})"
+    "withCount": "{{label}} · {{count}}",
+    "priceSlash": "₹{{price}} / {{unit}}"
   },
   "seller": {
     "title": "विक्रेता",
@@ -696,7 +697,8 @@
     },
     "seller": {
       "title": "इस कारोबार की ज़रूरतें"
-    }
+    },
+    "postShort": "ज़रूरत डालें"
   },
   "sell": {
     "label": "बेचें",

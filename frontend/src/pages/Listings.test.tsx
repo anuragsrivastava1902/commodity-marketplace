@@ -635,11 +635,14 @@ describe('My listings (S8)', () => {
     expect(found).toHaveLength(2);
     expect(within(found[0]).getByRole('heading', { name: 'Milk' })).toBeInTheDocument();
     expect(within(found[0]).getByText('Active')).toBeInTheDocument();
-    expect(found[0]).toHaveTextContent('10 L');
-    expect(within(found[0]).getByText('₹5 per L')).toBeInTheDocument();
+    expect(found[0]).toHaveTextContent('10 Litre');
+    expect(within(found[0]).getByText('₹5 / Litre')).toBeInTheDocument();
     expect(within(found[0]).getByText('Amhata, Rudauli, Ayodhya')).toBeInTheDocument();
-    expect(found[1]).toHaveTextContent('3 q');
-    expect(within(found[1]).getByText('₹2100 per q')).toBeInTheDocument();
+    expect(found[1]).toHaveTextContent('3 Quintal');
+    expect(within(found[1]).getByText('₹2100 / Quintal')).toBeInTheDocument();
+    // The whole card is the link (no Open button), with the commodity in its name.
+    expect(within(found[0]).getByRole('link')).toHaveAttribute('href', '/listings/l1');
+    expect(screen.queryByRole('link', { name: /^Open/ })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Post stock' })).toHaveAttribute(
       'href',
       '/listings/new',
@@ -690,16 +693,17 @@ describe('My listings (S8)', () => {
     expect(within(item).getByText('अमहटा, Rudauli, अयोध्या')).toBeInTheDocument();
   });
 
-  it('is in the menu (Sell), and My business is linked from this page, not from the menu', async () => {
+  it('is in the menu (Sell), and My business is not linked from this page or the menu', async () => {
     fakeServer({ listings: [] });
     renderApp('/listings');
     await screen.findByText('You have not posted anything yet.');
     const menu = screen.getByRole('navigation', { name: 'Main menu' });
     expect(within(menu).getByRole('link', { name: 'Sell' })).toHaveAttribute('href', '/listings');
     expect(within(menu).queryByRole('link', { name: 'My business' })).not.toBeInTheDocument();
+    // My business is in My account only: this page has no loose link to it.
     expect(
-      within(screen.getByRole('main')).getByRole('link', { name: 'My business' }),
-    ).toHaveAttribute('href', '/business');
+      within(screen.getByRole('main')).queryByRole('link', { name: 'My business' }),
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -947,6 +951,39 @@ describe('One listing (S8)', () => {
     expect(screen.getByText(/camel/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'चालू करें' })).toBeInTheDocument();
     expect(screen.getByText('ड्राफ़्ट के रूप में बनाई गई')).toBeInTheDocument();
+  });
+});
+
+describe('My listings look (UI-S10)', () => {
+  it('a closed listing shows only the day it closed, and the badge is at the top', async () => {
+    fakeServer({
+      listings: [
+        makeListing('c1', {
+          status: 'CANCELLED',
+          closedAt: '2026-12-22T10:00:00.000Z',
+          availableUntil: '2026-12-23',
+        }),
+      ],
+    });
+    renderApp('/listings?group=closed');
+
+    const [card] = await items();
+    expect(within(card).getByText(/^Closed on/)).toBeInTheDocument();
+    expect(within(card).queryByText(/Available until/)).not.toBeInTheDocument();
+    expect(within(card).getByText('Cancelled')).toHaveClass('bg-danger-soft');
+  });
+
+  it('Listings | Requirements is a grey pill, Open | Closed are light tabs, and only Post is solid green', async () => {
+    fakeServer({ listings: [makeListing('l1')] });
+    renderApp('/listings');
+    await items();
+
+    const sell = screen.getByRole('navigation', { name: 'Sell' });
+    expect(sell).toHaveClass('bg-line');
+    expect(within(sell).getByRole('link', { name: 'Listings' })).toHaveClass('bg-surface');
+    expect(screen.getByRole('button', { name: 'Open' })).not.toHaveClass('bg-primary-600');
+    expect(screen.getByRole('link', { name: 'Post stock' })).toHaveClass('bg-primary-600');
+    expect(screen.getByRole('group', { name: 'Show' })).toHaveClass('scrollbar-none');
   });
 });
 
@@ -1263,10 +1300,7 @@ describe('Open and Closed tabs (P2.4-S2)', () => {
     expect(within(found[0]).getByText('Closed on 5 Mar')).toBeInTheDocument();
     expect(within(found[1]).getByText('Expired')).toBeInTheDocument();
     expect(within(found[2]).getByText('Cancelled')).toBeInTheDocument();
-    expect(within(found[0]).getByRole('link', { name: /Open/ })).toHaveAttribute(
-      'href',
-      '/listings/s1',
-    );
+    expect(within(found[0]).getByRole('link')).toHaveAttribute('href', '/listings/s1');
   });
 
   it('opens straight on Closed from the address, and Open goes back', async () => {
@@ -1299,7 +1333,7 @@ describe('Open and Closed tabs (P2.4-S2)', () => {
         .getAllByRole('button')
         .map((b) => b.textContent);
     await waitFor(() =>
-      expect(choices()).toEqual(['All (2)', 'Sold (1)', 'Expired (1)', 'Cancelled (0)']),
+      expect(choices()).toEqual(['All · 2', 'Sold · 1', 'Expired · 1', 'Cancelled · 0']),
     );
 
     await userEvent.click(screen.getByRole('button', { name: /^Expired/ }));
@@ -1339,12 +1373,12 @@ describe('Open and Closed tabs (P2.4-S2)', () => {
       within(screen.getByRole('group', { name: 'Show' }))
         .getAllByRole('button')
         .map((b) => b.textContent);
-    await waitFor(() => expect(chips()).toEqual(['All (4)', 'Drafts (1)', 'Active (3)']));
+    await waitFor(() => expect(chips()).toEqual(['All · 4', 'Drafts · 1', 'Active · 3']));
     expect(screen.getByRole('button', { name: /^All/ })).toHaveAttribute('aria-pressed', 'true');
 
     await userEvent.click(screen.getByRole('button', { name: 'Closed' }));
     await waitFor(() =>
-      expect(chips()).toEqual(['All (1)', 'Sold (1)', 'Expired (0)', 'Cancelled (0)']),
+      expect(chips()).toEqual(['All · 1', 'Sold · 1', 'Expired · 0', 'Cancelled · 0']),
     );
   });
 
@@ -1369,7 +1403,7 @@ describe('Open and Closed tabs (P2.4-S2)', () => {
     await items();
 
     const chips = within(screen.getByRole('group', { name: 'दिखाएँ' }));
-    await waitFor(() => expect(chips.getAllByRole('button')[0]).toHaveTextContent('(1)'));
+    await waitFor(() => expect(chips.getAllByRole('button')[0]).toHaveTextContent('· 1'));
   });
 
   it('says "No closed listings yet." and keeps the Open text for Open', async () => {

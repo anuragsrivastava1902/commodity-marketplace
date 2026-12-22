@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import type { Requirement } from '../../api/requirements';
+import { useUnitName } from '../market/DetailParts';
+import { OwnerCard } from '../market/OwnerCard';
 import { ButtonLink } from '../ui/ButtonLink';
 import { Card } from '../ui/Card';
 import { ArrowRightIcon, CommodityIcon, PinIcon } from '../ui/icons';
@@ -24,6 +26,52 @@ export function RequirementCard({
   const location = useLocation();
   const needs = r.qualityRequirements.slice(0, SHOWN_NEEDS);
   const rest = r.qualityRequirements.length - needs.length;
+  const unitName = useUnitName();
+  const unit = unitName(r.unit);
+
+  // My requirements: the same card as My listings. The status is the badge, the amount is plain
+  // text, and only the quality needs are chips.
+  if (mine) {
+    return (
+      <OwnerCard
+        to={`/requirements/${r.id}`}
+        state={{ search: location.search }}
+        code={r.commodity.code}
+        name={text.name(r.commodity)}
+        badge={<RequirementStatusChip status={r.status} />}
+        info={
+          <>
+            {t('listings.quantityLine', { quantity: r.quantity, unit })} ·{' '}
+            {t(`requirements.frequency.${r.frequency}`)}
+            {r.expectedPricePerUnit !== null && (
+              <>
+                {' · '}
+                <span className="font-bold text-primary-600">
+                  {t('listings.priceSlash', { price: r.expectedPricePerUnit, unit })}
+                </span>
+              </>
+            )}
+          </>
+        }
+        place={text.place(r.location)}
+        date={
+          <>
+            {needs.length > 0 && (
+              <span className="mt-2 flex flex-wrap gap-1.5">
+                {needs.map((q) => (
+                  <Pill key={q.key}>{text.need(q)}</Pill>
+                ))}
+                {rest > 0 && <Pill>{t('marketplace.more', { count: rest })}</Pill>}
+              </span>
+            )}
+            <span className="mt-2 block text-sm">
+              {t('requirements.validUntil', { date: text.day(r.validUntil) })}
+            </span>
+          </>
+        }
+      />
+    );
+  }
 
   return (
     <li>
@@ -43,7 +91,6 @@ export function RequirementCard({
               )}
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              {mine && <RequirementStatusChip status={r.status} />}
               <Pill tone="green">{t('requirements.needs', { line: text.needs(r) })}</Pill>
               {needs.map((q) => (
                 <Pill key={q.key}>{text.need(q)}</Pill>
@@ -68,13 +115,13 @@ export function RequirementCard({
           </div>
         </div>
         <ButtonLink
-          to={mine ? `/requirements/${r.id}` : `/marketplace/requirements/${r.id}`}
+          to={`/marketplace/requirements/${r.id}`}
           // The tab and the filters travel with the person, so "Back" returns to the same list.
           state={{ search: location.search }}
           variant="soft"
           className="mt-2 min-h-12 w-full gap-2"
         >
-          {mine ? t('listings.open') : t('marketplace.viewDetails')} <ArrowRightIcon size={18} />
+          {t('marketplace.viewDetails')} <ArrowRightIcon size={18} />
           <span className="sr-only">{text.name(r.commodity)}</span>
         </ButtonLink>
       </Card>

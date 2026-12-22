@@ -289,6 +289,33 @@ The owner looks at Part 1 on a phone (English and Hindi), and says what to chang
 
 ---
 
+## UI-S10 — My listings and My requirements (the two list pages)
+
+**Status:** Done in code, NOT checked in a real browser  
+**Depends on:** UI-S9. Asked by the owner after looking at both pages on a phone.
+
+**Story:** As a seller or buyer, I want the two list pages to look the same and be calm, so I can see many items on one screen and know what to tap.
+
+**Decisions made with the owner:**
+
+1. The whole card is the link, with a chevron on the right. The big **Open** button is gone.
+2. **Open | Closed** are two tabs with a line under the open one.
+3. The Post button keeps the full name with a plus icon: **+ Post stock**, **+ Post requirement**.
+4. The **My business** link is removed from My listings (it is in My account).
+
+**What the pages show:**
+
+- **Listings | Requirements** is one grey pill; the open page is white. The only solid green button is Post.
+- One card for both pages: icon and name, the status badge at the top right, then the amount and price (full unit name, `15 Litre · ₹50 / Litre`; `5 Quintal · One time`), the place, and one date. A closed listing shows only "Closed on".
+- The chips of My listings are short (`All · 1`) and scroll without a scroll bar. The open chip is light green, not solid.
+- My requirements: the quality needs are the only chips. The sentence "not an order" is at the end of the list with an info icon.
+
+**Not taken:** exact hex colours and `rounded-2xl` (we use the colour tokens and the card radius of the other pages), the press animation (`active:scale`; a light tint is used), `+ Post` alone (too short to understand), body text under 16px.
+
+**Done when:** tests for the card link, the closed date, the badge, the chips and the tabs pass; the owner has looked at both pages on a phone (English and Hindi).
+
+---
+
 ## Older idea list (for My listings)
 
 Kept from the first layout suggestion. Only the look is part of this step.

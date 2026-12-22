@@ -568,7 +568,8 @@
     },
     "emptyClosed": "No closed listings yet.",
     "closedOn": "Closed on {{date}}",
-    "withCount": "{{label}} ({{count}})"
+    "withCount": "{{label}} · {{count}}",
+    "priceSlash": "₹{{price}} / {{unit}}"
   },
   "seller": {
     "title": "Seller",
@@ -696,7 +697,8 @@
     },
     "seller": {
       "title": "Buyer requirements of this business"
-    }
+    },
+    "postShort": "Post requirement"
   },
   "sell": {
     "label": "Sell",

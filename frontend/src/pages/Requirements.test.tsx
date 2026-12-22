@@ -1020,9 +1020,30 @@ describe('my requirements (P2.6-S3)', () => {
     expect(items).toHaveLength(2);
     expect(items[1]).toHaveTextContent('Paused');
     expect(items[0]).not.toHaveTextContent(PHONE);
-    expect(screen.getByRole('link', { name: 'Post a requirement' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Post requirement' })).toHaveAttribute(
+      'href',
+      '/requirements/new',
+    );
+    // The reminder is at the end of the list, after the cards.
+    expect(screen.getByTestId('not-an-order')).toBeInTheDocument();
+    // The whole card is the link, with the status as a badge and no Open button.
+    expect(within(items[0]).getByRole('link')).toHaveAttribute('href', '/requirements/a');
+    expect(screen.queryByRole('link', { name: /^Open/ })).not.toBeInTheDocument();
     // The Sell tabs: Listings | Requirements.
     expect(screen.getByRole('link', { name: 'Listings' })).toHaveAttribute('href', '/listings');
+  });
+
+  it('a card has the status badge, plain amount text and only the quality needs as chips', async () => {
+    fakeServer({ requirements: [mine('a')] });
+    renderApp('/requirements');
+    const [card] = await cards();
+
+    expect(within(card).getByText('Active')).toBeInTheDocument();
+    // Full unit name, not "L" or "q"; the amount is not a chip.
+    expect(card).toHaveTextContent(/\d+ (Litre|Quintal) · /);
+    expect(within(card).queryByText(/^Needs /)).not.toBeInTheDocument();
+    expect(within(card).getByText(/Fat %/)).toHaveClass('rounded-full');
+    expect(within(card).getAllByText(/^Valid until/)).toHaveLength(1);
   });
 
   it('Closed shows closed and expired ones and keeps the tab in the address', async () => {
