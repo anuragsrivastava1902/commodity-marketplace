@@ -84,6 +84,7 @@ function makeListing(id: string, extra: Partial<Listing> = {}): Listing {
     },
     isMine: false,
     publishedAt: '2026-12-21T10:00:00.000Z',
+    closedAt: null,
     availableUntil: null,
     createdAt: '2026-12-21T10:00:00.000Z',
     updatedAt: '2026-12-21T10:00:00.000Z',

@@ -42,7 +42,12 @@ const place = (path: PathItem[]) => {
 // endpoint). It lists the fields one by one, so a new column can never leak by mistake.
 // Decimals become numbers. The unit is the unit of the commodity. `pathOf` gives the place path
 // of a village (state down to the village).
-export function toListing(row: ListingRow, pathOf: (id: string) => PathItem[], viewer: Viewer) {
+export function toListing(
+  row: ListingRow,
+  pathOf: (id: string) => PathItem[],
+  viewer: Viewer,
+  closedAt: Date | null = null,
+) {
   const byOrder = [...row.attributes].sort(
     (a, b) =>
       a.attribute.sortOrder - b.attribute.sortOrder ||
@@ -97,6 +102,8 @@ export function toListing(row: ListingRow, pathOf: (id: string) => PathItem[], v
     },
     isMine: viewer.organisationId !== null && viewer.organisationId === row.organisationId,
     publishedAt: row.publishedAt,
+    // When a closed listing was closed (its last status change). null for an open one.
+    closedAt,
     // The last day the listing is open (YYYY-MM-DD, India), or null = until cancelled.
     availableUntil: row.availableUntil ? row.availableUntil.toISOString().slice(0, 10) : null,
     createdAt: row.createdAt,

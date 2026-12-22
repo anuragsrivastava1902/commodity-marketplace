@@ -171,7 +171,9 @@ registry.registerPath({
   summary: 'My listings (the listings of my business, newest first)',
   description:
     'With `page` and `pageSize`, an optional `status` (one, or several with commas, for example ' +
-    '`DRAFT,ACTIVE`; a wrong one gives 400 `INVALID`) and an optional `commodityId`. A person ' +
+    '`DRAFT,ACTIVE`; a wrong one gives 400 `INVALID`), or instead of it a `group` (`open` or ' +
+    '`closed`; `closed` is shown by closing time, newest first, and every closed listing has ' +
+    '`closedAt`; using both gives 400 `GROUP_WITH_STATUS`), and an optional `commodityId`. A person ' +
     'with no business gets an empty list, not an error. The answer has `meta` with `page`, ' +
     '`pageSize` and `total`. Every item has the same shape as in `POST /listings`.',
   security: [{ bearerAuth: [] }],

@@ -194,6 +194,11 @@ export const listingSchema = z
       description: 'True when the listing belongs to the business of the person who asks.',
     }),
     publishedAt: z.string().nullable().openapi({ example: '2026-12-21T10:00:00.000Z' }),
+    closedAt: z.string().nullable().openapi({
+      example: '2026-12-31T10:00:00.000Z',
+      description:
+        'When a closed listing (Sold, Expired, Cancelled) was closed: the time of its last status change. null for an open one.',
+    }),
     availableUntil: z.string().nullable().openapi({
       example: '2026-12-31',
       description: 'The last day the listing is open (YYYY-MM-DD, India). null = until cancelled.',
@@ -230,30 +235,43 @@ export const listingHistoryResponseSchema = successResponseSchema(
 
 const STATUS_LIST = new Set<string>(STATUSES);
 
-export const myListingsQuerySchema = paginationQuerySchema.extend({
-  status: z
-    .string({ error: 'INVALID' })
-    .trim()
-    .optional()
-    .transform((value, ctx) => {
-      if (!value) return undefined;
-      const wanted = value.split(',').map((part) => part.trim());
-      if (wanted.some((part) => !STATUS_LIST.has(part))) {
-        ctx.issues.push({ code: 'custom', message: 'INVALID', input: value });
-        return undefined;
-      }
-      return [...new Set(wanted)] as (typeof STATUSES)[number][];
-    })
-    .openapi({
-      type: 'string',
-      example: 'DRAFT,ACTIVE',
-      description: 'One status, or several separated by commas.',
-    }),
-  commodityId: z
-    .uuid({ error: 'INVALID' })
-    .optional()
-    .openapi({ description: 'Only this commodity.' }),
-});
+export const myListingsQuerySchema = paginationQuerySchema
+  .extend({
+    status: z
+      .string({ error: 'INVALID' })
+      .trim()
+      .optional()
+      .transform((value, ctx) => {
+        if (!value) return undefined;
+        const wanted = value.split(',').map((part) => part.trim());
+        if (wanted.some((part) => !STATUS_LIST.has(part))) {
+          ctx.issues.push({ code: 'custom', message: 'INVALID', input: value });
+          return undefined;
+        }
+        return [...new Set(wanted)] as (typeof STATUSES)[number][];
+      })
+      .openapi({
+        type: 'string',
+        example: 'DRAFT,ACTIVE',
+        description: 'One status, or several separated by commas.',
+      }),
+    group: z
+      .enum(['open', 'closed'], { error: 'INVALID' })
+      .optional()
+      .openapi({
+        description:
+          '`open` = Draft, Active, Partly sold. `closed` = Sold, Expired, Cancelled (newest closed ' +
+          'first). Cannot be used together with `status`.',
+      }),
+    commodityId: z
+      .uuid({ error: 'INVALID' })
+      .optional()
+      .openapi({ description: 'Only this commodity.' }),
+  })
+  .refine((query) => !(query.group && query.status), {
+    message: 'GROUP_WITH_STATUS',
+    path: ['group'],
+  });
 
 export type MyListingsQuery = z.infer<typeof myListingsQuerySchema>;
 

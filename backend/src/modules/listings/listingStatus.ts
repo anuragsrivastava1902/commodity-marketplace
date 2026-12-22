@@ -17,6 +17,15 @@ const ALLOWED: Record<ListingStatus, readonly ListingStatus[]> = {
   CANCELLED: [],
 };
 
+// The two groups of "My listings" (Step 2.4). Open = things that can still change or sell.
+// Closed = finished. Every status is in exactly one group (a test checks it).
+export const OPEN_GROUP = ['DRAFT', 'ACTIVE', 'PARTIALLY_FULFILLED'] as const;
+export const CLOSED_GROUP = ['SOLD', 'EXPIRED', 'CANCELLED'] as const;
+export type ListingGroup = 'open' | 'closed';
+export const GROUP_STATUSES = { open: OPEN_GROUP, closed: CLOSED_GROUP } as const;
+
+export const isClosed = (status: string) => (CLOSED_GROUP as readonly string[]).includes(status);
+
 export function canChange(from: ListingStatus, to: ListingStatus): boolean {
   return ALLOWED[from].includes(to);
 }

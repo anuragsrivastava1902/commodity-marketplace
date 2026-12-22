@@ -1,5 +1,5 @@
 import { prisma } from '../../config/prisma';
-import type { Prisma } from '../../generated/prisma/client';
+import { Prisma } from '../../generated/prisma/client';
 
 export type Tx = Prisma.TransactionClient;
 
@@ -79,6 +79,38 @@ export async function findListingVillagesInside(placeId: string) {
       WHERE i.depth < 10
     )
     SELECT DISTINCT li."locationId" AS id FROM listings li JOIN inside ON inside.id = li."locationId"
+  `;
+  return rows.map((row) => row.id);
+}
+
+// When each of these listings had its last status change, for the WHOLE page in ONE query.
+export async function findLastChanges(ids: string[]) {
+  if (ids.length === 0) return new Map<string, Date>();
+  const rows = await prisma.listingEvent.groupBy({
+    by: ['listingId'],
+    where: { listingId: { in: ids } },
+    _max: { createdAt: true },
+  });
+  return new Map(rows.flatMap((r) => (r._max.createdAt ? [[r.listingId, r._max.createdAt]] : [])));
+}
+
+// The ids of one page of CLOSED listings of a business, the most recently closed first (the
+// time of the last status change). One query. The listings themselves are read afterwards.
+export async function findClosedIds(
+  organisationId: string,
+  closed: readonly string[],
+  commodityId: string | undefined,
+  skip: number,
+  take: number,
+) {
+  const rows = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT l.id FROM listings l
+    WHERE l."organisationId" = ${organisationId}::uuid
+      AND l.status::text = ANY(${[...closed]})
+      ${commodityId ? Prisma.sql`AND l."commodityId" = ${commodityId}::uuid` : Prisma.empty}
+    ORDER BY (SELECT max(e."createdAt") FROM listing_events e WHERE e."listingId" = l.id) DESC NULLS LAST,
+             l.id DESC
+    LIMIT ${take} OFFSET ${skip}
   `;
   return rows.map((row) => row.id);
 }

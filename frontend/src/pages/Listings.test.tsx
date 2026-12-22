@@ -181,6 +181,7 @@ function makeListing(id: string, extra: Partial<Listing> = {}): Listing {
     },
     isMine: true,
     publishedAt: null,
+    closedAt: null,
     availableUntil: null,
     createdAt: '2026-12-21T10:00:00.000Z',
     updatedAt: '2026-12-21T10:00:00.000Z',
@@ -259,7 +260,14 @@ function fakeServer(options: Options = {}) {
       mineQueries.push(address.searchParams);
       const custom = options.onMine?.(address.searchParams);
       if (custom) return custom;
-      const wanted = address.searchParams.get('status')?.split(',');
+      const group = address.searchParams.get('group');
+      const wanted =
+        address.searchParams.get('status')?.split(',') ??
+        (group === 'open'
+          ? ['DRAFT', 'ACTIVE', 'PARTIALLY_FULFILLED']
+          : group === 'closed'
+            ? ['SOLD', 'EXPIRED', 'CANCELLED']
+            : undefined);
       const size = Number(address.searchParams.get('pageSize') ?? 20);
       const found = listings.filter((l) => !wanted || wanted.includes(l.status));
       return okResponse(found.slice(0, size), { page: 1, pageSize: size, total: found.length });
@@ -620,7 +628,7 @@ describe('My listings (S8)', () => {
 
   it('the filter asks the server for that status, and Show more asks for more', async () => {
     const many = Array.from({ length: 12 }, (_, i) => makeListing(`l${i}`, { status: 'DRAFT' }));
-    const server = fakeServer({ listings: [...many, makeListing('c1', { status: 'CANCELLED' })] });
+    const server = fakeServer({ listings: [...many, makeListing('c1', { status: 'ACTIVE' })] });
     renderApp('/listings');
 
     expect(await items()).toHaveLength(10);
@@ -628,9 +636,8 @@ describe('My listings (S8)', () => {
     await waitFor(async () => expect(await items()).toHaveLength(13));
     expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument();
 
-    await userEvent.selectOptions(screen.getByLabelText('Show'), 'Cancelled');
-    await waitFor(async () => expect(await items()).toHaveLength(1));
-    expect(server.mineQueries.at(-1)?.get('status')).toBe('CANCELLED');
+    await userEvent.selectOptions(screen.getByLabelText('Show'), 'Drafts');
+    await waitFor(() => expect(server.mineQueries.at(-1)?.get('status')).toBe('DRAFT'));
     expect(server.mineQueries.at(-1)?.get('pageSize')).toBe('10');
   });
 
@@ -1031,5 +1038,140 @@ describe('End date (P2.3-S4)', () => {
     expect(await screen.findByText('यह सूची समाप्त हो गई है')).toBeInTheDocument();
     expect(screen.getByLabelText('नई आख़िरी तारीख़')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'सूची फिर से चालू करें' })).toBeInTheDocument();
+  });
+});
+
+describe('Open and Closed tabs (P2.4-S2)', () => {
+  const year = new Date().getFullYear();
+  const closed = (id: string, status: ListingStatus, closedAt: string | null) =>
+    makeListing(id, { status, closedAt });
+  const last = (server: ReturnType<typeof fakeServer>) => server.mineQueries.at(-1)!;
+
+  it('starts on Open: it asks for group=open and shows only open listings, with no closing date', async () => {
+    const server = fakeServer({
+      listings: [
+        makeListing('d1', { status: 'DRAFT' }),
+        makeListing('a1', { status: 'ACTIVE' }),
+        closed('s1', 'SOLD', `${year}-03-05T10:00:00.000Z`),
+      ],
+    });
+    renderApp('/listings');
+
+    expect(await items()).toHaveLength(2);
+    expect(last(server).get('group')).toBe('open');
+    expect(last(server).get('status')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Open' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Closed' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByText(/Closed on/)).not.toBeInTheDocument();
+  });
+
+  it('Closed shows the closed ones with "Closed on" and the status chip, and keeps the choice in the address', async () => {
+    const server = fakeServer({
+      listings: [
+        makeListing('a1', { status: 'ACTIVE' }),
+        closed('s1', 'SOLD', `${year}-03-05T10:00:00.000Z`),
+        closed('e1', 'EXPIRED', `${year}-04-06T10:00:00.000Z`),
+        closed('c1', 'CANCELLED', `${year}-05-07T10:00:00.000Z`),
+      ],
+    });
+    renderApp('/listings');
+    await items();
+    await userEvent.click(screen.getByRole('button', { name: 'Closed' }));
+
+    await waitFor(async () => expect(await items()).toHaveLength(3));
+    expect(last(server).get('group')).toBe('closed');
+    expect(screen.getByRole('button', { name: 'Closed' })).toHaveAttribute('aria-pressed', 'true');
+    const found = await items();
+    expect(within(found[0]).getByText('Sold')).toBeInTheDocument();
+    expect(within(found[0]).getByText('Closed on 5 Mar')).toBeInTheDocument();
+    expect(within(found[1]).getByText('Expired')).toBeInTheDocument();
+    expect(within(found[2]).getByText('Cancelled')).toBeInTheDocument();
+    expect(within(found[0]).getByRole('link', { name: /Open/ })).toHaveAttribute(
+      'href',
+      '/listings/s1',
+    );
+  });
+
+  it('opens straight on Closed from the address, and Open goes back', async () => {
+    const server = fakeServer({
+      listings: [
+        makeListing('a1', { status: 'ACTIVE' }),
+        closed('s1', 'SOLD', `${year}-03-05T10:00:00.000Z`),
+      ],
+    });
+    renderApp('/listings?group=closed');
+
+    expect(await items()).toHaveLength(1);
+    expect(last(server).get('group')).toBe('closed');
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    await waitFor(() => expect(last(server).get('group')).toBe('open'));
+    expect(await items()).toHaveLength(1);
+  });
+
+  it('the finer choice inside Closed asks for that status (and not for the group)', async () => {
+    const server = fakeServer({
+      listings: [
+        closed('s1', 'SOLD', `${year}-03-05T10:00:00.000Z`),
+        closed('e1', 'EXPIRED', `${year}-03-06T10:00:00.000Z`),
+      ],
+    });
+    renderApp('/listings?group=closed');
+    await items();
+    const choices = within(screen.getByLabelText('Show'))
+      .getAllByRole('option')
+      .map((o) => o.textContent);
+    expect(choices).toEqual(['All', 'Sold', 'Expired', 'Cancelled']);
+
+    await userEvent.selectOptions(screen.getByLabelText('Show'), 'Expired');
+
+    await waitFor(() => expect(last(server).get('status')).toBe('EXPIRED'));
+    expect(last(server).get('group')).toBeNull();
+    expect(await items()).toHaveLength(1);
+  });
+
+  it('changing the tab resets the finer choice to All', async () => {
+    fakeServer({ listings: [makeListing('d1', { status: 'DRAFT' })] });
+    renderApp('/listings');
+    await items();
+    await userEvent.selectOptions(screen.getByLabelText('Show'), 'Drafts');
+    await userEvent.click(screen.getByRole('button', { name: 'Closed' }));
+    expect(screen.getByLabelText('Show')).toHaveValue('ALL');
+    // And it stays reset when the person comes back to Open.
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    expect(screen.getByLabelText('Show')).toHaveValue('ALL');
+  });
+
+  it('says "No closed listings yet." and keeps the Open text for Open', async () => {
+    fakeServer({ listings: [makeListing('a1', { status: 'ACTIVE' })] });
+    renderApp('/listings?group=closed');
+
+    expect(await screen.findByText('No closed listings yet.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    expect(await items()).toHaveLength(1);
+  });
+
+  it('shows an error with Try again on the Closed tab', async () => {
+    let fail = true;
+    fakeServer({
+      listings: [closed('s1', 'SOLD', `${year}-03-05T10:00:00.000Z`)],
+      onMine: () => (fail ? problem(500, 'INTERNAL_ERROR') : null),
+    });
+    renderApp('/listings?group=closed');
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    fail = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await items()).toHaveLength(1);
+  });
+
+  it('shows the tabs, the empty text and the closing date in Hindi', async () => {
+    fakeServer({ listings: [closed('s1', 'SOLD', `${year}-03-05T10:00:00.000Z`)] });
+    await i18n.changeLanguage('hi');
+    renderApp('/listings?group=closed');
+
+    expect(await items()).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'खुली' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'बंद' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/को बंद हुई/)).toBeInTheDocument();
   });
 });

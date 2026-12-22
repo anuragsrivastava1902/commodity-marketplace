@@ -408,7 +408,9 @@
       "ALL": "All",
       "DRAFT": "Drafts",
       "ACTIVE": "Active",
-      "CANCELLED": "Cancelled"
+      "CANCELLED": "Cancelled",
+      "SOLD": "Sold",
+      "EXPIRED": "Expired"
     },
     "status": {
       "DRAFT": "Draft",
@@ -527,7 +529,14 @@
       "DATE_IN_PAST": "This day has already passed.",
       "DATE_TOO_FAR": "Choose a day within one year."
     },
-    "availableUntil": "Available until {{date}}"
+    "availableUntil": "Available until {{date}}",
+    "groupLabel": "Which listings",
+    "group": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "emptyClosed": "No closed listings yet.",
+    "closedOn": "Closed on {{date}}"
   },
   "seller": {
     "title": "Seller",

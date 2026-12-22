@@ -12,6 +12,11 @@ export function todayInIndia(now: Date = new Date()): string {
   return INDIA.format(now);
 }
 
+// The India day of a moment (an ISO time), written like formatDay.
+export function formatMoment(iso: string, language: string, now: Date = new Date()): string {
+  return formatDay(todayInIndia(new Date(iso)), language, now);
+}
+
 // "25 Dec", or "25 Dec 2027" when the year is not this year. By language.
 export function formatDay(day: string, language: string, now: Date = new Date()): string {
   const sameYear = day.slice(0, 4) === todayInIndia(now).slice(0, 4);

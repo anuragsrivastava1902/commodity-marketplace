@@ -21,7 +21,7 @@ import type {
   MyListingsQuery,
   UpdateListingBody,
 } from './listings.schema';
-import { isEditable } from './listingStatus';
+import { CLOSED_GROUP, isClosed, isEditable, OPEN_GROUP } from './listingStatus';
 import { isOpenForSale, openForSaleWhere } from './listings.visibility';
 import { assertAvailableUntil } from './availableUntil';
 import { dayToDate } from '../../utils/today';
@@ -74,8 +74,15 @@ type Row = NonNullable<Awaited<ReturnType<typeof repository.findListing>>>;
 // Turns database rows into what we send: ONE query for all place paths of the page.
 async function present(rows: Row[], viewer: Viewer) {
   const ids = [...new Set(rows.flatMap((r) => [r.locationId, r.organisation.locationId]))];
-  const paths = await repository.findPaths(ids);
-  return rows.map((row) => toListing(row, (id) => paths.get(id) ?? [], viewer));
+  // The closing time of closed listings: one query for the page (none when nothing is closed).
+  const closedIds = rows.filter((r) => isClosed(r.status)).map((r) => r.id);
+  const [paths, closedAt] = await Promise.all([
+    repository.findPaths(ids),
+    repository.findLastChanges(closedIds),
+  ]);
+  return rows.map((row) =>
+    toListing(row, (id) => paths.get(id) ?? [], viewer, closedAt.get(row.id) ?? null),
+  );
 }
 
 // Used after an owner changed a listing: the viewer is the owner.
@@ -277,9 +284,37 @@ export async function listMyListings(userId: string, query: MyListingsQuery) {
   if (!membership) return { listings: [], meta: buildMeta({ page, pageSize }, 0) };
 
   const { skip, take } = getPagination({ page, pageSize });
+  const viewer = { loggedIn: true, organisationId: membership.organisationId };
+
+  // The closed group is shown by the time it was closed, so it has its own order.
+  if (query.group === 'closed') {
+    const where = {
+      organisationId: membership.organisationId,
+      status: { in: [...CLOSED_GROUP] },
+      ...(query.commodityId ? { commodityId: query.commodityId } : {}),
+    };
+    const [ids, total] = await Promise.all([
+      repository.findClosedIds(
+        membership.organisationId,
+        CLOSED_GROUP,
+        query.commodityId,
+        skip,
+        take,
+      ),
+      prisma.listing.count({ where }),
+    ]);
+    const rows = await prisma.listing.findMany({
+      where: { id: { in: ids } },
+      include: repository.withDetails,
+    });
+    const ordered = ids.flatMap((id) => rows.filter((r) => r.id === id));
+    return { listings: await present(ordered, viewer), meta: buildMeta({ page, pageSize }, total) };
+  }
+
   const { items, total } = await repository.findPage(
     {
       organisationId: membership.organisationId,
+      ...(query.group === 'open' ? { status: { in: [...OPEN_GROUP] } } : {}),
       ...(query.status ? { status: { in: query.status } } : {}),
       ...(query.commodityId ? { commodityId: query.commodityId } : {}),
     },
@@ -288,7 +323,7 @@ export async function listMyListings(userId: string, query: MyListingsQuery) {
   );
 
   return {
-    listings: await present(items, { loggedIn: true, organisationId: membership.organisationId }),
+    listings: await present(items, viewer),
     meta: buildMeta({ page, pageSize }, total),
   };
 }

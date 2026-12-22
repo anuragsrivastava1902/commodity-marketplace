@@ -1188,6 +1188,37 @@
           }
         },
         {
+          "name": "My closed listings (Sold, Expired, Cancelled)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Owner business only. `group=closed` shows Sold, Expired and Cancelled, the most recently closed first, each with `closedAt`. `group=open` shows Draft, Active and Partly sold. Do not use `group` together with `status` (400).",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/mine?group=closed",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "mine"],
+              "query": [
+                {
+                  "key": "group",
+                  "value": "closed",
+                  "description": "open or closed"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "Get one listing",
           "event": [
             {

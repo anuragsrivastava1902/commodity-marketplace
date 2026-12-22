@@ -55,6 +55,8 @@ export interface Listing {
   // True when the listing belongs to the business of the person who asks.
   isMine: boolean;
   publishedAt: string | null;
+  // When a closed listing (Sold, Expired, Cancelled) was closed. null for an open one.
+  closedAt: string | null;
   // The last day the listing is open (YYYY-MM-DD, India time). null = until cancelled.
   availableUntil: string | null;
   createdAt: string;
@@ -154,11 +156,23 @@ export interface ListingsPage {
 }
 
 export async function getMyListings(
-  { page, pageSize, status }: { page: number; pageSize: number; status: ListingStatus[] },
+  {
+    page,
+    pageSize,
+    status,
+    group,
+  }: {
+    page: number;
+    pageSize: number;
+    status: ListingStatus[];
+    // open = Draft, Active, Partly sold. closed = Sold, Expired, Cancelled. Not with `status`.
+    group?: 'open' | 'closed';
+  },
   signal?: AbortSignal,
 ): Promise<ListingsPage> {
   const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
   if (status.length > 0) query.set('status', status.join(','));
+  else if (group) query.set('group', group);
   const { data, meta } = await request<Listing[]>(`/listings/mine?${query.toString()}`, { signal });
   return { listings: data, meta: meta ?? { page, pageSize, total: data.length } };
 }

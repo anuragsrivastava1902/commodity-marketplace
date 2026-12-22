@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { getErrorMessage } from '../api/errorMessage';
 import { getMyListings, type Listing, type ListingStatus } from '../api/listings';
 import { StatusBadge } from '../components/listings/StatusBadge';
@@ -9,24 +9,35 @@ import { useListingText } from '../components/listings/problems';
 import { Button } from '../components/ui/Button';
 import { ButtonLink } from '../components/ui/ButtonLink';
 import { Card } from '../components/ui/Card';
+import { formatMoment } from '../format/day';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const PAGE_SIZE = 10;
 
+// The two groups (tabs) and the finer choice inside each. ALL = the whole group.
+type Group = 'open' | 'closed';
 const FILTERS = {
-  ALL: [],
-  DRAFT: ['DRAFT'],
-  ACTIVE: ['ACTIVE', 'PARTIALLY_FULFILLED'],
-  CANCELLED: ['CANCELLED'],
-} as const satisfies Record<string, ListingStatus[]>;
-type FilterKey = keyof typeof FILTERS;
+  open: {
+    ALL: [],
+    DRAFT: ['DRAFT'],
+    ACTIVE: ['ACTIVE', 'PARTIALLY_FULFILLED'],
+  },
+  closed: {
+    ALL: [],
+    SOLD: ['SOLD'],
+    EXPIRED: ['EXPIRED'],
+    CANCELLED: ['CANCELLED'],
+  },
+} as const satisfies Record<Group, Record<string, ListingStatus[]>>;
+type FilterKey = string;
+type ChoiceKey = keyof typeof FILTERS.open | keyof typeof FILTERS.closed;
 
 type Result =
   | { key: string; status: 'ok'; listings: Listing[]; total: number }
   | { key: string; status: 'error'; error: unknown };
 
 export function ListingCard({ listing }: { listing: Listing }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const text = useListingText();
   const unit = text.unit(listing);
 
@@ -42,6 +53,11 @@ export function ListingCard({ listing }: { listing: Listing }) {
           {t('listings.priceLine', { price: listing.pricePerUnit, unit })}
         </p>
         <p className="mt-1 text-sm text-muted">{text.place(listing.location)}</p>
+        {listing.closedAt && (
+          <p className="mt-1 text-sm font-semibold">
+            {t('listings.closedOn', { date: formatMoment(listing.closedAt, i18n.language) })}
+          </p>
+        )}
         <AvailableUntil day={listing.availableUntil} className="mt-1 text-sm" />
         <div className="mt-3">
           <Link
@@ -61,16 +77,22 @@ export function ListingCard({ listing }: { listing: Listing }) {
 export function MyListings() {
   const { t } = useTranslation();
   usePageTitle(t('listings.title'));
+  // The tab is kept in the address (?group=closed), so a reload or a shared link keeps it.
+  const [params, setParams] = useSearchParams();
+  const group: Group = params.get('group') === 'closed' ? 'closed' : 'open';
   const [filter, setFilter] = useState<FilterKey>('ALL');
   const [pages, setPages] = useState(1);
   const [attempt, setAttempt] = useState(0);
   const [shown, setShown] = useState<Result | null>(null);
-  const key = `${filter}:${pages}:${attempt}`;
+  const key = `${group}:${filter}:${pages}:${attempt}`;
 
   useEffect(() => {
     const controller = new AbortController();
+    const statuses: ListingStatus[] = [
+      ...((FILTERS[group] as Record<string, readonly ListingStatus[]>)[filter] ?? []),
+    ];
     getMyListings(
-      { page: 1, pageSize: PAGE_SIZE * pages, status: [...FILTERS[filter]] },
+      { page: 1, pageSize: PAGE_SIZE * pages, status: statuses, group },
       controller.signal,
     )
       .then((page) => {
@@ -82,7 +104,7 @@ export function MyListings() {
         if (!controller.signal.aborted) setShown({ key, status: 'error', error });
       });
     return () => controller.abort();
-  }, [key, filter, pages]);
+  }, [key, group, filter, pages]);
 
   const result = shown;
   const failed = result?.status === 'error' && result.key === key;
@@ -95,6 +117,28 @@ export function MyListings() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{t('listings.title')}</h1>
         <ButtonLink to="/listings/new">{t('listings.postStock')}</ButtonLink>
+      </div>
+
+      <div role="group" aria-label={t('listings.groupLabel')} className="mt-4 flex gap-2">
+        {(['open', 'closed'] as const).map((g) => (
+          <button
+            key={g}
+            type="button"
+            aria-pressed={group === g}
+            onClick={() => {
+              setParams(g === 'closed' ? { group: 'closed' } : {}, { replace: true });
+              setFilter('ALL');
+              setPages(1);
+            }}
+            className={`min-h-11 flex-1 rounded-lg border px-4 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
+              group === g
+                ? 'border-primary-600 bg-primary-600 text-white'
+                : 'border-line bg-surface text-primary-700'
+            }`}
+          >
+            {t(`listings.group.${g}`)}
+          </button>
+        ))}
       </div>
 
       <div className="mt-4">
@@ -110,7 +154,7 @@ export function MyListings() {
           }}
           className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
         >
-          {(Object.keys(FILTERS) as FilterKey[]).map((f) => (
+          {(Object.keys(FILTERS[group]) as ChoiceKey[]).map((f) => (
             <option key={f} value={f}>
               {t(`listings.filter.${f}`)}
             </option>
@@ -137,7 +181,7 @@ export function MyListings() {
 
       {!loading && !failed && listings.length === 0 && (
         <Card className="mt-4">
-          <p>{t('listings.empty')}</p>
+          <p>{t(group === 'closed' ? 'listings.emptyClosed' : 'listings.empty')}</p>
         </Card>
       )}
 

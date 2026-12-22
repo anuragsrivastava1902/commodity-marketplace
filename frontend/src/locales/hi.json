@@ -408,7 +408,9 @@
       "ALL": "सभी",
       "DRAFT": "ड्राफ़्ट",
       "ACTIVE": "चालू",
-      "CANCELLED": "रद्द"
+      "CANCELLED": "रद्द",
+      "SOLD": "बिक गई",
+      "EXPIRED": "समाप्त"
     },
     "status": {
       "DRAFT": "ड्राफ़्ट",
@@ -527,7 +529,14 @@
       "DATE_IN_PAST": "यह तारीख़ बीत चुकी है।",
       "DATE_TOO_FAR": "एक साल के अंदर की तारीख़ चुनें।"
     },
-    "availableUntil": "{{date}} तक उपलब्ध"
+    "availableUntil": "{{date}} तक उपलब्ध",
+    "groupLabel": "कौन सी सूचियाँ",
+    "group": {
+      "open": "खुली",
+      "closed": "बंद"
+    },
+    "emptyClosed": "अभी कोई बंद सूची नहीं है।",
+    "closedOn": "{{date}} को बंद हुई"
   },
   "seller": {
     "title": "विक्रेता",
