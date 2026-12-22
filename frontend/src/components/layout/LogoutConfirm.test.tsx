@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { getToken, saveToken } from '../../auth/tokenStorage';
 import i18n from '../../i18n';
-import { HEALTH_DATA, mockFetch, okResponse, renderApp } from '../../test/helpers';
+import { mockFetch, okResponse, renderApp } from '../../test/helpers';
 
 const USER = { id: 'u1', name: 'Ramesh Kumar', phone: '9876543210', systemRole: 'USER' };
 // Log out is a button in My account (not in the menu).
@@ -11,7 +11,7 @@ const logoutItem = () => within(screen.getByRole('main')).getByRole('button', { 
 
 async function openAccount() {
   saveToken('saved-token');
-  mockFetch(okResponse({ user: USER }), okResponse(HEALTH_DATA));
+  mockFetch(okResponse({ user: USER }), okResponse([]));
   renderApp('/account');
   await screen.findByRole('heading', { name: 'My account' });
 }
@@ -39,9 +39,7 @@ describe('Log out asks first', () => {
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Log out' }),
     );
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Village Commodity Marketplace' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Namaste!' })).toBeInTheDocument();
     expect(getToken()).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
   });

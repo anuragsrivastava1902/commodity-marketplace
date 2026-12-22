@@ -122,3 +122,8 @@ A long form is split into **small cards** (for example What are you selling? / W
 
 - The tabs are a grey pill (Goods for sale | Buyers want). The chips are All, the first three commodities and the chosen one; they wrap, there is no sideways scroll. The Filters button is on the right of the count line.
 - A card is one link: icon, name, price, the amount as plain text, at most two quality chips, the place, one date line, and a foot with the seller (plain text) and "View details →".
+
+## Home
+
+- The greeting is the page title (`Namaste, Anurag`) with the business village in a small pill. Two buttons side by side: Sell stock (solid) and Post requirement (outlined).
+- Then, only when there is something: the active row, four round category icons, and the latest deals (stock with a green badge, requirement with an amber badge). A part that cannot load is hidden. There is no technical status on Home.

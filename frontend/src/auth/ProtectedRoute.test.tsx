@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { errorResponse, HEALTH_DATA, mockFetch, okResponse, renderApp } from '../test/helpers';
+import { errorResponse, mockFetch, okResponse, renderApp } from '../test/helpers';
 import { getToken, saveToken } from './tokenStorage';
 
 const USER = { id: 'u1', name: 'Ramesh Kumar', phone: '9876543210', systemRole: 'USER' };
@@ -135,15 +135,13 @@ describe('menu', () => {
 
   it('logs out: clears the token, goes to the home page and shows the logged out menu', async () => {
     saveToken('saved-token');
-    mockFetch(okResponse({ user: USER }), okResponse(HEALTH_DATA));
+    mockFetch(okResponse({ user: USER }), okResponse([]));
     renderApp('/account');
     await screen.findByRole('heading', { name: 'My account' });
 
     await logOutWithConfirm();
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Village Commodity Marketplace' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Namaste!' })).toBeInTheDocument();
     expect(getToken()).toBeNull();
     expect(within(menu()).getByRole('link', { name: 'Log in' })).toBeInTheDocument();
     expect(within(menu()).queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument();
@@ -151,11 +149,11 @@ describe('menu', () => {
 
   it('after logging out, My account sends the person to the login page again', async () => {
     saveToken('saved-token');
-    mockFetch(okResponse({ user: USER }), okResponse(HEALTH_DATA));
+    mockFetch(okResponse({ user: USER }), okResponse([]));
     renderApp('/account');
     await screen.findByRole('heading', { name: 'My account' });
     await logOutWithConfirm();
-    await screen.findByRole('heading', { level: 1, name: 'Village Commodity Marketplace' });
+    await screen.findByRole('heading', { level: 1, name: 'Namaste!' });
 
     await userEvent.click(within(menu()).getByRole('link', { name: 'Log in' }));
 

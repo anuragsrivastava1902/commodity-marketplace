@@ -14,14 +14,17 @@
   },
   "home": {
     "intro": "Buy and sell milk and other farm products near your village.",
-    "browse": "Browse the marketplace",
     "pageTitle": "Home",
-    "apiStatus": {
-      "title": "Service status",
-      "checking": "Checking...",
-      "ok": "The service is working",
-      "environment": "Environment: {{name}}"
-    }
+    "hello": "Namaste, {{name}}",
+    "helloVisitor": "Namaste!",
+    "sellStock": "Sell stock",
+    "categories": "Categories",
+    "latestDeals": "Latest deals",
+    "seeAll": "See all",
+    "stock": "Stock",
+    "requirement": "Requirement",
+    "activeOne": "Your active post: {{name}} · {{quantity}} {{unit}}",
+    "activeMany": "You have {{count}} active posts"
   },
   "errors": {
     "NOT_FOUND": "We could not find this.",

@@ -14,14 +14,17 @@
   },
   "home": {
     "intro": "अपने गाँव के पास दूध और खेती की दूसरी उपज खरीदें और बेचें।",
-    "browse": "बाज़ार देखें",
     "pageTitle": "होम",
-    "apiStatus": {
-      "title": "सेवा की स्थिति",
-      "checking": "जाँच हो रही है...",
-      "ok": "सेवा चल रही है",
-      "environment": "वातावरण: {{name}}"
-    }
+    "hello": "नमस्ते, {{name}}",
+    "helloVisitor": "नमस्ते!",
+    "sellStock": "माल बेचें",
+    "categories": "श्रेणियाँ",
+    "latestDeals": "ताज़ा सौदे",
+    "seeAll": "सब देखें",
+    "stock": "माल",
+    "requirement": "ज़रूरत",
+    "activeOne": "आपकी चालू पोस्ट: {{name}} · {{quantity}} {{unit}}",
+    "activeMany": "आपकी {{count}} चालू पोस्ट हैं"
   },
   "errors": {
     "NOT_FOUND": "यह जानकारी नहीं मिली।",

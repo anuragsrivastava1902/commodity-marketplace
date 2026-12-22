@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { HEALTH_DATA, mockFetch, okResponse, renderApp } from './test/helpers';
+import { mockFetch, okResponse, renderApp } from './test/helpers';
 
 describe('routing and layout', () => {
   it('shows the "Page not found" page, inside the layout, for an unknown address', () => {
@@ -32,7 +32,7 @@ describe('routing and layout', () => {
   });
 
   it('moves between pages with the menu and marks the current page', async () => {
-    mockFetch(okResponse(HEALTH_DATA));
+    mockFetch(okResponse([]));
     renderApp('/');
     const menu = screen.getByRole('navigation', { name: 'Main menu' });
 

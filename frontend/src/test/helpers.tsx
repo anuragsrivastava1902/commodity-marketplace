@@ -42,10 +42,3 @@ export function mockFetch(...answers: Array<Response | Error>) {
   vi.stubGlobal('fetch', fake);
   return fake;
 }
-
-export const HEALTH_DATA = {
-  status: 'ok',
-  uptimeSeconds: 5,
-  timestamp: '2026-12-20T10:00:00.000Z',
-  environment: 'development',
-};

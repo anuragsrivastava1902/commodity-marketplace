@@ -386,6 +386,34 @@ The owner looks at Part 1 on a phone (English and Hindi), and says what to chang
 
 ---
 
+## UI-S14 — The Home page
+
+**Status:** Done in code, NOT checked in a real browser  
+**Depends on:** UI-S13. Asked by the owner after looking at the page on a phone.
+
+**Story:** As a user, I want Home to say hello, let me act in one tap, and show me what is new, not a technical status card.
+
+**Decisions made with the owner:**
+
+1. The **Service status** card is removed completely (the card and its code). The backend keeps `/health`.
+2. The deals part is called **Latest deals** (Hindi: ताज़ा सौदे) for everybody. It is not "Nearby": we do not filter by distance.
+3. The four category icons are the first four commodities of the list that are switched on, so a new commodity appears by itself. "Grain" is not a commodity here (Wheat and Rice are separate).
+
+**What Home shows:**
+
+- A greeting as the page title: `Namaste, Anurag`, and the village of the business in a small pill (only when there is a business). A visitor sees `Namaste!` and one line of help. The big app name under the top bar is gone.
+- Two buttons side by side: **Sell stock** (solid) and **Post requirement** (outlined). A visitor goes to the login first.
+- **A row for what is active** (only when I have an Active listing or requirement): `Your active post: Potato · 5 Quintal` for one, `You have 2 active posts` for more, with a chevron.
+- **Categories:** four round icons that open the marketplace for that commodity.
+- **Latest deals:** the 3 newest of stock and requirements together, with a green **Stock** or amber **Requirement** badge, the amount and price with the full unit name, and the village; the whole card is a link. **See all** goes to the marketplace.
+- Every part that needs data hides itself when it cannot load; the page never shows an error for it.
+
+**Not taken:** "Nearby" (see above), hex colours, `rounded-2xl`, the press animation.
+
+**Done when:** tests for the greeting, the buttons, the categories, the deals (order, badges, one part failing), the active row and Hindi pass; the owner has looked at it on a phone (English and Hindi).
+
+---
+
 ## Older idea list (for My listings)
 
 Kept from the first layout suggestion. Only the look is part of this step.
