@@ -12,6 +12,7 @@ import { BUSINESS_TYPES, type BusinessType, type Organisation } from '../../api/
 import { useAuth } from '../../auth/AuthContext';
 import { fieldMessage } from '../../auth/formErrors';
 import { validatePhone } from '../../auth/validation';
+import { todayInIndia } from '../../format/day';
 import { unitText } from '../commodities/problems';
 import { checkName, useAdminForm } from '../commodities/useAdminForm';
 import { isComplete, LocationPicker } from '../form/LocationPicker';
@@ -87,6 +88,8 @@ export function ListingForm(props: CreateProps | EditProps) {
   const [quantity, setQuantity] = useState(editing ? toText(editing.quantityTotal) : '');
   const [price, setPrice] = useState(editing ? toText(editing.pricePerUnit) : '');
   const [description, setDescription] = useState(editing?.description ?? '');
+  // The last day the listing is open, as YYYY-MM-DD ('' = no date).
+  const [availableUntil, setAvailableUntil] = useState(editing?.availableUntil ?? '');
   const [values, setValues] = useState<Record<string, string>>(
     Object.fromEntries((editing?.attributes ?? []).map((a) => [a.key, toText(a.value)])),
   );
@@ -112,6 +115,7 @@ export function ListingForm(props: CreateProps | EditProps) {
     'pricePerUnit',
     'locationId',
     'description',
+    'availableUntil',
     'attributes',
     ...BUSINESS_BOXES,
     ...attributes.map((a) => `attributes.${a.key}`),
@@ -140,6 +144,9 @@ export function ListingForm(props: CreateProps | EditProps) {
       else if (Number(p) <= 0) found.pricePerUnit = 'TOO_LOW';
       if (!placeComplete || !locationId) found.locationId = 'REQUIRED';
       if (description.trim().length > 500) found.description = 'TOO_LONG';
+      if (availableUntil !== '' && availableUntil < todayInIndia()) {
+        found.availableUntil = 'DATE_IN_PAST';
+      }
       for (const a of attributes) {
         const raw = (values[a.key] ?? '').trim();
         if (raw === '') {
@@ -164,6 +171,7 @@ export function ListingForm(props: CreateProps | EditProps) {
           pricePerUnit: Number(price),
           attributes: valueInputs(),
           ...(description.trim() ? { description: description.trim() } : {}),
+          ...(availableUntil ? { availableUntil } : {}),
           // A person with a business sends the village only when it is another one.
           ...(newSeller || locationId !== organisation?.location.id
             ? { locationId: locationId! }
@@ -189,6 +197,9 @@ export function ListingForm(props: CreateProps | EditProps) {
       if (description.trim() !== (saved.description ?? '')) {
         input.description = description.trim() || null;
       }
+      if (availableUntil !== (saved.availableUntil ?? '')) {
+        input.availableUntil = availableUntil || null;
+      }
       const sent = valueInputs();
       const before = saved.attributes
         .filter((a) => attributes.some((x) => x.key === a.key))
@@ -205,6 +216,7 @@ export function ListingForm(props: CreateProps | EditProps) {
     Number(price) !== props.listing.pricePerUnit ||
     locationId !== props.listing.location.id ||
     description.trim() !== (props.listing.description ?? '') ||
+    availableUntil !== (props.listing.availableUntil ?? '') ||
     JSON.stringify(valueInputs()) !==
       JSON.stringify(
         props.listing.attributes
@@ -487,6 +499,34 @@ export function ListingForm(props: CreateProps | EditProps) {
         }}
         error={text.code(fields.description)}
       />
+
+      <div>
+        <TextField
+          label={t('listings.form.availableUntil')}
+          hint={t('listings.form.availableUntilHint')}
+          type="date"
+          min={todayInIndia()}
+          value={availableUntil}
+          onChange={(event) => {
+            setAvailableUntil(event.target.value);
+            clear('availableUntil');
+          }}
+          error={text.code(fields.availableUntil)}
+        />
+        {availableUntil !== '' && (
+          <div className="mt-2">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setAvailableUntil('');
+                clear('availableUntil');
+              }}
+            >
+              {t('listings.form.removeDate')}
+            </Button>
+          </div>
+        )}
+      </div>
 
       <div className="flex flex-wrap gap-3">
         {props.mode === 'create' ? (

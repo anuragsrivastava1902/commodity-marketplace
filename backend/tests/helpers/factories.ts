@@ -182,6 +182,7 @@ export async function createTestListing(
     description: string | null;
     status: 'DRAFT' | 'ACTIVE' | 'PARTIALLY_FULFILLED' | 'SOLD' | 'EXPIRED' | 'CANCELLED';
     publishedAt: Date | null;
+    availableUntil: Date | null;
   }> = {},
 ) {
   const organisation = overrides.organisationId

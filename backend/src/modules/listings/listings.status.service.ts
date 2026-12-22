@@ -14,7 +14,10 @@ import {
   throwValueProblems,
   toRules,
 } from './listings.service';
+import { assertAvailableUntil } from './availableUntil';
+import type { RenewListingBody } from './listings.schema';
 import { canChange, type ListingStatus } from './listingStatus';
+import { dateToDay, dayToDate } from '../../utils/today';
 import { checkListingValues } from './listingValues';
 
 const refused = (current: ListingStatus) =>
@@ -31,18 +34,22 @@ async function changeStatus(
   extraChecks?: (
     tx: repository.Tx,
     listing: Awaited<ReturnType<typeof lockAndLoadOwnListing>>['listing'],
-  ) => Promise<void>,
+  ) => Promise<{ availableUntil?: Date } | void>,
 ) {
   await prisma.$transaction(async (tx) => {
     const { listing, organisation } = await lockAndLoadOwnListing(tx, userId, id);
     if (!organisation.isActive) throw businessInactive();
     if (!canChange(listing.status, to)) throw refused(listing.status);
 
-    if (extraChecks) await extraChecks(tx, listing);
+    const extra = extraChecks ? await extraChecks(tx, listing) : undefined;
 
     await tx.listing.update({
       where: { id },
-      data: { status: to, ...(to === 'ACTIVE' ? { publishedAt: new Date() } : {}) },
+      data: {
+        status: to,
+        ...(to === 'ACTIVE' ? { publishedAt: new Date() } : {}),
+        ...(extra ?? {}),
+      },
     });
     await tx.listingEvent.create({
       data: { listingId: id, fromStatus: listing.status, toStatus: to, changedById: userId },
@@ -51,18 +58,39 @@ async function changeStatus(
   return { listing: await describeListing(id) };
 }
 
+type Loaded = Awaited<ReturnType<typeof lockAndLoadOwnListing>>['listing'];
+
+async function checkLikePublish(tx: repository.Tx, listing: Loaded) {
+  if (!listing.commodity.isActive) {
+    throw new ValidationError('This commodity is switched off', [
+      { field: 'commodityId', code: 'COMMODITY_INACTIVE' },
+    ]);
+  }
+  const rules = toRules(await repository.findActiveAttributes(tx, listing.commodityId));
+  const checked = checkListingValues(rules, savedValuesAsInput(listing.attributes));
+  if (!checked.ok) throwValueProblems(checked.problems);
+}
+
 // Draft -> Active. The commodity must still be on, and the values must still follow today's
 // rules (a draft that waited a month follows the rules of today).
 export function publishListing(userId: string, id: string) {
   return changeStatus(userId, id, 'ACTIVE', async (tx, listing) => {
-    if (!listing.commodity.isActive) {
-      throw new ValidationError('This commodity is switched off', [
-        { field: 'commodityId', code: 'COMMODITY_INACTIVE' },
-      ]);
-    }
-    const rules = toRules(await repository.findActiveAttributes(tx, listing.commodityId));
-    const checked = checkListingValues(rules, savedValuesAsInput(listing.attributes));
-    if (!checked.ok) throwValueProblems(checked.problems);
+    // An Expired listing goes back only through "renew".
+    if (listing.status !== 'DRAFT') throw refused(listing.status);
+    // A date that passed while the draft waited must be changed first.
+    if (listing.availableUntil) assertAvailableUntil(dateToDay(listing.availableUntil));
+    await checkLikePublish(tx, listing);
+  });
+}
+
+// Expired -> Active with a new date. Same checks as publish: the commodity must be on and the
+// values must follow today's rules. The listing is "new" again in the marketplace.
+export function renewListing(userId: string, id: string, input: RenewListingBody) {
+  return changeStatus(userId, id, 'ACTIVE', async (tx, listing) => {
+    if (listing.status !== 'EXPIRED') throw refused(listing.status);
+    assertAvailableUntil(input.availableUntil);
+    await checkLikePublish(tx, listing);
+    return { availableUntil: dayToDate(input.availableUntil) };
   });
 }
 

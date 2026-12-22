@@ -1088,6 +1088,44 @@
           }
         },
         {
+          "name": "Renew an expired listing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Owner business only. An Expired listing becomes Active again with a new `availableUntil` (YYYY-MM-DD, today or later, at most 365 days ahead). Edit the date in the body first. Any other status gives 409.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/{{listingId}}/renew",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "{{listingId}}", "renew"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"availableUntil\": \"2027-01-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Listing history",
           "event": [
             {

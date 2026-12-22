@@ -97,6 +97,8 @@ export function toListing(row: ListingRow, pathOf: (id: string) => PathItem[], v
     },
     isMine: viewer.organisationId !== null && viewer.organisationId === row.organisationId,
     publishedAt: row.publishedAt,
+    // The last day the listing is open (YYYY-MM-DD, India), or null = until cancelled.
+    availableUntil: row.availableUntil ? row.availableUntil.toISOString().slice(0, 10) : null,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -107,13 +109,14 @@ export function toEvent(event: {
   fromStatus: Listing['status'] | null;
   toStatus: Listing['status'];
   createdAt: Date;
-  changedBy: { id: string; name: string };
+  changedBy: { id: string; name: string } | null;
 }) {
   return {
     id: event.id,
     fromStatus: event.fromStatus,
     toStatus: event.toStatus,
-    changedBy: { id: event.changedBy.id, name: event.changedBy.name },
+    // null = the system (for example the expiry job).
+    changedBy: event.changedBy ? { id: event.changedBy.id, name: event.changedBy.name } : null,
     createdAt: event.createdAt,
   };
 }

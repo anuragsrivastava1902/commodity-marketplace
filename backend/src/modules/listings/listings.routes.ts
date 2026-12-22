@@ -10,6 +10,7 @@ import {
   getListing,
   listMyListings,
   publishListing,
+  renewListing,
   updateListing,
 } from './listings.controller';
 import {
@@ -17,6 +18,7 @@ import {
   createListingBodySchema,
   listingParamsSchema,
   myListingsQuerySchema,
+  renewListingBodySchema,
   updateListingBodySchema,
 } from './listings.schema';
 
@@ -51,6 +53,12 @@ router.put(
 );
 router.post('/:id/publish', requireAuth, validate({ params: listingParamsSchema }), publishListing);
 router.post('/:id/cancel', requireAuth, validate({ params: listingParamsSchema }), cancelListing);
+router.post(
+  '/:id/renew',
+  requireAuth,
+  validate({ params: listingParamsSchema, body: renewListingBodySchema }),
+  renewListing,
+);
 router.get('/:id/history', requireAuth, validate({ params: listingParamsSchema }), getHistory);
 
 export default router;

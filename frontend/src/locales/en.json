@@ -450,7 +450,10 @@
       "cancel": "Cancel",
       "noChanges": "Nothing was changed.",
       "chooseCommodityFirst": "Choose a commodity to see its quality details.",
-      "noCommodities": "There is nothing to sell yet. Please try again later."
+      "noCommodities": "There is nothing to sell yet. Please try again later.",
+      "availableUntil": "Available until (optional)",
+      "availableUntilHint": "The last day buyers can see this listing. Leave it empty to keep the listing until you cancel it.",
+      "removeDate": "Remove the date"
     },
     "seller": {
       "sellingAs": "Selling as {{name}}",
@@ -469,7 +472,8 @@
       "published": "Published. It is now Active.",
       "saved": "Saved.",
       "cancelled": "This listing is cancelled.",
-      "publishFailed": "Saved as a draft, but it could not be published: {{reason}}"
+      "publishFailed": "Saved as a draft, but it could not be published: {{reason}}",
+      "renewed": "The listing is open again."
     },
     "detail": {
       "history": "History",
@@ -482,7 +486,12 @@
       "cancelListing": "Cancel listing",
       "qualityTitle": "Quality details",
       "noValues": "No quality details were given.",
-      "published": "Published on {{date}}"
+      "published": "Published on {{date}}",
+      "bySystem": "by the system",
+      "renewTitle": "This listing has ended",
+      "renewText": "Buyers cannot see it now. Choose a new last day to show it again.",
+      "renewDate": "New last day",
+      "renew": "Renew listing"
     },
     "cancelDialog": {
       "title": "Cancel this listing?",
@@ -514,8 +523,11 @@
       "QUANTITY_BELOW_SOLD": "The quantity cannot be below what is already sold.",
       "INVALID_STATUS_CHANGE": "This listing has already changed. Please open it again.",
       "NO_CHANGES": "There is nothing to save.",
-      "NOT_FOUND": "This listing was not found."
-    }
+      "NOT_FOUND": "This listing was not found.",
+      "DATE_IN_PAST": "This day has already passed.",
+      "DATE_TOO_FAR": "Choose a day within one year."
+    },
+    "availableUntil": "Available until {{date}}"
   },
   "seller": {
     "title": "Seller",

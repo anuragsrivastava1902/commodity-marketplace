@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { getErrorMessage } from '../api/errorMessage';
 import { getMyListings, type Listing, type ListingStatus } from '../api/listings';
 import { StatusBadge } from '../components/listings/StatusBadge';
+import { AvailableUntil } from '../components/listings/AvailableUntil';
 import { useListingText } from '../components/listings/problems';
 import { Button } from '../components/ui/Button';
 import { ButtonLink } from '../components/ui/ButtonLink';
@@ -41,6 +42,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
           {t('listings.priceLine', { price: listing.pricePerUnit, unit })}
         </p>
         <p className="mt-1 text-sm text-muted">{text.place(listing.location)}</p>
+        <AvailableUntil day={listing.availableUntil} className="mt-1 text-sm" />
         <div className="mt-3">
           <Link
             to={`/listings/${listing.id}`}

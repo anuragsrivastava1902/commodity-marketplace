@@ -55,6 +55,8 @@ export interface Listing {
   // True when the listing belongs to the business of the person who asks.
   isMine: boolean;
   publishedAt: string | null;
+  // The last day the listing is open (YYYY-MM-DD, India time). null = until cancelled.
+  availableUntil: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -63,7 +65,8 @@ export interface ListingEvent {
   id: string;
   fromStatus: ListingStatus | null;
   toStatus: ListingStatus;
-  changedBy: { id: string; name: string };
+  // null = the system (the expiry job).
+  changedBy: { id: string; name: string } | null;
   createdAt: string;
 }
 
@@ -85,6 +88,7 @@ export interface CreateListingInput {
   pricePerUnit: number;
   locationId?: string;
   description?: string;
+  availableUntil?: string;
   attributes: ValueInput[];
   // Only for a person who has no business yet: it is created together with the listing.
   business?: NewBusinessInput;
@@ -96,6 +100,8 @@ export interface UpdateListingInput {
   pricePerUnit?: number;
   locationId?: string;
   description?: string | null;
+  // `null` removes the date.
+  availableUntil?: string | null;
   attributes?: ValueInput[];
 }
 
@@ -117,6 +123,17 @@ export async function publishListing(id: string, signal?: AbortSignal) {
 export async function cancelListing(id: string, signal?: AbortSignal) {
   return (
     await api.post<{ listing: Listing }>(`/listings/${encodeURIComponent(id)}/cancel`, {}, signal)
+  ).listing;
+}
+
+// Expired -> Active with a new date (YYYY-MM-DD).
+export async function renewListing(id: string, availableUntil: string, signal?: AbortSignal) {
+  return (
+    await api.post<{ listing: Listing }>(
+      `/listings/${encodeURIComponent(id)}/renew`,
+      { availableUntil },
+      signal,
+    )
   ).listing;
 }
 

@@ -1,0 +1,26 @@
+// Dates without a time ("a day") are written YYYY-MM-DD, in India time (Step 2.3).
+
+const INDIA = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Kolkata',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+// Today in India as YYYY-MM-DD (the smallest day a seller can choose).
+export function todayInIndia(now: Date = new Date()): string {
+  return INDIA.format(now);
+}
+
+// "25 Dec", or "25 Dec 2027" when the year is not this year. By language.
+export function formatDay(day: string, language: string, now: Date = new Date()): string {
+  const sameYear = day.slice(0, 4) === todayInIndia(now).slice(0, 4);
+  // English is written day first ('25 Dec'), as in India.
+  return new Intl.DateTimeFormat(language === 'hi' ? 'hi-IN' : 'en-GB', {
+    day: 'numeric',
+    month: 'short',
+    ...(sameYear ? {} : { year: 'numeric' }),
+    // A day has no time: show it as it is, whatever the time zone of the phone.
+    timeZone: 'UTC',
+  }).format(new Date(`${day}T00:00:00.000Z`));
+}

@@ -18,7 +18,7 @@ export async function getSeller(userId: string | undefined, id: string) {
   if (!business || !business.isActive) throw SELLER_NOT_FOUND();
 
   const [openListingsCount, paths] = await Promise.all([
-    prisma.listing.count({ where: { ...openForSaleWhere, organisationId: business.id } }),
+    prisma.listing.count({ where: { ...openForSaleWhere(), organisationId: business.id } }),
     findPaths([business.locationId]),
   ]);
   const path = paths.get(business.locationId) ?? [];

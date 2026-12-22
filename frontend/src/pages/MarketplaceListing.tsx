@@ -5,6 +5,7 @@ import { ApiError } from '../api/client';
 import { getErrorMessage } from '../api/errorMessage';
 import { getListing, type Listing } from '../api/listings';
 import { useAuth } from '../auth/AuthContext';
+import { AvailableUntil } from '../components/listings/AvailableUntil';
 import { PhoneBlock } from '../components/listings/PhoneBlock';
 import { useListingText } from '../components/listings/problems';
 import { Button } from '../components/ui/Button';
@@ -122,6 +123,7 @@ export function MarketplaceListing() {
             {t('marketplace.detail.published', { date: published })}
           </p>
         )}
+        <AvailableUntil day={item.availableUntil} className="mt-1 font-semibold" />
         {item.description && (
           // Plain text only (React never turns it into HTML), with the line breaks kept.
           <p className="mt-2 break-words whitespace-pre-line">

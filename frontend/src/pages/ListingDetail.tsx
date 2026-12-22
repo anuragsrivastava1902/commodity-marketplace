@@ -9,13 +9,17 @@ import {
   getListing,
   getListingHistory,
   publishListing,
+  renewListing,
   updateListing,
   type Listing,
   type ListingEvent,
 } from '../api/listings';
+import { todayInIndia } from '../format/day';
+import { AvailableUntil } from '../components/listings/AvailableUntil';
 import { ListingForm } from '../components/listings/ListingForm';
 import { StatusBadge } from '../components/listings/StatusBadge';
 import { problemCode, useListingText } from '../components/listings/problems';
+import { TextField } from '../components/form/TextField';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
@@ -32,7 +36,7 @@ type Loaded =
   | { key: string; status: 'error'; error: unknown };
 
 type Notice =
-  | { kind: 'created' | 'published' | 'saved' | 'cancelled'; reason?: undefined }
+  | { kind: 'created' | 'published' | 'saved' | 'cancelled' | 'renewed'; reason?: undefined }
   | {
       kind: 'publishFailed';
       reason: string;
@@ -49,6 +53,9 @@ export function ListingDetail() {
   const [editing, setEditing] = useState(false);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
+  // The new date of a renew, and the problem with it (a code of listings.errors).
+  const [renewDate, setRenewDate] = useState('');
+  const [renewProblem, setRenewProblem] = useState<string | null>(null);
   const [actionError, setActionError] = useState<unknown>(null);
   const fromState = (location.state ?? {}) as { notice?: string; reason?: string };
   const [notice, setNotice] = useState<Notice | null>(
@@ -221,6 +228,7 @@ export function ListingDetail() {
                 {t('listings.detail.published', { date: published })}
               </p>
             )}
+            <AvailableUntil day={item.availableUntil} className="mt-1 font-semibold" />
             {item.description && (
               <p className="mt-2 break-words">
                 <span className="font-semibold">{t('listings.note')}: </span>
@@ -240,6 +248,37 @@ export function ListingDetail() {
                   </li>
                 ))}
               </ul>
+            )}
+
+            {item.status === 'EXPIRED' && (
+              <form
+                noValidate
+                className="mt-4 space-y-3 rounded-lg border border-line p-3"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (renewDate === '') return setRenewProblem('REQUIRED');
+                  if (renewDate < todayInIndia()) return setRenewProblem('DATE_IN_PAST');
+                  setRenewProblem(null);
+                  void act(() => renewListing(item.id, renewDate), 'renewed');
+                }}
+              >
+                <h2 className="text-lg font-bold">{t('listings.detail.renewTitle')}</h2>
+                <p className="text-sm text-muted">{t('listings.detail.renewText')}</p>
+                <TextField
+                  label={t('listings.detail.renewDate')}
+                  type="date"
+                  min={todayInIndia()}
+                  value={renewDate}
+                  onChange={(event) => {
+                    setRenewDate(event.target.value);
+                    setRenewProblem(null);
+                  }}
+                  error={renewProblem ? text.code(renewProblem) : undefined}
+                />
+                <Button type="submit" disabled={busy} className="w-full">
+                  {busy ? t('auth.pleaseWait') : t('listings.detail.renew')}
+                </Button>
+              </form>
             )}
 
             {canChange && (
@@ -296,7 +335,10 @@ export function ListingDetail() {
                         : t('listings.detail.first', { to: stateName(event.toStatus) })}
                     </p>
                     <p className="text-sm text-muted">
-                      {date} · {t('listings.detail.by', { name: event.changedBy.name })}
+                      {date} ·{' '}
+                      {event.changedBy
+                        ? t('listings.detail.by', { name: event.changedBy.name })
+                        : t('listings.detail.bySystem')}
                     </p>
                   </li>
                 );

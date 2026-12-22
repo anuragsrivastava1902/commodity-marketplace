@@ -84,6 +84,7 @@ function makeListing(id: string, extra: Partial<Listing> = {}): Listing {
     },
     isMine: false,
     publishedAt: '2026-12-21T10:00:00.000Z',
+    availableUntil: null,
     createdAt: '2026-12-21T10:00:00.000Z',
     updatedAt: '2026-12-21T10:00:00.000Z',
     ...extra,
@@ -1052,5 +1053,32 @@ describe('Seller page (P2.2-S2, S3)', () => {
 
     expect(await screen.findByText('This is your listing.')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'View seller' })).not.toBeInTheDocument();
+  });
+});
+
+describe('End date on the marketplace (P2.3-S4)', () => {
+  const year = new Date().getFullYear();
+
+  it('the card and the listing page show "Available until" only when there is a date', async () => {
+    fakeServer({
+      listings: [makeListing('a1', { availableUntil: `${year}-12-25` }), makeListing('a2')],
+    });
+    renderApp('/marketplace');
+
+    expect(await cards()).toHaveLength(2);
+    expect(screen.getAllByText(/Available until/)).toHaveLength(1);
+    expect(screen.getByText('Available until 25 Dec')).toBeInTheDocument();
+  });
+
+  it('the listing page shows the date, in Hindi too', async () => {
+    fakeServer({ listings: [makeListing('a1', { availableUntil: `${year}-12-25` })] });
+    renderApp('/marketplace/a1');
+    expect(await screen.findByText('Available until 25 Dec')).toBeInTheDocument();
+  });
+
+  it('a date in another year shows the year', async () => {
+    fakeServer({ listings: [makeListing('a1', { availableUntil: `${year + 1}-01-05` })] });
+    renderApp('/marketplace/a1');
+    expect(await screen.findByText(`Available until 5 Jan ${year + 1}`)).toBeInTheDocument();
   });
 });

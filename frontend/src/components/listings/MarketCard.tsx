@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import type { Listing } from '../../api/listings';
 import { Card } from '../ui/Card';
+import { AvailableUntil } from './AvailableUntil';
 import { useListingText } from './problems';
 
 const SHOWN_VALUES = 3;
@@ -30,6 +31,7 @@ export function MarketCard({ listing }: { listing: Listing }) {
           </p>
         )}
         <p className="mt-1 text-sm text-muted">{text.place(listing.location)}</p>
+        <AvailableUntil day={listing.availableUntil} className="mt-1 text-sm" />
         <Link
           to={`/sellers/${listing.seller.id}`}
           className="mt-1 inline-flex min-h-11 items-center text-sm text-primary-700 underline"

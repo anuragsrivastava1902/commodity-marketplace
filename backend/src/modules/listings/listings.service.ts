@@ -23,6 +23,8 @@ import type {
 } from './listings.schema';
 import { isEditable } from './listingStatus';
 import { isOpenForSale, openForSaleWhere } from './listings.visibility';
+import { assertAvailableUntil } from './availableUntil';
+import { dayToDate } from '../../utils/today';
 import {
   checkListingValues,
   type AttributeRule,
@@ -162,6 +164,8 @@ export async function createListing(userId: string, input: CreateListingBody) {
         }
       }
 
+      if (input.availableUntil) assertAvailableUntil(input.availableUntil);
+
       const listing = await tx.listing.create({
         data: {
           organisationId: organisation!.id,
@@ -171,6 +175,7 @@ export async function createListing(userId: string, input: CreateListingBody) {
           quantityAvailable: decimal(input.quantity),
           pricePerUnit: decimal(input.pricePerUnit),
           description: input.description ?? null,
+          availableUntil: input.availableUntil ? dayToDate(input.availableUntil) : null,
           attributes: {
             create: checked.values.map((v) => ({
               attributeId: v.attributeId,
@@ -222,6 +227,10 @@ export async function updateListing(userId: string, id: string, input: UpdateLis
     }
     if (input.pricePerUnit !== undefined) data.pricePerUnit = decimal(input.pricePerUnit);
     if (input.description !== undefined) data.description = input.description;
+    if (input.availableUntil !== undefined) {
+      if (input.availableUntil !== null) assertAvailableUntil(input.availableUntil);
+      data.availableUntil = input.availableUntil === null ? null : dayToDate(input.availableUntil);
+    }
     // Keeping the same village is always fine, even if it was switched off since.
     if (input.locationId !== undefined && input.locationId !== listing.locationId) {
       await assertVillageIsUsable(tx, input.locationId);
@@ -311,7 +320,7 @@ export async function browseListings(userId: string | undefined, query: BrowseQu
 
   const { items, total } = await repository.findPage(
     {
-      ...openForSaleWhere,
+      ...openForSaleWhere(),
       ...(query.commodityId ? { commodityId: query.commodityId } : {}),
       ...(query.sellerId ? { organisationId: query.sellerId } : {}),
       ...(villages ? { locationId: { in: villages } } : {}),

@@ -253,6 +253,8 @@ model Listing {
   description       String?
   status            ListingStatus @default(DRAFT)
   publishedAt       DateTime?
+  // The last day (India time) the listing is open for sale. Empty = until cancelled (Step 2.3).
+  availableUntil    DateTime?     @db.Date
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 
@@ -295,11 +297,12 @@ model ListingEvent {
   listingId   String         @db.Uuid
   fromStatus  ListingStatus?
   toStatus    ListingStatus
-  changedById String         @db.Uuid
+  // Empty = the system (for example the job that marks a listing Expired).
+  changedById String?        @db.Uuid
   createdAt   DateTime       @default(now())
 
   listing   Listing @relation(fields: [listingId], references: [id], onDelete: Restrict)
-  changedBy User    @relation(fields: [changedById], references: [id], onDelete: Restrict)
+  changedBy User?   @relation(fields: [changedById], references: [id], onDelete: Restrict)
 
   @@index([listingId, createdAt])
   @@index([changedById])

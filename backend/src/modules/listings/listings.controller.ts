@@ -5,6 +5,7 @@ import type {
   BrowseQuery,
   CreateListingBody,
   MyListingsQuery,
+  RenewListingBody,
   UpdateListingBody,
 } from './listings.schema';
 import * as status from './listings.status.service';
@@ -29,6 +30,13 @@ export async function updateListing(req: Request, res: Response) {
 
 export async function publishListing(req: Request, res: Response) {
   return sendSuccess(res, await status.publishListing(userOf(req), idOf(req)));
+}
+
+export async function renewListing(req: Request, res: Response) {
+  return sendSuccess(
+    res,
+    await status.renewListing(userOf(req), idOf(req), req.body as RenewListingBody),
+  );
 }
 
 export async function cancelListing(req: Request, res: Response) {

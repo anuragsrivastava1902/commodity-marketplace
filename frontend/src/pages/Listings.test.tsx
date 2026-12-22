@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Commodity } from '../api/commodities';
@@ -6,6 +6,7 @@ import type { Listing, ListingEvent, ListingStatus } from '../api/listings';
 import type { Location, LocationType } from '../api/locations';
 import type { Organisation } from '../api/organisations';
 import { saveToken } from '../auth/tokenStorage';
+import { todayInIndia } from '../format/day';
 import i18n from '../i18n';
 import { errorResponse, okResponse, renderApp } from '../test/helpers';
 
@@ -180,6 +181,7 @@ function makeListing(id: string, extra: Partial<Listing> = {}): Listing {
     },
     isMine: true,
     publishedAt: null,
+    availableUntil: null,
     createdAt: '2026-12-21T10:00:00.000Z',
     updatedAt: '2026-12-21T10:00:00.000Z',
     ...extra,
@@ -197,6 +199,8 @@ interface Options {
   listings?: Listing[];
   // Answer a write with something else (for example an error).
   onWrite?: (write: Write) => Response | null;
+  // Extra history lines for a listing (for example one made by the system).
+  extraEvents?: Record<string, ListingEvent[]>;
   // Answer for the list.
   onMine?: (query: URLSearchParams) => Response | null;
 }
@@ -220,6 +224,9 @@ function fakeServer(options: Options = {}) {
     events.set(listingId, list);
   };
   for (const l of listings) event(l.id, null, 'DRAFT');
+  for (const [id, more] of Object.entries(options.extraEvents ?? {})) {
+    events.set(id, [...(events.get(id) ?? []), ...more]);
+  }
 
   const fake = vi.fn(async (url: string, init?: RequestInit) => {
     const method = init?.method ?? 'GET';
@@ -263,6 +270,7 @@ function fakeServer(options: Options = {}) {
         quantityAvailable: body.quantity,
         pricePerUnit: body.pricePerUnit,
         location: placeOf(body.locationId ?? 'amhata'),
+        availableUntil: body.availableUntil ?? null,
       });
       listings.unshift(created);
       event(created.id, null, 'DRAFT');
@@ -271,7 +279,7 @@ function fakeServer(options: Options = {}) {
         headers: { 'Content-Type': 'application/json' },
       });
     }
-    const one = path.match(/^\/listings\/([^/]+)(\/history|\/publish|\/cancel)?$/);
+    const one = path.match(/^\/listings\/([^/]+)(\/history|\/publish|\/cancel|\/renew)?$/);
     const target = one && listings.find((l) => l.id === one[1]);
     if (!one || !target) return errorResponse(404, 'NOT_FOUND');
     if (one[2] === '/history') return okResponse({ events: events.get(target.id) ?? [] });
@@ -282,7 +290,15 @@ function fakeServer(options: Options = {}) {
       event(target.id, from, target.status);
       return okResponse({ listing: target });
     }
+    if (one[2] === '/renew') {
+      const from = target.status;
+      target.status = 'ACTIVE';
+      target.availableUntil = body.availableUntil;
+      event(target.id, from, 'ACTIVE');
+      return okResponse({ listing: target });
+    }
     if (method === 'PUT') {
+      if (body.availableUntil !== undefined) target.availableUntil = body.availableUntil;
       if (body.quantity !== undefined) {
         target.quantityTotal = body.quantity;
         target.quantityAvailable = body.quantity;
@@ -811,5 +827,209 @@ describe('One listing (S8)', () => {
     expect(screen.getByText('camel')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'चालू करें' })).toBeInTheDocument();
     expect(screen.getByText('ड्राफ़्ट के रूप में बनाई गई')).toBeInTheDocument();
+  });
+});
+
+describe('End date (P2.3-S4)', () => {
+  const TODAY = todayInIndia();
+  const later = (days: number) => {
+    const d = new Date(`${TODAY}T00:00:00.000Z`);
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+  };
+
+  it('Post stock has an optional date box whose smallest day is today, and sends it as YYYY-MM-DD', async () => {
+    const server = fakeServer();
+    renderApp('/listings/new');
+    await openForm();
+    await userEvent.selectOptions(box('Commodity'), 'Milk');
+    await type('Quantity', '100');
+    await type('Price', '50');
+    await type('Fat (%)', '4');
+    const date = screen.getByLabelText('Available until (optional)');
+    expect(date).toHaveAttribute('type', 'date');
+    expect(date).toHaveAttribute('min', TODAY);
+
+    fireEvent.change(date, { target: { value: later(10) } });
+    await userEvent.click(screen.getByRole('button', { name: 'Save as draft' }));
+
+    await waitFor(() => expect(server.writes[0]?.body.availableUntil).toBe(later(10)));
+  });
+
+  it('an empty date box sends no date', async () => {
+    const server = fakeServer();
+    renderApp('/listings/new');
+    await openForm();
+    await userEvent.selectOptions(box('Commodity'), 'Milk');
+    await type('Quantity', '100');
+    await type('Price', '50');
+    await type('Fat (%)', '4');
+    await userEvent.click(screen.getByRole('button', { name: 'Save as draft' }));
+
+    await waitFor(() => expect(server.writes).toHaveLength(1));
+    expect(server.writes[0].body).not.toHaveProperty('availableUntil');
+  });
+
+  it('a past day gives a message and sends nothing', async () => {
+    const server = fakeServer();
+    renderApp('/listings/new');
+    await openForm();
+    await userEvent.selectOptions(box('Commodity'), 'Milk');
+    await type('Quantity', '100');
+    await type('Price', '50');
+    await type('Fat (%)', '4');
+    fireEvent.change(screen.getByLabelText('Available until (optional)'), {
+      target: { value: later(-1) },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Save as draft' }));
+
+    expect(await screen.findByText('This day has already passed.')).toBeInTheDocument();
+    expect(server.writes).toHaveLength(0);
+  });
+
+  it('shows the problem the server finds (too far)', async () => {
+    fakeServer({
+      onWrite: () =>
+        problem(400, 'VALIDATION_ERROR', [{ field: 'availableUntil', code: 'DATE_TOO_FAR' }]),
+    });
+    renderApp('/listings/new');
+    await openForm();
+    await userEvent.selectOptions(box('Commodity'), 'Milk');
+    await type('Quantity', '100');
+    await type('Price', '50');
+    await type('Fat (%)', '4');
+    fireEvent.change(screen.getByLabelText('Available until (optional)'), {
+      target: { value: later(500) },
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Save as draft' }));
+
+    expect(await screen.findByText('Choose a day within one year.')).toBeInTheDocument();
+  });
+
+  it('Edit shows the saved date, can change it and can remove it (sends null)', async () => {
+    const server = fakeServer({
+      listings: [makeListing('l1', { status: 'ACTIVE', availableUntil: later(5) })],
+    });
+    renderApp('/listings/l1');
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    const date = screen.getByLabelText('Available until (optional)');
+    expect(date).toHaveValue(later(5));
+
+    fireEvent.change(date, { target: { value: later(9) } });
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(server.writes[0].body).toEqual({ availableUntil: later(9) }));
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remove the date' }));
+    expect(screen.getByLabelText('Available until (optional)')).toHaveValue('');
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(server.writes[1].body).toEqual({ availableUntil: null }));
+  });
+
+  it('shows "Available until" on My listings and on the listing page, and nothing without a date', async () => {
+    fakeServer({
+      listings: [
+        makeListing('l1', { status: 'ACTIVE', availableUntil: `${TODAY.slice(0, 4)}-12-25` }),
+        makeListing('l2', { status: 'ACTIVE' }),
+      ],
+    });
+    renderApp('/listings');
+    expect(await items()).toHaveLength(2);
+    expect(screen.getAllByText('Available until 25 Dec')).toHaveLength(1);
+    expect(screen.getAllByText(/Available until/)).toHaveLength(1);
+  });
+
+  it('the listing page shows the date', async () => {
+    fakeServer({
+      listings: [
+        makeListing('l1', { status: 'ACTIVE', availableUntil: `${TODAY.slice(0, 4)}-12-25` }),
+      ],
+    });
+    renderApp('/listings/l1');
+
+    expect(await screen.findByText('Available until 25 Dec')).toBeInTheDocument();
+  });
+
+  it('an Expired listing shows the Expired chip, Renew and no Edit or Cancel', async () => {
+    fakeServer({ listings: [makeListing('l1', { status: 'EXPIRED', availableUntil: later(-2) })] });
+    renderApp('/listings/l1');
+
+    expect(await screen.findByText('Expired')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Renew listing' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cancel listing' })).not.toBeInTheDocument();
+  });
+
+  it('Renew needs a day, refuses a past one, and then renews with the new date', async () => {
+    const server = fakeServer({
+      listings: [makeListing('l1', { status: 'EXPIRED', availableUntil: later(-2) })],
+    });
+    renderApp('/listings/l1');
+    const renew = await screen.findByRole('button', { name: 'Renew listing' });
+
+    await userEvent.click(renew);
+    expect(await screen.findByText('Please fill this in.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('New last day'), { target: { value: later(-1) } });
+    await userEvent.click(renew);
+    expect(await screen.findByText('This day has already passed.')).toBeInTheDocument();
+    expect(server.writes).toHaveLength(0);
+
+    fireEvent.change(screen.getByLabelText('New last day'), { target: { value: later(30) } });
+    await userEvent.click(renew);
+
+    expect(await screen.findByText('The listing is open again.')).toBeInTheDocument();
+    expect(server.writes).toEqual([
+      { method: 'POST', path: '/listings/l1/renew', body: { availableUntil: later(30) } },
+    ]);
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Renew listing' })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+  });
+
+  it('shows the error of a renew that the server refuses', async () => {
+    fakeServer({
+      listings: [makeListing('l1', { status: 'EXPIRED' })],
+      onWrite: () =>
+        problem(400, 'VALIDATION_ERROR', [{ field: 'commodityId', code: 'COMMODITY_INACTIVE' }]),
+    });
+    renderApp('/listings/l1');
+    fireEvent.change(await screen.findByLabelText('New last day'), { target: { value: later(3) } });
+    await userEvent.click(screen.getByRole('button', { name: 'Renew listing' }));
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Renew listing' })).toBeEnabled();
+  });
+
+  it('the history says "by the system" for a line made by the job', async () => {
+    fakeServer({
+      listings: [makeListing('l1', { status: 'EXPIRED' })],
+      extraEvents: {
+        l1: [
+          {
+            id: 'e9',
+            fromStatus: 'ACTIVE',
+            toStatus: 'EXPIRED',
+            changedBy: null,
+            createdAt: '2026-12-22T10:00:00.000Z',
+          },
+        ],
+      },
+    });
+    renderApp('/listings/l1');
+
+    expect(await screen.findByText('Active to Expired')).toBeInTheDocument();
+    expect(screen.getByText(/by the system/)).toBeInTheDocument();
+    expect(screen.getAllByText(/by Ramesh Kumar/)).toHaveLength(1);
+  });
+
+  it('shows the date box and the Renew box in Hindi', async () => {
+    fakeServer({ listings: [makeListing('l1', { status: 'EXPIRED' })] });
+    await i18n.changeLanguage('hi');
+    renderApp('/listings/l1');
+
+    expect(await screen.findByText('यह सूची समाप्त हो गई है')).toBeInTheDocument();
+    expect(screen.getByLabelText('नई आख़िरी तारीख़')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'सूची फिर से चालू करें' })).toBeInTheDocument();
   });
 });

@@ -4,15 +4,16 @@
 export type ListingStatus =
   'DRAFT' | 'ACTIVE' | 'PARTIALLY_FULFILLED' | 'SOLD' | 'EXPIRED' | 'CANCELLED';
 
-// Step 1.6 allows only these changes. PARTIALLY_FULFILLED and SOLD come with orders (Phase 3)
-// and EXPIRED with expiry dates (Step 2.3); each of those steps adds its lines here.
+// PARTIALLY_FULFILLED and SOLD come with orders (Phase 3); that step adds its lines here.
+// ACTIVE/PARTIALLY_FULFILLED -> EXPIRED is done by the system only (the expiry job).
+// EXPIRED -> ACTIVE is done only by "renew" (publish refuses it, see the status service).
 // CANCELLED is final.
 const ALLOWED: Record<ListingStatus, readonly ListingStatus[]> = {
   DRAFT: ['ACTIVE', 'CANCELLED'],
-  ACTIVE: ['CANCELLED'],
-  PARTIALLY_FULFILLED: [],
+  ACTIVE: ['CANCELLED', 'EXPIRED'],
+  PARTIALLY_FULFILLED: ['EXPIRED'],
   SOLD: [],
-  EXPIRED: [],
+  EXPIRED: ['ACTIVE'],
   CANCELLED: [],
 };
 

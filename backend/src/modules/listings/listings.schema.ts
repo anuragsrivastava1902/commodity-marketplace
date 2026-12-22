@@ -7,6 +7,7 @@ import {
 import { nameSchema } from '../auth/name';
 import { phoneSchema } from '../auth/phone';
 import { businessTypeSchema } from '../organisations/organisations.schema';
+import { isRealDay } from './availableUntil';
 import { descriptionSchema, priceSchema, quantitySchema } from './listingFields';
 
 const idSchema = z.uuid().openapi({ example: '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b' });
@@ -53,6 +54,22 @@ export const newBusinessSchema = z
       'listing. Ignored when the person already has a business.',
   });
 
+// A day, written YYYY-MM-DD. The rules "today or later, at most 365 days" are checked in the
+// service (they need today's date in India) and give DATE_IN_PAST or DATE_TOO_FAR.
+const dayText = z
+  .string({ error: 'INVALID' })
+  .refine(isRealDay, 'INVALID')
+  .openapi({ example: '2026-12-31', description: 'A day, written YYYY-MM-DD (India time).' });
+
+const availableUntilSchema = dayText
+  .nullable()
+  .optional()
+  .openapi({
+    description:
+      'The last day the listing is open for sale (India time): today or later, at most 365 days ' +
+      'ahead. Empty or `null` = until cancelled. On update, `null` removes the date.',
+  });
+
 // Body of POST /listings. Any other field (status, unit, quantityAvailable...) is ignored.
 export const createListingBodySchema = z
   .object({
@@ -63,6 +80,7 @@ export const createListingBodySchema = z
     pricePerUnit: priceSchema,
     locationId: locationIdSchema.optional(),
     description: descriptionSchema.optional(),
+    availableUntil: availableUntilSchema,
     attributes: attributesSchema.optional(),
     business: newBusinessSchema.optional(),
   })
@@ -77,6 +95,7 @@ export const updateListingBodySchema = z
     pricePerUnit: priceSchema.optional(),
     locationId: locationIdSchema.optional(),
     description: descriptionSchema.optional(),
+    availableUntil: availableUntilSchema,
     attributes: attributesSchema.optional().openapi({
       description: 'Replaces the WHOLE list of quality values of the listing.',
     }),
@@ -88,6 +107,13 @@ export const updateListingBodySchema = z
   .openapi('UpdateListingRequest');
 
 export type UpdateListingBody = z.infer<typeof updateListingBodySchema>;
+
+// Body of POST /listings/:id/renew. The new date is required.
+export const renewListingBodySchema = z
+  .object({ availableUntil: dayText })
+  .openapi('RenewListingRequest');
+
+export type RenewListingBody = z.infer<typeof renewListingBodySchema>;
 
 // ---- What we send out ----
 
@@ -168,6 +194,10 @@ export const listingSchema = z
       description: 'True when the listing belongs to the business of the person who asks.',
     }),
     publishedAt: z.string().nullable().openapi({ example: '2026-12-21T10:00:00.000Z' }),
+    availableUntil: z.string().nullable().openapi({
+      example: '2026-12-31',
+      description: 'The last day the listing is open (YYYY-MM-DD, India). null = until cancelled.',
+    }),
     createdAt: z.string().openapi({ example: '2026-12-21T10:00:00.000Z' }),
     updatedAt: z.string().openapi({ example: '2026-12-21T10:00:00.000Z' }),
   })
@@ -183,7 +213,10 @@ export const listingEventSchema = z
     id: idSchema,
     fromStatus: statusSchema.nullable().openapi({ description: 'Empty for the first event.' }),
     toStatus: statusSchema,
-    changedBy: z.object({ id: idSchema, name: z.string().openapi({ example: 'Ramesh Kumar' }) }),
+    changedBy: z
+      .object({ id: idSchema, name: z.string().openapi({ example: 'Ramesh Kumar' }) })
+      .nullable()
+      .openapi({ description: 'null = the system (the expiry job).' }),
     createdAt: z.string().openapi({ example: '2026-12-21T10:00:00.000Z' }),
   })
   .openapi('ListingEvent');

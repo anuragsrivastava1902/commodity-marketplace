@@ -10,6 +10,7 @@ import {
   listingResponseSchema,
   myListingsQuerySchema,
   myListingsResponseSchema,
+  renewListingBodySchema,
   updateListingBodySchema,
 } from './listings.schema';
 
@@ -112,6 +113,31 @@ registry.registerPath({
   responses: {
     200: {
       description: 'The listing (status CANCELLED)',
+      content: { 'application/json': { schema: listingResponseSchema } },
+    },
+    ...errors,
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/v1/listings/{id}/renew',
+  tags: ['Listings'],
+  summary: 'Renew an expired listing with a new date',
+  description:
+    'Expired → Active, with a new `availableUntil` (required: today or later, at most 365 days ' +
+    'ahead; else 400 `DATE_IN_PAST` or `DATE_TOO_FAR`). `publishedAt` is set to now, so the ' +
+    'listing is new in the marketplace. The commodity must be switched on and the values must ' +
+    "follow today's rules (as in publish). Any other status gives 409 `INVALID_STATUS_CHANGE`. " +
+    'Writes one event. Another business gets 404.',
+  security: [{ bearerAuth: [] }],
+  request: {
+    params: listingParamsSchema,
+    body: { ...jsonBody(renewListingBodySchema), required: true },
+  },
+  responses: {
+    200: {
+      description: 'The listing (status ACTIVE)',
       content: { 'application/json': { schema: listingResponseSchema } },
     },
     ...errors,

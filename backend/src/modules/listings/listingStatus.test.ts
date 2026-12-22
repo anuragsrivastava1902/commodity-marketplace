@@ -15,12 +15,22 @@ describe('canChange', () => {
     ['DRAFT', 'ACTIVE'],
     ['DRAFT', 'CANCELLED'],
     ['ACTIVE', 'CANCELLED'],
+    ['ACTIVE', 'EXPIRED'],
+    ['PARTIALLY_FULFILLED', 'EXPIRED'],
+    ['EXPIRED', 'ACTIVE'],
   ] as const)('allows %s -> %s', (from, to) => {
     expect(canChange(from, to)).toBe(true);
   });
 
   it('refuses every other change (all 36 pairs checked)', () => {
-    const allowed = new Set(['DRAFT>ACTIVE', 'DRAFT>CANCELLED', 'ACTIVE>CANCELLED']);
+    const allowed = new Set([
+      'DRAFT>ACTIVE',
+      'DRAFT>CANCELLED',
+      'ACTIVE>CANCELLED',
+      'ACTIVE>EXPIRED',
+      'PARTIALLY_FULFILLED>EXPIRED',
+      'EXPIRED>ACTIVE',
+    ]);
 
     for (const from of ALL) {
       for (const to of ALL) {
@@ -29,8 +39,9 @@ describe('canChange', () => {
     }
   });
 
-  it('never leaves CANCELLED, SOLD or EXPIRED, and never goes back to DRAFT', () => {
-    for (const final of ['CANCELLED', 'SOLD', 'EXPIRED'] as const) {
+  it('never leaves CANCELLED or SOLD, EXPIRED only goes to ACTIVE, and never back to DRAFT', () => {
+    expect(ALL.filter((to) => canChange('EXPIRED', to))).toEqual(['ACTIVE']);
+    for (const final of ['CANCELLED', 'SOLD'] as const) {
       for (const to of ALL) expect(canChange(final, to)).toBe(false);
     }
     for (const from of ALL) expect(canChange(from, 'DRAFT')).toBe(false);
