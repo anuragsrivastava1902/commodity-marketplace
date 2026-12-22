@@ -7,3 +7,4 @@ import '../modules/organisations/organisations.openapi';
 import '../modules/commodities/commodities.openapi';
 import '../modules/listings/listings.openapi';
 import '../modules/sellers/sellers.openapi';
+import '../modules/requirements/requirements.openapi';

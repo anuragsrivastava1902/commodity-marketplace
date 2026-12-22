@@ -1513,6 +1513,358 @@
           }
         }
       ]
+    },
+    {
+      "name": "Requirements",
+      "item": [
+        {
+          "name": "Browse requirements (public, no login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "A buyer requirement is NOT an order: it reserves no stock and creates no transaction. Public. The buyer phone is null without a token.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/requirements?pageSize=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "requirements"],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Browse requirements with filters (public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "A buyer requirement is NOT an order: it reserves no stock and creates no transaction. Filters: commodityId, locationId (matches both ways), frequency, minQuantity, buyerId.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/requirements?frequency=DAILY&minQuantity=100",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "requirements"],
+              "query": [
+                {
+                  "key": "frequency",
+                  "value": "DAILY"
+                },
+                {
+                  "key": "minQuantity",
+                  "value": "100"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Browse requirements (logged in: with the phone)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "A buyer requirement is NOT an order: it reserves no stock and creates no transaction. With a token the buyer phone is sent.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/requirements",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "requirements"]
+            }
+          }
+        },
+        {
+          "name": "Post a requirement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "const r = pm.response.json(); if (r.data && r.data.requirement) pm.collectionVariables.set('requirementId', r.data.requirement.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "A buyer requirement is NOT an order: it reserves no stock and creates no transaction. Needs a business (or send `business` with its village). Saves requirementId. Set commodityId and locationId first (any place level).",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/requirements",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "requirements"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"commodityId\": \"{{commodityId}}\",\n  \"quantity\": 500,\n  \"frequency\": \"DAILY\",\n  \"locationId\": \"{{locationId}}\",\n  \"validUntil\": \"2027-01-31\",\n  \"expectedPricePerUnit\": 55,\n  \"qualityRequirements\": [\n    {\n      \"key\": \"fat_percent\",\n      \"min\": 6.5\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "My requirements",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "The requirements of my business. group=open or closed.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/requirements/mine?group=open",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "requirements", "mine"],
+              "query": [
+                {
+                  "key": "group",
+                  "value": "open"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get one requirement (public when open)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Public for an open requirement; others get 404 (the owner sees all).",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/requirements/{{requirementId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "requirements", "{{requirementId}}"]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Change a requirement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Only while Active or Paused.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/requirements/{{requirementId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "requirements", "{{requirementId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 800\n}"
+            }
+          }
+        },
+        {
+          "name": "Pause a requirement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Active to Paused.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/requirements/{{requirementId}}/pause",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "requirements", "{{requirementId}}", "pause"]
+            }
+          }
+        },
+        {
+          "name": "Resume a requirement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Paused to Active.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/requirements/{{requirementId}}/resume",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "requirements", "{{requirementId}}", "resume"]
+            }
+          }
+        },
+        {
+          "name": "Close a requirement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Final.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/requirements/{{requirementId}}/close",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "requirements", "{{requirementId}}", "close"]
+            }
+          }
+        },
+        {
+          "name": "Renew an expired requirement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Expired to Active with a new date.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/requirements/{{requirementId}}/renew",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "requirements", "{{requirementId}}", "renew"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"validUntil\": \"2027-02-15\"\n}"
+            }
+          }
+        },
+        {
+          "name": "History of a requirement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Owner only.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/requirements/{{requirementId}}/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "requirements", "{{requirementId}}", "history"]
+            }
+          }
+        }
+      ]
     }
   ],
   "auth": {

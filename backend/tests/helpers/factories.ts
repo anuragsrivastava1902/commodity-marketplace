@@ -201,3 +201,36 @@ export async function createTestListing(
     },
   });
 }
+
+// A buyer requirement (Step 2.5). Pass `attributes` to add quality needs.
+export async function createTestRequirement(
+  overrides: Partial<{
+    organisationId: string;
+    commodityId: string;
+    locationId: string;
+    quantity: number | string;
+    frequency: 'ONE_TIME' | 'DAILY' | 'WEEKLY' | 'MONTHLY';
+    expectedPricePerUnit: number | null;
+    description: string | null;
+    status: 'ACTIVE' | 'PAUSED' | 'CLOSED' | 'EXPIRED';
+    validUntil: Date;
+    postedAt: Date;
+  }> = {},
+) {
+  const organisation = overrides.organisationId
+    ? await prisma.organisation.findUniqueOrThrow({ where: { id: overrides.organisationId } })
+    : (await createTestOrganisation()).organisation;
+  const in30Days = new Date(Date.now() + 30 * 24 * 3600 * 1000);
+
+  return prisma.buyRequirement.create({
+    data: {
+      organisationId: organisation.id,
+      commodityId: overrides.commodityId ?? (await createTestCommodity()).id,
+      locationId: overrides.locationId ?? organisation.locationId,
+      quantity: 100,
+      frequency: 'DAILY',
+      validUntil: new Date(`${in30Days.toISOString().slice(0, 10)}T00:00:00.000Z`),
+      ...overrides,
+    },
+  });
+}

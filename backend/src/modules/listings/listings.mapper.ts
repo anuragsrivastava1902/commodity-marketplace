@@ -22,7 +22,7 @@ export interface Viewer {
   organisationId: string | null;
 }
 
-const place = (path: PathItem[]) => {
+export const place = (path: PathItem[]) => {
   const last = path[path.length - 1];
   return {
     id: last.id,

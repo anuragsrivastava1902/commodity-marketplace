@@ -6,6 +6,7 @@ import healthRoutes from './modules/health/health.routes';
 import listingsRoutes from './modules/listings/listings.routes';
 import locationsRoutes from './modules/locations/locations.routes';
 import organisationsRoutes from './modules/organisations/organisations.routes';
+import requirementsRoutes from './modules/requirements/requirements.routes';
 import sellersRoutes from './modules/sellers/sellers.routes';
 import usersRoutes from './modules/users/users.routes';
 
@@ -21,5 +22,6 @@ router.use('/units', unitsRoutes);
 router.use('/commodities', commoditiesRoutes);
 router.use('/listings', listingsRoutes);
 router.use('/sellers', sellersRoutes);
+router.use('/requirements', requirementsRoutes);
 
 export default router;
