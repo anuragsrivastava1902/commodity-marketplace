@@ -502,6 +502,7 @@ Acceptance criteria:
 6. View seller profiles.
 7. Add listing expiration.
 8. Add listing history.
+9. Buyer requirements: buyers publish what they want to buy (added later; a requirement is not an order).
 
 ## Phase 3 — Trading Workflow
 

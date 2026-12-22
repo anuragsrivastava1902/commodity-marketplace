@@ -44,6 +44,8 @@ Each story has:
 | 2.2 Seller profile | [P2.2-seller-profile.md](P2.2-seller-profile.md) | P2.2-S1 to P2.2-S3 | To Do |
 | 2.3 Listing expiry | [P2.3-expiry.md](P2.3-expiry.md) | P2.3-S1 to P2.3-S5 | To Do |
 | 2.4 Closed listings | [P2.4-history.md](P2.4-history.md) | P2.4-S1 to P2.4-S2 | To Do |
+| 2.5 Buyer requirements | [P2.5-buyer-requirements.md](P2.5-buyer-requirements.md) | P2.5-S1 to P2.5-S5 | To Do |
+| 2.6 Requirements website | [P2.6-buyer-requirements-website.md](P2.6-buyer-requirements-website.md) | P2.6-S1 to P2.6-S5 | To Do |
 | UI refresh | [UI-ui-refresh.md](UI-ui-refresh.md) | UI-S1 to UI-S4 | To Do (after Phase 2) |
 
 Rule: every story that adds or changes behaviour must include its tests (from Step 0.6 on; the frontend has its own tests since Step 0.8).
