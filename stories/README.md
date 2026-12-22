@@ -41,7 +41,7 @@ Each story has:
 | 1.7 Marketplace browse    | [P1.7-marketplace.md](P1.7-marketplace.md)               | P1.7-S1 to P1.7-S6 | Done   |
 
 | 2.1 Price filter | [P2.1-price-filter.md](P2.1-price-filter.md) | P2.1-S1 to P2.1-S3 | To Do |
-| 2.2 Seller profile | [P2.2-seller-profile.md](P2.2-seller-profile.md) | P2.2-S1 to P2.2-S3 | To Do |
+| 2.2 Seller profile | [P2.2-seller-profile.md](P2.2-seller-profile.md) | P2.2-S1 to P2.2-S3 | Done |
 | 2.3 Listing expiry | [P2.3-expiry.md](P2.3-expiry.md) | P2.3-S1 to P2.3-S5 | To Do |
 | 2.4 Closed listings | [P2.4-history.md](P2.4-history.md) | P2.4-S1 to P2.4-S2 | To Do |
 | 2.5 Buyer requirements | [P2.5-buyer-requirements.md](P2.5-buyer-requirements.md) | P2.5-S1 to P2.5-S5 | To Do |

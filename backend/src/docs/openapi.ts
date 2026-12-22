@@ -19,6 +19,8 @@ const tags = [
   { name: 'Locations', description: 'The places: state, district, block and village' },
   { name: 'Organisations', description: 'My business (name, type, place, phone)' },
   { name: 'Commodities', description: 'Units, commodities and their quality details' },
+  { name: 'Listings', description: 'Post stock, the marketplace and my listings' },
+  { name: 'Sellers', description: 'The public page of one seller' },
 ];
 
 export function buildOpenApiDocument() {

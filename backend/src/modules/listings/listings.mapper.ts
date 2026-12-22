@@ -89,6 +89,7 @@ export function toListing(row: ListingRow, pathOf: (id: string) => PathItem[], v
     }),
     // The business that sells. No ids and no user: a stranger learns only what they need.
     seller: {
+      id: row.organisation.id,
       name: row.organisation.name,
       businessType: row.organisation.businessType,
       phone: viewer.loggedIn ? row.organisation.phone : null,

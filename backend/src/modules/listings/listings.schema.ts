@@ -149,6 +149,7 @@ export const listingSchema = z
     ),
     seller: z
       .object({
+        id: idSchema.openapi({ description: 'The id of the business (not of a person).' }),
         name: z.string().openapi({ example: 'Shree Ram Dairy' }),
         businessType: businessTypeSchema,
         phone: z.string().nullable().openapi({
@@ -159,7 +160,10 @@ export const listingSchema = z
           path: z.array(pathItemSchema).openapi({ description: 'The village of the business.' }),
         }),
       })
-      .openapi({ description: 'The business that sells. No ids.' }),
+      .openapi({
+        description:
+          'The business that sells. `id` is the id of the business (it opens the seller page); the id of a person is never sent.',
+      }),
     isMine: z.boolean().openapi({
       description: 'True when the listing belongs to the business of the person who asks.',
     }),
@@ -242,6 +246,9 @@ export const browseQuerySchema = paginationQuerySchema
     locationId: z.uuid({ error: 'INVALID' }).optional().openapi({
       description:
         'Only listings whose village is inside this place (a state, district, block or village).',
+    }),
+    sellerId: z.uuid({ error: 'INVALID' }).optional().openapi({
+      description: 'Only the listings of this business (the seller page uses it).',
     }),
     minPrice: priceQuerySchema.optional().openapi({
       type: 'number',

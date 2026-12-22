@@ -316,10 +316,13 @@ describe('GET /listings (the public marketplace)', () => {
       expect(item.id).toBe(listing.id);
       expect(Object.keys(item.seller).sort()).toEqual([
         'businessType',
+        'id',
         'location',
         'name',
         'phone',
       ]);
+      // The id of the business is public since Step 2.2 (it opens the seller page).
+      expect(item.seller.id).toBe(seller.organisation!.id);
       expect(item.seller).toMatchObject({ name: 'Shree Ram Dairy', businessType: 'DAIRY' });
       expect(item.seller.location.path.map((p: { type: string }) => p.type)).toEqual([
         'STATE',
@@ -328,9 +331,8 @@ describe('GET /listings (the public marketplace)', () => {
         'VILLAGE',
       ]);
       expect(item.isMine).toBe(false);
-      // No ids of the business or of the user, no history.
+      // The id of a PERSON is never sent, and there is no history.
       const text = JSON.stringify(item);
-      expect(text).not.toContain(seller.organisation!.id);
       expect(text).not.toContain(seller.user.id);
       expect(item).not.toHaveProperty('organisationId');
       expect(item).not.toHaveProperty('events');

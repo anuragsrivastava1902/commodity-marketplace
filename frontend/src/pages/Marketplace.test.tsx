@@ -76,6 +76,7 @@ function makeListing(id: string, extra: Partial<Listing> = {}): Listing {
     description: null,
     attributes: [value('fat_percent', 'Fat %', 4.5)],
     seller: {
+      id: 'org1',
       name: 'Shree Ram Dairy',
       businessType: 'DAIRY',
       phone: null,
@@ -94,6 +95,7 @@ interface Options {
   loggedIn?: boolean;
   onMarket?: (query: URLSearchParams) => Response | null;
   commodities?: Commodity[] | Error;
+  onSeller?: (id: string) => Response | null;
 }
 
 // A fake server for the marketplace pages. It gives the phone only when a token is sent.
@@ -102,6 +104,7 @@ function fakeServer(options: Options = {}) {
   const calls: string[] = [];
   const marketQueries: URLSearchParams[] = [];
   const oneCalls: Array<{ id: string; auth: string | null }> = [];
+  const sellerCalls: Array<{ id: string; auth: string | null }> = [];
   const fake = vi.fn(async (url: string, init?: RequestInit) => {
     const address = new URL(url, 'http://x');
     const path = address.pathname.replace('/api/v1', '');
@@ -132,12 +135,34 @@ function fakeServer(options: Options = {}) {
     }
     const withPhone = (l: Listing): Listing =>
       headers.Authorization ? { ...l, seller: { ...l.seller, phone: PHONE } } : l;
+    const sellerMatch = path.match(/^\/sellers\/([^/]+)$/);
+    if (sellerMatch) {
+      const id = sellerMatch[1];
+      sellerCalls.push({ id, auth: headers.Authorization ?? null });
+      const custom = options.onSeller?.(id);
+      if (custom) return custom;
+      const own = listings.filter((l) => l.seller.id === id);
+      if (own.length === 0) return errorResponse(404, 'NOT_FOUND');
+      return okResponse({
+        seller: {
+          id,
+          name: own[0].seller.name,
+          businessType: own[0].seller.businessType,
+          phone: headers.Authorization ? PHONE : null,
+          location: own[0].seller.location,
+          memberSince: '2026-03-15T10:00:00.000Z',
+          openListingsCount: own.length,
+          isMine: own[0].isMine,
+        },
+      });
+    }
     if (path === '/listings') {
       marketQueries.push(address.searchParams);
       const custom = options.onMarket?.(address.searchParams);
       if (custom) return custom;
       const commodity = address.searchParams.get('commodityId');
       const place = address.searchParams.get('locationId');
+      const sellerId = address.searchParams.get('sellerId');
       const minPrice = address.searchParams.get('minPrice');
       const maxPrice = address.searchParams.get('maxPrice');
       const page = Number(address.searchParams.get('page') ?? 1);
@@ -146,6 +171,7 @@ function fakeServer(options: Options = {}) {
         (l) =>
           (!commodity || l.commodity.id === commodity) &&
           (!place || l.location.path.some((p) => p.id === place)) &&
+          (!sellerId || l.seller.id === sellerId) &&
           (minPrice === null || l.pricePerUnit >= Number(minPrice)) &&
           (maxPrice === null || l.pricePerUnit <= Number(maxPrice)),
       );
@@ -166,7 +192,7 @@ function fakeServer(options: Options = {}) {
   vi.stubGlobal('fetch', fake);
   if (options.loggedIn) saveToken('saved-token');
   else clearToken();
-  return { fake, calls, marketQueries, oneCalls };
+  return { fake, calls, marketQueries, oneCalls, sellerCalls };
 }
 
 const box = (name: string) => screen.getByRole('combobox', { name });
@@ -791,5 +817,240 @@ describe('Price filter (P2.1-S2)', () => {
     expect(await screen.findByLabelText('सबसे कम कीमत')).toBeInTheDocument();
     expect(screen.getByLabelText('सबसे ज़्यादा कीमत')).toBeInTheDocument();
     expect(screen.getByText('एक L की कीमत')).toBeInTheDocument();
+  });
+});
+
+describe('Seller page (P2.2-S2, S3)', () => {
+  const other = (id: string, name: string) => ({
+    ...makeListing(id).seller,
+    id: `org-${id}`,
+    name,
+  });
+  const lastSeller = (server: ReturnType<typeof fakeServer>) => server.sellerCalls.at(-1)!;
+
+  it('shows the seller and the open listings of this business only, to a visitor', async () => {
+    const server = fakeServer({
+      listings: [
+        makeListing('a1'),
+        makeListing('a2', {
+          commodity: { id: 'wheat', code: 'WHEAT', name: 'Wheat', nameHi: null },
+        }),
+        makeListing('b1', { seller: other('b1', 'Other Dairy') }),
+      ],
+    });
+    renderApp('/sellers/org1');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Shree Ram Dairy', level: 1 }),
+    ).toBeInTheDocument();
+    const main = within(screen.getByRole('main'));
+    expect(main.getByText('Dairy')).toBeInTheDocument();
+    expect(main.getByText(/Village of the seller: Bari, Rudauli, Ayodhya/)).toBeInTheDocument();
+    expect(main.getByText('Member since March 2026')).toBeInTheDocument();
+    expect(main.getByText('Open listings: 2')).toBeInTheDocument();
+    expect(await cards()).toHaveLength(2);
+    expect(server.marketQueries.at(-1)?.get('sellerId')).toBe('org1');
+    expect(main.queryByText('Other Dairy')).not.toBeInTheDocument();
+    // A visitor: no phone anywhere, a Log in button.
+    expect(document.body.textContent).not.toContain(PHONE);
+    expect(document.querySelector('a[href^="tel:"]')).toBeNull();
+    expect(main.getByText('Log in to see the phone number.')).toBeInTheDocument();
+    expect(main.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
+    expect(document.title).toBe('Shree Ram Dairy | Village Commodity Marketplace');
+  });
+
+  it('shows the phone and a Call link to a logged-in person, with one request that has the token', async () => {
+    const server = fakeServer({ listings: [makeListing('a1')], loggedIn: true });
+    renderApp('/sellers/org1');
+
+    expect(await screen.findByText(`+91 ${PHONE}`)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: `Call +91 ${PHONE}` })).toHaveAttribute(
+      'href',
+      `tel:+91${PHONE}`,
+    );
+    expect(screen.queryByText('Log in to see the phone number.')).not.toBeInTheDocument();
+    expect(server.sellerCalls).toEqual([{ id: 'org1', auth: 'Bearer saved-token' }]);
+  });
+
+  it('a visitor logs in from the seller page and comes back to it, now with the phone', async () => {
+    fakeServer({ listings: [makeListing('a1')] });
+    renderApp('/sellers/org1');
+    await screen.findByText('Log in to see the phone number.');
+    await userEvent.click(within(screen.getByRole('main')).getByRole('link', { name: 'Log in' }));
+
+    await userEvent.type(await screen.findByLabelText('Mobile number'), '9876543210');
+    await userEvent.type(screen.getByLabelText('Password'), 'Secret@123');
+    await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Shree Ram Dairy', level: 1 }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText(`+91 ${PHONE}`)).toBeInTheDocument();
+  });
+
+  it('shows "This is your business" with a link to My listings, and no phone box, to the owner', async () => {
+    fakeServer({ listings: [makeListing('a1', { isMine: true })], loggedIn: true });
+    renderApp('/sellers/org1');
+
+    expect(await screen.findByText('This is your business.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Manage my listings' })).toHaveAttribute(
+      'href',
+      '/listings',
+    );
+    expect(screen.queryByText(`+91 ${PHONE}`)).not.toBeInTheDocument();
+  });
+
+  it('shows Show more for a seller with many listings and adds the next page', async () => {
+    const many = Array.from({ length: 14 }, (_, i) => makeListing(`l${i}`));
+    const server = fakeServer({ listings: many });
+    renderApp('/sellers/org1');
+
+    expect(await cards()).toHaveLength(12);
+    await userEvent.click(screen.getByRole('button', { name: 'Show more' }));
+
+    await waitFor(async () => expect(await cards()).toHaveLength(14));
+    expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument();
+    expect(server.marketQueries.map((q) => q.get('page'))).toEqual(['1', '2']);
+  });
+
+  it('says so when the seller has no open listing, and still shows the seller', async () => {
+    fakeServer({
+      listings: [],
+      onSeller: () =>
+        okResponse({
+          seller: {
+            ...other('x', 'Quiet Farm'),
+            memberSince: '2026-03-15T10:00:00.000Z',
+            openListingsCount: 0,
+            isMine: false,
+            phone: null,
+          },
+        }),
+    });
+    renderApp('/sellers/org-x');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Quiet Farm', level: 1 }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('This seller has no open listings now.')).toBeInTheDocument();
+    expect(screen.getByText('Open listings: 0')).toBeInTheDocument();
+  });
+
+  it('shows a friendly page for a seller that is not found (made-up or switched off)', async () => {
+    fakeServer({ listings: [] });
+    renderApp('/sellers/nobody');
+
+    expect(await screen.findByRole('heading', { name: 'Seller not found' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to the marketplace' })).toHaveAttribute(
+      'href',
+      '/marketplace',
+    );
+  });
+
+  it('shows an error with Try again when the seller cannot be loaded', async () => {
+    let fail = true;
+    fakeServer({
+      listings: [makeListing('a1')],
+      onSeller: () => (fail ? errorResponse(500, 'INTERNAL_ERROR') : null),
+    });
+    renderApp('/sellers/org1');
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    fail = false;
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Shree Ram Dairy', level: 1 }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the seller even when the list of listings fails, with its own Try again', async () => {
+    let fail = true;
+    fakeServer({
+      listings: [makeListing('a1')],
+      onMarket: () => (fail ? errorResponse(500, 'INTERNAL_ERROR') : null),
+    });
+    renderApp('/sellers/org1');
+    expect(
+      await screen.findByRole('heading', { name: 'Shree Ram Dairy', level: 1 }),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    fail = false;
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await cards()).toHaveLength(1);
+  });
+
+  it('a name with HTML is shown as plain text', async () => {
+    const name = '<b>Bold</b> Dairy';
+    fakeServer({
+      listings: [makeListing('a1', { seller: { ...makeListing('a1').seller, name } })],
+    });
+    renderApp('/sellers/org1');
+
+    expect(await screen.findByRole('heading', { name, level: 1 })).toBeInTheDocument();
+    expect(document.querySelector('main h1 b')).toBeNull();
+  });
+
+  it('shows the page in Hindi', async () => {
+    fakeServer({ listings: [makeListing('a1')] });
+    await i18n.changeLanguage('hi');
+    renderApp('/sellers/org1');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Shree Ram Dairy', level: 1 }),
+    ).toBeInTheDocument();
+    const main = within(screen.getByRole('main'));
+    expect(main.getByText(/मार्च 2026 से जुड़े हैं/)).toBeInTheDocument();
+    expect(main.getByText('खुली सूचियाँ: 1')).toBeInTheDocument();
+    expect(main.getByRole('heading', { name: 'खुली सूचियाँ' })).toBeInTheDocument();
+    expect(main.getByText('फ़ोन नंबर देखने के लिए लॉग इन करें।')).toBeInTheDocument();
+  });
+
+  it('opened directly, Back goes to the marketplace', async () => {
+    fakeServer({ listings: [makeListing('a1')] });
+    renderApp('/sellers/org1');
+    await screen.findByRole('heading', { name: 'Shree Ram Dairy', level: 1 });
+
+    expect(screen.getByRole('link', { name: 'Back to the marketplace' })).toHaveAttribute(
+      'href',
+      '/marketplace',
+    );
+  });
+
+  it('the seller name on a marketplace card opens the seller page', async () => {
+    fakeServer({ listings: [makeListing('a1')] });
+    renderApp('/marketplace');
+    const link = within((await cards())[0]).getByRole('link', { name: 'Seller: Shree Ram Dairy' });
+    expect(link).toHaveAttribute('href', '/sellers/org1');
+
+    await userEvent.click(link);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Shree Ram Dairy', level: 1 }),
+    ).toBeInTheDocument();
+  });
+
+  it('the listing page has View seller, and Back from the seller page returns to the listing', async () => {
+    const server = fakeServer({ listings: [makeListing('a1')] });
+    renderApp('/marketplace/a1');
+    const view = await screen.findByRole('link', { name: 'View seller' });
+    expect(view).toHaveAttribute('href', '/sellers/org1');
+
+    await userEvent.click(view);
+    await screen.findByRole('heading', { name: 'Shree Ram Dairy', level: 1 });
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    expect(await screen.findByRole('heading', { name: 'Milk', level: 1 })).toBeInTheDocument();
+    expect(lastSeller(server).id).toBe('org1');
+  });
+
+  it('the owner sees no View seller link on their own listing (they see Manage)', async () => {
+    fakeServer({ listings: [makeListing('a1', { isMine: true })], loggedIn: true });
+    renderApp('/marketplace/a1');
+
+    expect(await screen.findByText('This is your listing.')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'View seller' })).not.toBeInTheDocument();
   });
 });

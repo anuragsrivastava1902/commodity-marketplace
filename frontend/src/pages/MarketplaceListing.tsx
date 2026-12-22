@@ -5,6 +5,7 @@ import { ApiError } from '../api/client';
 import { getErrorMessage } from '../api/errorMessage';
 import { getListing, type Listing } from '../api/listings';
 import { useAuth } from '../auth/AuthContext';
+import { PhoneBlock } from '../components/listings/PhoneBlock';
 import { useListingText } from '../components/listings/problems';
 import { Button } from '../components/ui/Button';
 import { ButtonLink } from '../components/ui/ButtonLink';
@@ -162,37 +163,13 @@ export function MarketplaceListing() {
             <p className="mt-1">
               {t('marketplace.detail.sellerPlace')}: {text.place(item.seller.location)}
             </p>
-            {item.seller.phone !== null ? (
-              <div className="mt-3">
-                <p>
-                  <span className="font-semibold">{t('marketplace.detail.phone')}: </span>
-                  {/* The +91 is added only on screen. */}
-                  <span>{`${t('auth.countryCode')} ${item.seller.phone}`}</span>
-                </p>
-                <a
-                  href={`tel:${t('auth.countryCode')}${item.seller.phone}`}
-                  className="mt-2 flex min-h-11 w-full items-center justify-center rounded-lg bg-primary-600 px-4 font-semibold text-white"
-                >
-                  {t('marketplace.detail.call', {
-                    phone: `${t('auth.countryCode')} ${item.seller.phone}`,
-                  })}
-                </a>
-              </div>
-            ) : (
-              <div className="mt-3">
-                <p>{t('marketplace.detail.loginToSee')}</p>
-                <div className="mt-2">
-                  <ButtonLink
-                    to="/login"
-                    // After the login the person comes back to this listing.
-                    state={{ from: `${location.pathname}${location.search}` }}
-                    className="w-full"
-                  >
-                    {t('marketplace.detail.login')}
-                  </ButtonLink>
-                </div>
-              </div>
-            )}
+            <Link
+              to={`/sellers/${item.seller.id}`}
+              className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
+            >
+              {t('seller.viewSeller')}
+            </Link>
+            <PhoneBlock phone={item.seller.phone} />
           </>
         )}
       </Card>

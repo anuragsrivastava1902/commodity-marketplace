@@ -30,9 +30,12 @@ export function MarketCard({ listing }: { listing: Listing }) {
           </p>
         )}
         <p className="mt-1 text-sm text-muted">{text.place(listing.location)}</p>
-        <p className="mt-1 text-sm text-muted">
+        <Link
+          to={`/sellers/${listing.seller.id}`}
+          className="mt-1 inline-flex min-h-11 items-center text-sm text-primary-700 underline"
+        >
           {t('marketplace.seller', { name: listing.seller.name })}
-        </p>
+        </Link>
         <div className="mt-3">
           <Link
             to={`/marketplace/${listing.id}`}

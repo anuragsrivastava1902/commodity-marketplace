@@ -1238,6 +1238,40 @@
           }
         },
         {
+          "name": "A seller's listings (public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });\npm.test('A visitor gets no phone', function () { pm.response.json().data.forEach(function (l) { pm.expect(l.seller.phone).to.eql(null); }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Public. Only the open listings of one business, newest published first (the seller page uses it). An unknown or switched-off business gives an empty list.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings?sellerId={{organisationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings"],
+              "query": [
+                {
+                  "key": "sellerId",
+                  "value": "{{organisationId}}",
+                  "description": "The id of the business."
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
           "name": "Marketplace with filters (public)",
           "event": [
             {
@@ -1350,6 +1384,62 @@
                   "value": "20"
                 }
               ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sellers",
+      "item": [
+        {
+          "name": "Get one seller (public, no login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Public. The business, its village, since when, and how many listings are open for sale. `phone` is null without a token. Run **Set up my business** first (it saves organisationId), or paste any business id. An unknown or switched-off business gives 404.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sellers/{{organisationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "sellers", "{{organisationId}}"]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Get one seller (logged in: with the phone)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Same as the public one, but with a token the `phone` is sent.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sellers/{{organisationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "sellers", "{{organisationId}}"]
             }
           }
         }

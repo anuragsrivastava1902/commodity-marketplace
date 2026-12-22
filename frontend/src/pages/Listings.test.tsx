@@ -172,6 +172,7 @@ function makeListing(id: string, extra: Partial<Listing> = {}): Listing {
       },
     ],
     seller: {
+      id: 'org1',
       name: 'Shree Ram Dairy',
       businessType: 'DAIRY',
       phone: '9123456789',

@@ -85,7 +85,7 @@ export async function describeListing(id: string) {
 }
 
 // Who is asking. No user = a visitor.
-async function viewerOf(userId: string | undefined): Promise<Viewer> {
+export async function viewerOf(userId: string | undefined): Promise<Viewer> {
   if (!userId) return { loggedIn: false, organisationId: null };
   const membership = await organisations.findMembershipOfUser(userId);
   return { loggedIn: true, organisationId: membership?.organisationId ?? null };
@@ -313,6 +313,7 @@ export async function browseListings(userId: string | undefined, query: BrowseQu
     {
       ...openForSaleWhere,
       ...(query.commodityId ? { commodityId: query.commodityId } : {}),
+      ...(query.sellerId ? { organisationId: query.sellerId } : {}),
       ...(villages ? { locationId: { in: villages } } : {}),
       // Both ends are included. It is the price of ONE unit of that commodity.
       ...(query.minPrice !== undefined || query.maxPrice !== undefined

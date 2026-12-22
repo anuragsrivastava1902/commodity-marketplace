@@ -516,5 +516,18 @@
       "NO_CHANGES": "There is nothing to save.",
       "NOT_FOUND": "This listing was not found."
     }
+  },
+  "seller": {
+    "title": "Seller",
+    "memberSince": "Member since {{date}}",
+    "openCount": "Open listings: {{count}}",
+    "listingsTitle": "Open listings",
+    "noListings": "This seller has no open listings now.",
+    "notFound": "Seller not found",
+    "notFoundText": "This seller is not available.",
+    "viewSeller": "View seller",
+    "mine": "This is your business.",
+    "manage": "Manage my listings",
+    "back": "Back"
   }
 }

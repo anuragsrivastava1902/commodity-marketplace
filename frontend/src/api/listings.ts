@@ -45,6 +45,8 @@ export interface Listing {
   attributes: ListingValue[];
   // The business that sells. `phone` is null for a visitor: only a logged-in person gets it.
   seller: {
+    // The id of the business (it opens the seller page). Never the id of a person.
+    id: string;
     name: string;
     businessType: BusinessType;
     phone: string | null;
@@ -151,6 +153,7 @@ export async function getMarketplace(
     pageSize,
     commodityId,
     locationId,
+    sellerId,
     minPrice,
     maxPrice,
   }: {
@@ -158,6 +161,8 @@ export async function getMarketplace(
     pageSize: number;
     commodityId?: string;
     locationId?: string;
+    // Only the listings of one business (the seller page).
+    sellerId?: string;
     // Price of ONE unit, as the person typed it ("40", "52.5"). Both ends are included.
     minPrice?: string;
     maxPrice?: string;
@@ -167,6 +172,7 @@ export async function getMarketplace(
   const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
   if (commodityId) query.set('commodityId', commodityId);
   if (locationId) query.set('locationId', locationId);
+  if (sellerId) query.set('sellerId', sellerId);
   if (minPrice) query.set('minPrice', minPrice);
   if (maxPrice) query.set('maxPrice', maxPrice);
   const { data, meta } = await request<Listing[]>(`/listings?${query.toString()}`, { signal });

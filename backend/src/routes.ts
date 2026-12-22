@@ -6,6 +6,7 @@ import healthRoutes from './modules/health/health.routes';
 import listingsRoutes from './modules/listings/listings.routes';
 import locationsRoutes from './modules/locations/locations.routes';
 import organisationsRoutes from './modules/organisations/organisations.routes';
+import sellersRoutes from './modules/sellers/sellers.routes';
 import usersRoutes from './modules/users/users.routes';
 
 // All API routes are added here. Each module has its own router.
@@ -19,5 +20,6 @@ router.use('/organisations', organisationsRoutes);
 router.use('/units', unitsRoutes);
 router.use('/commodities', commoditiesRoutes);
 router.use('/listings', listingsRoutes);
+router.use('/sellers', sellersRoutes);
 
 export default router;
