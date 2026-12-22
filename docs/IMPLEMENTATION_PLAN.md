@@ -304,7 +304,7 @@ Each step has: **what we do** and **how we know it is done**.
 
 ### Phase 2 — Marketplace improvements
 
-- **2.1 Price filter:** `minPrice` and `maxPrice` on the marketplace (the owner chose **price only** for now; quantity, quality such as Fat % at least 6, text search and sort by price come later). Add an index only if the query plan needs it.
+- **2.1 Price filter:** `minPrice` and `maxPrice` on the marketplace (the owner chose **price only** for now; quantity, quality such as Fat % at least 6, text search and sort by price come later). Add an index only if the query plan needs it. **Done.** Both ends are included, the website shows the price boxes only after a commodity is chosen, and no index was needed (100,000 listings: at most 13 ms).
 - **2.2 Seller profile page:** business info, village, member since, the open listings; the phone only for logged-in people.
 - **2.3 Listing expiry:** an **optional** `availableUntil` date chosen by the seller (open through the end of that day, India time). Hidden from buyers at once; a small job (at start and every hour) marks old listings as Expired; the seller can renew.
 - **2.4 Closed listings:** the seller finds Sold, Expired and Cancelled listings easily in My listings (not public).

@@ -5,6 +5,7 @@ import { getCommodities, type Commodity } from '../api/commodities';
 import { getErrorMessage } from '../api/errorMessage';
 import { getMarketplace, type Listing } from '../api/listings';
 import { LocationPicker } from '../components/form/LocationPicker';
+import { TextField } from '../components/form/TextField';
 import { MarketCard } from '../components/listings/MarketCard';
 import { useListingText } from '../components/listings/problems';
 import { Button } from '../components/ui/Button';
@@ -12,6 +13,12 @@ import { Card } from '../components/ui/Card';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const PAGE_SIZE = 12;
+
+// A price as typed: digits with at most 2 decimals ("40", "52.5"). Same rule as the server.
+const PRICE = /^\d{1,7}(\.\d{1,2})?$/;
+
+type PriceName = 'minPrice' | 'maxPrice';
+type PriceError = 'invalid' | 'order';
 
 type Result =
   | { key: string; status: 'ok'; listings: Listing[]; total: number }
@@ -26,7 +33,23 @@ export function Marketplace() {
   const [params, setParams] = useSearchParams();
   const commodityId = params.get('commodity') ?? '';
   const placeId = params.get('place') ?? '';
-  const filterKey = `${commodityId}|${placeId}`;
+  // A price only means something for ONE commodity (per litre, per quintal), so it is used only
+  // when a commodity is chosen. A wrong value typed into the address is ignored.
+  const priceFromAddress = (name: PriceName) => {
+    const value = params.get(name) ?? '';
+    return commodityId !== '' && PRICE.test(value) ? value : '';
+  };
+  const minPrice = priceFromAddress('minPrice');
+  const maxPrice =
+    priceFromAddress('maxPrice') !== '' &&
+    (minPrice === '' || Number(minPrice) <= Number(priceFromAddress('maxPrice')))
+      ? priceFromAddress('maxPrice')
+      : '';
+  const filterKey = `${commodityId}|${placeId}|${minPrice}|${maxPrice}`;
+
+  // What the person typed in the price boxes and has not applied yet.
+  const [draft, setDraft] = useState<Partial<Record<PriceName, string>>>({});
+  const [priceError, setPriceError] = useState<PriceError | null>(null);
 
   // The commodities for the filter. Not being able to load them does not stop the list.
   const [commodities, setCommodities] = useState<Commodity[]>([]);
@@ -55,6 +78,8 @@ export function Marketplace() {
         pageSize: PAGE_SIZE,
         commodityId: commodityId || undefined,
         locationId: placeId || undefined,
+        minPrice: minPrice || undefined,
+        maxPrice: maxPrice || undefined,
       },
       controller.signal,
     )
@@ -75,7 +100,7 @@ export function Marketplace() {
         if (!controller.signal.aborted) setResult({ key, status: 'error', error });
       });
     return () => controller.abort();
-  }, [key, filterKey, page, commodityId, placeId]);
+  }, [key, filterKey, page, commodityId, placeId, minPrice, maxPrice]);
 
   const current = result !== null && result.key === key ? result : null;
   const sameFilter = result !== null && result.key.startsWith(`${filterKey}|`);
@@ -84,6 +109,9 @@ export function Marketplace() {
   const total = result?.status === 'ok' && sameFilter ? result.total : 0;
   const failed = current?.status === 'error' ? current.error : null;
   const filtered = commodityId !== '' || placeId !== '';
+  const chosenCommodity = commodities.find((c) => c.id === commodityId);
+  const shownMin = draft.minPrice ?? minPrice;
+  const shownMax = draft.maxPrice ?? maxPrice;
 
   function setFilter(name: 'commodity' | 'place', value: string) {
     setParams(
@@ -91,10 +119,55 @@ export function Marketplace() {
         const next = new URLSearchParams(old);
         if (value) next.set(name, value);
         else next.delete(name);
+        // Another commodity has another unit, so the old price does not fit any more.
+        if (name === 'commodity') {
+          next.delete('minPrice');
+          next.delete('maxPrice');
+        }
         return next;
       },
       { replace: true },
     );
+    if (name === 'commodity') {
+      setDraft({});
+      setPriceError(null);
+    }
+  }
+
+  // Check what is typed in the price boxes. A wrong value is NOT sent: the person sees a message.
+  function applyPrice() {
+    if (draft.minPrice === undefined && draft.maxPrice === undefined) return;
+    const low = shownMin.trim();
+    const high = shownMax.trim();
+    if ((low !== '' && !PRICE.test(low)) || (high !== '' && !PRICE.test(high))) {
+      setPriceError('invalid');
+      return;
+    }
+    if (low !== '' && high !== '' && Number(low) > Number(high)) {
+      setPriceError('order');
+      return;
+    }
+    setPriceError(null);
+    setDraft({});
+    setParams(
+      (old) => {
+        const next = new URLSearchParams(old);
+        for (const [name, value] of [
+          ['minPrice', low],
+          ['maxPrice', high],
+        ] as const) {
+          if (value) next.set(name, value);
+          else next.delete(name);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  }
+
+  function typePrice(name: PriceName, value: string) {
+    setDraft((old) => ({ ...old, [name]: value }));
+    setPriceError(null);
   }
 
   return (
@@ -122,6 +195,50 @@ export function Marketplace() {
           </select>
         </div>
 
+        {chosenCommodity && (
+          <div
+            role="group"
+            aria-label={t('marketplace.price.title')}
+            onBlur={(event) => {
+              // Apply when the focus leaves the two boxes (not when it moves between them).
+              if (!event.currentTarget.contains(event.relatedTarget)) applyPrice();
+            }}
+          >
+            <p className="text-sm text-muted">
+              {t('marketplace.price.hint', { unit: chosenCommodity.unit.symbol })}
+            </p>
+            <div className="mt-1 grid grid-cols-2 gap-3">
+              {(
+                [
+                  ['minPrice', 'marketplace.price.lowest', shownMin],
+                  ['maxPrice', 'marketplace.price.highest', shownMax],
+                ] as const
+              ).map(([name, label, value]) => (
+                <TextField
+                  key={name}
+                  label={t(label)}
+                  inputMode="decimal"
+                  autoComplete="off"
+                  prefix="₹"
+                  value={value}
+                  onChange={(event) => typePrice(name, event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      applyPrice();
+                    }
+                  }}
+                />
+              ))}
+            </div>
+            {priceError && (
+              <p role="alert" className="mt-1 text-sm font-semibold text-danger">
+                {t(`marketplace.price.${priceError}`)}
+              </p>
+            )}
+          </div>
+        )}
+
         <div>
           <p className="font-semibold">{t('marketplace.place')}</p>
           <p className="text-sm text-muted">{t('marketplace.placeHint')}</p>
@@ -135,7 +252,14 @@ export function Marketplace() {
         </div>
 
         {filtered && (
-          <Button variant="secondary" onClick={() => setParams({}, { replace: true })}>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setParams({}, { replace: true });
+              setDraft({});
+              setPriceError(null);
+            }}
+          >
             {t('marketplace.clear')}
           </Button>
         )}

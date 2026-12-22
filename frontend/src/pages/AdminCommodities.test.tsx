@@ -460,7 +460,8 @@ describe('Manage commodities: add and change a commodity', () => {
         body: { name: 'Fresh Milk', unitId: 'kg' },
       },
     ]);
-    expect(screen.getByText('Fresh Milk')).toBeInTheDocument();
+    // The list is loaded again after saving, so the new name appears a moment later.
+    expect(await screen.findByText('Fresh Milk')).toBeInTheDocument();
   });
 
   it('shows COMMODITY_HAS_LISTINGS under the unit box, in English and in Hindi', async () => {

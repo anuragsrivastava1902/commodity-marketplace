@@ -224,17 +224,42 @@ export const myListingsResponseSchema = listResponseSchema('MyListingsResponse',
 
 // ---- Query of GET /listings (the public marketplace list) ----
 
-export const browseQuerySchema = paginationQuerySchema.extend({
-  pageSize: z.coerce.number().int().min(1).max(50).default(20).openapi({ example: 20 }),
-  commodityId: z
-    .uuid({ error: 'INVALID' })
-    .optional()
-    .openapi({ description: 'Only this commodity.' }),
-  locationId: z.uuid({ error: 'INVALID' }).optional().openapi({
-    description:
-      'Only listings whose village is inside this place (a state, district, block or village).',
-  }),
-});
+// A price in the address: plain digits with at most 2 decimals ("40", "52.5"). A word, a minus
+// sign or an empty value is INVALID (a coerced number would turn "" into 0).
+const priceQuerySchema = z
+  .string({ error: 'INVALID' })
+  .regex(/^\d{1,7}(\.\d+)?$/, 'INVALID')
+  .refine((value) => (value.split('.')[1] ?? '').length <= 2, 'TOO_MANY_DECIMALS')
+  .transform(Number);
+
+export const browseQuerySchema = paginationQuerySchema
+  .extend({
+    pageSize: z.coerce.number().int().min(1).max(50).default(20).openapi({ example: 20 }),
+    commodityId: z
+      .uuid({ error: 'INVALID' })
+      .optional()
+      .openapi({ description: 'Only this commodity.' }),
+    locationId: z.uuid({ error: 'INVALID' }).optional().openapi({
+      description:
+        'Only listings whose village is inside this place (a state, district, block or village).',
+    }),
+    minPrice: priceQuerySchema.optional().openapi({
+      type: 'number',
+      example: 40,
+      description:
+        'Only listings with a price per unit of at least this (the number itself is included). At most 2 decimals.',
+    }),
+    maxPrice: priceQuerySchema.optional().openapi({
+      type: 'number',
+      example: 70,
+      description:
+        'Only listings with a price per unit of at most this (the number itself is included). At most 2 decimals.',
+    }),
+  })
+  .refine((q) => q.minPrice === undefined || q.maxPrice === undefined || q.minPrice <= q.maxPrice, {
+    message: 'MIN_ABOVE_MAX',
+    path: ['minPrice'],
+  });
 
 export type BrowseQuery = z.infer<typeof browseQuerySchema>;
 

@@ -1276,6 +1276,50 @@
           }
         },
         {
+          "name": "Marketplace with a price range (public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Public, no login. Both prices are optional and can be used alone. A word, a negative number, 3 decimals or minPrice above maxPrice gives 400 VALIDATION_ERROR.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings?commodityId={{commodityId}}&minPrice=40&maxPrice=70",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings"],
+              "query": [
+                {
+                  "key": "commodityId",
+                  "value": "{{commodityId}}",
+                  "description": "A price is for ONE unit of a commodity (per litre, per quintal), so use the price range together with a commodity."
+                },
+                {
+                  "key": "minPrice",
+                  "value": "40",
+                  "description": "Price per unit, at least this (included). At most 2 decimals."
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "70",
+                  "description": "Price per unit, at most this (included). At most 2 decimals. minPrice must not be above maxPrice."
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
           "name": "Marketplace (logged in: with the seller phone)",
           "event": [
             {

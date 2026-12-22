@@ -85,6 +85,14 @@
       "note": "Note",
       "qualityTitle": "Quality details",
       "noValues": "No quality details were given."
+    },
+    "price": {
+      "title": "Price",
+      "hint": "Price for one {{unit}}",
+      "lowest": "Lowest price",
+      "highest": "Highest price",
+      "invalid": "Type a price in numbers, with at most 2 decimals (for example 52.5).",
+      "order": "The lowest price must not be more than the highest price."
     }
   },
   "login": {

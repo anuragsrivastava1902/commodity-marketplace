@@ -170,8 +170,11 @@ registry.registerPath({
   description:
     '**No login needed.** Shows the listings that are open for sale (status Active, business on, ' +
     'commodity on), newest published first. Optional filters: `commodityId`, and `locationId` ' +
-    '(a state, district, block or village: a listing matches when its village is inside). ' +
-    '`pageSize` is 1 to 50. An unknown id gives an empty list. The seller phone is `null` ' +
+    '(a state, district, block or village: a listing matches when its village is inside), and ' +
+    '`minPrice` / `maxPrice` (the price of ONE unit, both ends included, at most 2 decimals; ' +
+    'a price is only comparable inside one commodity, so use it with `commodityId`). A word, a ' +
+    'negative number, 3 decimals or `minPrice` above `maxPrice` gives 400 `INVALID`, ' +
+    '`TOO_MANY_DECIMALS` or `MIN_ABOVE_MAX`. `pageSize` is 1 to 50. An unknown id gives an empty list. The seller phone is `null` ' +
     'for a visitor and is sent only when a valid token is given. A wrong or old token is a 401. ' +
     'There is a generous limit per IP address (429).',
   security: [{}, { bearerAuth: [] }],

@@ -138,12 +138,16 @@ function fakeServer(options: Options = {}) {
       if (custom) return custom;
       const commodity = address.searchParams.get('commodityId');
       const place = address.searchParams.get('locationId');
+      const minPrice = address.searchParams.get('minPrice');
+      const maxPrice = address.searchParams.get('maxPrice');
       const page = Number(address.searchParams.get('page') ?? 1);
       const size = Number(address.searchParams.get('pageSize') ?? 20);
       const found = listings.filter(
         (l) =>
           (!commodity || l.commodity.id === commodity) &&
-          (!place || l.location.path.some((p) => p.id === place)),
+          (!place || l.location.path.some((p) => p.id === place)) &&
+          (minPrice === null || l.pricePerUnit >= Number(minPrice)) &&
+          (maxPrice === null || l.pricePerUnit <= Number(maxPrice)),
       );
       return okResponse(found.slice((page - 1) * size, page * size).map(withPhone), {
         page,
@@ -434,7 +438,8 @@ describe('Marketplace listing page (S5)', () => {
     );
     expect(document.body.textContent).not.toContain(PHONE);
     expect(document.querySelector('a[href^="tel:"]')).toBeNull();
-    expect(document.title).toBe('Milk | Village Commodity Marketplace');
+    // The title is set a moment after the page is drawn.
+    await waitFor(() => expect(document.title).toBe('Milk | Village Commodity Marketplace'));
   });
 
   it('shows the phone with a Call link to a logged-in person, and no Log in button', async () => {
@@ -562,5 +567,229 @@ describe('Marketplace listing page (S5)', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'बाज़ार पर वापस जाएँ' })).toBeInTheDocument();
     expect(screen.getByText('विक्रेता')).toBeInTheDocument();
+  });
+});
+
+describe('Price filter (P2.1-S2)', () => {
+  const cheap = () => makeListing('cheap', { pricePerUnit: 40 });
+  const middle = () => makeListing('middle', { pricePerUnit: 55 });
+  const dear = () => makeListing('dear', { pricePerUnit: 90 });
+  const lowest = () => screen.getByLabelText('Lowest price');
+  const highest = () => screen.getByLabelText('Highest price');
+  const lastQuery = (server: ReturnType<typeof fakeServer>) => server.marketQueries.at(-1)!;
+
+  async function openWithMilk(server = fakeServer({ listings: [cheap(), middle(), dear()] })) {
+    renderApp('/marketplace?commodity=milk');
+    await cards();
+    await screen.findByLabelText('Lowest price');
+    return server;
+  }
+
+  it('has no price boxes until a commodity is chosen, then shows them with the unit', async () => {
+    fakeServer({ listings: [cheap()] });
+    renderApp('/marketplace');
+    await cards();
+    await waitFor(() => expect(within(box('Commodity')).getAllByRole('option')).toHaveLength(3));
+    expect(screen.queryByLabelText('Lowest price')).not.toBeInTheDocument();
+
+    await userEvent.selectOptions(box('Commodity'), 'Milk');
+
+    expect(await screen.findByLabelText('Lowest price')).toBeInTheDocument();
+    expect(screen.getByLabelText('Highest price')).toBeInTheDocument();
+    expect(screen.getByText('Price for one L')).toBeInTheDocument();
+    expect(lowest()).toHaveAttribute('inputmode', 'decimal');
+  });
+
+  it('sends the prices when the person leaves the boxes, and keeps them in the address', async () => {
+    const server = await openWithMilk();
+
+    await userEvent.type(lowest(), '50');
+    await userEvent.tab();
+    // The focus moved to the other price box: nothing was sent yet.
+    expect(server.marketQueries.filter((q) => q.get('minPrice') !== null)).toHaveLength(0);
+    await userEvent.type(highest(), '60');
+    await userEvent.tab();
+
+    await waitFor(async () => expect(await cards()).toHaveLength(1));
+    expect(lastQuery(server).get('minPrice')).toBe('50');
+    expect(lastQuery(server).get('maxPrice')).toBe('60');
+    expect(lastQuery(server).get('page')).toBe('1');
+    expect(within((await cards())[0]).getByText(/₹55 per L/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Clear filters' })).toBeInTheDocument();
+  });
+
+  it('applies with the Enter key and keeps the focus in the box', async () => {
+    const server = await openWithMilk();
+
+    await userEvent.type(highest(), '60{Enter}');
+
+    await waitFor(() => expect(lastQuery(server).get('maxPrice')).toBe('60'));
+    expect(lowest()).toHaveValue('');
+    expect(highest()).toHaveValue('60');
+    expect(highest()).toHaveFocus();
+  });
+
+  it('reads the prices from the address when the page opens and fills the boxes', async () => {
+    const server = fakeServer({ listings: [cheap(), middle(), dear()] });
+    renderApp('/marketplace?commodity=milk&minPrice=50&maxPrice=60');
+
+    await waitFor(() => expect(server.marketQueries.length).toBeGreaterThan(0));
+    expect(server.marketQueries[0].get('minPrice')).toBe('50');
+    expect(server.marketQueries[0].get('maxPrice')).toBe('60');
+    await waitFor(() => expect(lowest()).toHaveValue('50'));
+    expect(highest()).toHaveValue('60');
+    expect(await cards()).toHaveLength(1);
+  });
+
+  it('shows a message and does NOT ask the server when a price is not a number', async () => {
+    const server = await openWithMilk();
+    const before = server.marketQueries.length;
+
+    await userEvent.type(lowest(), 'cheap{Enter}');
+
+    expect(await screen.findByText(/Type a price in numbers/)).toBeInTheDocument();
+    for (const wrong of ['-5', '1.234', '1,5']) {
+      await userEvent.clear(lowest());
+      await userEvent.type(lowest(), `${wrong}{Enter}`);
+      expect(screen.getByText(/Type a price in numbers/)).toBeInTheDocument();
+    }
+    expect(server.marketQueries).toHaveLength(before);
+  });
+
+  it('shows a message when the lowest price is above the highest, and sends nothing', async () => {
+    const server = await openWithMilk();
+    const before = server.marketQueries.length;
+
+    await userEvent.type(lowest(), '80');
+    await userEvent.type(highest(), '40{Enter}');
+
+    expect(
+      await screen.findByText('The lowest price must not be more than the highest price.'),
+    ).toBeInTheDocument();
+    expect(server.marketQueries).toHaveLength(before);
+  });
+
+  it('removes the message as soon as the person types again, and works after a fix', async () => {
+    const server = await openWithMilk();
+    await userEvent.type(lowest(), 'x{Enter}');
+    await screen.findByText(/Type a price in numbers/);
+
+    await userEvent.clear(lowest());
+    expect(screen.queryByText(/Type a price in numbers/)).not.toBeInTheDocument();
+    await userEvent.type(lowest(), '50{Enter}');
+
+    await waitFor(() => expect(lastQuery(server).get('minPrice')).toBe('50'));
+  });
+
+  it('removes a price when the box is emptied', async () => {
+    const server = fakeServer({ listings: [cheap(), middle(), dear()] });
+    renderApp('/marketplace?commodity=milk&minPrice=50');
+    await cards();
+    await waitFor(() => expect(lowest()).toHaveValue('50'));
+
+    await userEvent.clear(lowest());
+    await userEvent.type(highest(), '{Enter}');
+    await userEvent.tab();
+
+    await waitFor(() => expect(lastQuery(server).get('minPrice')).toBeNull());
+    expect(await cards()).toHaveLength(3);
+  });
+
+  it('clears the prices when another commodity is chosen (the unit changed)', async () => {
+    const server = fakeServer({ listings: [cheap(), middle()] });
+    renderApp('/marketplace?commodity=milk&minPrice=50&maxPrice=60');
+    await cards();
+    await waitFor(() => expect(lowest()).toHaveValue('50'));
+
+    await userEvent.selectOptions(box('Commodity'), 'Wheat');
+
+    await waitFor(() => expect(lastQuery(server).get('commodityId')).toBe('wheat'));
+    expect(lastQuery(server).get('minPrice')).toBeNull();
+    expect(lastQuery(server).get('maxPrice')).toBeNull();
+    await waitFor(() => expect(lowest()).toHaveValue(''));
+  });
+
+  it('forgets a price that was typed but not applied when the commodity changes', async () => {
+    fakeServer({ listings: [cheap()] });
+    await openWithMilk();
+    await userEvent.type(lowest(), '12');
+
+    await userEvent.selectOptions(box('Commodity'), 'Wheat');
+
+    await waitFor(() => expect(lowest()).toHaveValue(''));
+  });
+
+  it('Clear filters clears the prices too', async () => {
+    const server = fakeServer({ listings: [cheap(), middle()] });
+    renderApp('/marketplace?commodity=milk&minPrice=50');
+    await cards();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+
+    await waitFor(() => expect(lastQuery(server).get('minPrice')).toBeNull());
+    expect(lastQuery(server).get('commodityId')).toBeNull();
+    expect(screen.queryByLabelText('Lowest price')).not.toBeInTheDocument();
+  });
+
+  it('ignores a wrong price typed into the address, and a price with no commodity', async () => {
+    const server = fakeServer({ listings: [cheap()] });
+    renderApp('/marketplace?commodity=milk&minPrice=abc&maxPrice=9999999999');
+    await cards();
+    expect(
+      server.marketQueries.every((q) => q.get('minPrice') === null && q.get('maxPrice') === null),
+    ).toBe(true);
+  });
+
+  it('ignores prices in the address when no commodity is chosen', async () => {
+    const server = fakeServer({ listings: [cheap()] });
+    renderApp('/marketplace?minPrice=50');
+    await cards();
+
+    expect(server.marketQueries.every((q) => q.get('minPrice') === null)).toBe(true);
+    expect(screen.queryByLabelText('Lowest price')).not.toBeInTheDocument();
+  });
+
+  it('drops a highest price that is below the lowest one in the address', async () => {
+    const server = fakeServer({ listings: [cheap(), middle(), dear()] });
+    renderApp('/marketplace?commodity=milk&minPrice=80&maxPrice=40');
+    await cards();
+
+    expect(server.marketQueries[0].get('minPrice')).toBe('80');
+    expect(server.marketQueries[0].get('maxPrice')).toBeNull();
+  });
+
+  it('shows the empty text with the filter hint when no price matches', async () => {
+    fakeServer({ listings: [cheap()] });
+    renderApp('/marketplace?commodity=milk&minPrice=500');
+
+    expect(await screen.findByText('No listings found')).toBeInTheDocument();
+    expect(
+      screen.getByText('Try another commodity or place, or clear the filters.'),
+    ).toBeInTheDocument();
+  });
+
+  it('starts again at page 1 when a price filter changes', async () => {
+    const many = Array.from({ length: 14 }, (_, i) => makeListing(`l${i}`, { pricePerUnit: 50 }));
+    const server = fakeServer({ listings: many });
+    renderApp('/marketplace?commodity=milk');
+    expect(await cards()).toHaveLength(12);
+    await userEvent.click(screen.getByRole('button', { name: 'Show more' }));
+    await waitFor(async () => expect(await cards()).toHaveLength(14));
+
+    await userEvent.type(lowest(), '10{Enter}');
+
+    await waitFor(() => expect(lastQuery(server).get('minPrice')).toBe('10'));
+    expect(lastQuery(server).get('page')).toBe('1');
+    await waitFor(async () => expect(await cards()).toHaveLength(12));
+  });
+
+  it('shows the price boxes in Hindi', async () => {
+    fakeServer({ listings: [cheap()] });
+    await i18n.changeLanguage('hi');
+    renderApp('/marketplace?commodity=milk');
+
+    expect(await screen.findByLabelText('सबसे कम कीमत')).toBeInTheDocument();
+    expect(screen.getByLabelText('सबसे ज़्यादा कीमत')).toBeInTheDocument();
+    expect(screen.getByText('एक L की कीमत')).toBeInTheDocument();
   });
 });

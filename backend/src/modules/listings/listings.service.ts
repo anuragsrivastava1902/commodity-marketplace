@@ -314,6 +314,15 @@ export async function browseListings(userId: string | undefined, query: BrowseQu
       ...openForSaleWhere,
       ...(query.commodityId ? { commodityId: query.commodityId } : {}),
       ...(villages ? { locationId: { in: villages } } : {}),
+      // Both ends are included. It is the price of ONE unit of that commodity.
+      ...(query.minPrice !== undefined || query.maxPrice !== undefined
+        ? {
+            pricePerUnit: {
+              ...(query.minPrice !== undefined ? { gte: query.minPrice } : {}),
+              ...(query.maxPrice !== undefined ? { lte: query.maxPrice } : {}),
+            },
+          }
+        : {}),
     },
     skip,
     take,

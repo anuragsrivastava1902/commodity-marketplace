@@ -151,12 +151,24 @@ export async function getMarketplace(
     pageSize,
     commodityId,
     locationId,
-  }: { page: number; pageSize: number; commodityId?: string; locationId?: string },
+    minPrice,
+    maxPrice,
+  }: {
+    page: number;
+    pageSize: number;
+    commodityId?: string;
+    locationId?: string;
+    // Price of ONE unit, as the person typed it ("40", "52.5"). Both ends are included.
+    minPrice?: string;
+    maxPrice?: string;
+  },
   signal?: AbortSignal,
 ): Promise<ListingsPage> {
   const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
   if (commodityId) query.set('commodityId', commodityId);
   if (locationId) query.set('locationId', locationId);
+  if (minPrice) query.set('minPrice', minPrice);
+  if (maxPrice) query.set('maxPrice', maxPrice);
   const { data, meta } = await request<Listing[]>(`/listings?${query.toString()}`, { signal });
   return { listings: data, meta: meta ?? { page, pageSize, total: data.length } };
 }
