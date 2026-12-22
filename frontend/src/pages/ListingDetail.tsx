@@ -185,7 +185,7 @@ export function ListingDetail() {
       )}
 
       {editing ? (
-        <Card className="mt-4">
+        <div className="mt-4">
           <ListingForm
             mode="edit"
             listing={item}
@@ -202,7 +202,7 @@ export function ListingDetail() {
               setAttempt((n) => n + 1);
             }}
           />
-        </Card>
+        </div>
       ) : (
         <>
           <Card className="mt-4">

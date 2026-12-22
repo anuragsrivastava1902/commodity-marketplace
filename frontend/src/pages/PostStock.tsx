@@ -83,9 +83,11 @@ export function PostStock() {
       )}
 
       {!loading && failure == null && (organisation === null || organisation.isActive) && (
-        <Card className="mt-4">
+        <div className="mt-4">
           {commodities.length === 0 ? (
-            <p>{t('listings.form.noCommodities')}</p>
+            <Card>
+              <p>{t('listings.form.noCommodities')}</p>
+            </Card>
           ) : (
             <ListingForm
               mode="create"
@@ -117,7 +119,7 @@ export function PostStock() {
               }}
             />
           )}
-        </Card>
+        </div>
       )}
     </>
   );

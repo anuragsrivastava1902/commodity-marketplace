@@ -65,11 +65,7 @@ interface Back {
 
 function useBack(pathname: string, state: unknown): Back | null {
   const { t } = useTranslation();
-  if (
-    OWNER_DETAIL.test(pathname) &&
-    pathname !== '/listings/new' &&
-    pathname !== '/requirements/new'
-  ) {
+  if (OWNER_DETAIL.test(pathname)) {
     return pathname.startsWith('/listings/')
       ? { to: '/listings', label: t('listings.back'), describe: t('listings.back') }
       : {
@@ -167,9 +163,12 @@ export function AppLayout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-line p-4 text-center text-sm text-muted">
-        {t('footer.text')}
-      </footer>
+      {/* The pages with a bar at the bottom have no footer (it would hide behind the bar). */}
+      {!back && (
+        <footer className="border-t border-line p-4 text-center text-sm text-muted">
+          {t('footer.text')}
+        </footer>
+      )}
     </div>
   );
 }

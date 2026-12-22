@@ -15,9 +15,10 @@ import { useAuth } from '../../auth/AuthContext';
 import { fieldMessage } from '../../auth/formErrors';
 import { validatePhone } from '../../auth/validation';
 import { addDays, MAX_REQUIREMENT_DAYS, todayInIndia } from '../../format/day';
-import { unitText } from '../commodities/problems';
 import { checkName, useAdminForm } from '../commodities/useAdminForm';
+import { FormBar, FormSection, PlaceSummary, usePlaceLine } from '../form/FormParts';
 import { isComplete, LocationPicker } from '../form/LocationPicker';
+import { useUnitName } from '../market/DetailParts';
 import { PhoneField } from '../form/PhoneField';
 import { TextField } from '../form/TextField';
 import { Button } from '../ui/Button';
@@ -85,6 +86,13 @@ export function RequirementForm(props: CreateProps | EditProps) {
   const [validUntil, setValidUntil] = useState(editing?.validUntil ?? '');
   const [locationId, setLocationId] = useState<string | null>(editing?.location.id ?? null);
   const [placeComplete, setPlaceComplete] = useState(editing !== null);
+  // A place that is already saved shows as one line with a Change button (when editing).
+  const placeLine = usePlaceLine();
+  const startLine = editing ? placeLine(editing.location.path) : '';
+  const [changingPlace, setChangingPlace] = useState(false);
+  const unitName = useUnitName();
+  const collapsed =
+    !changingPlace && startLine !== '' && locationId === (editing?.location.id ?? null);
   const [needs, setNeeds] = useState<Record<string, Need>>(() =>
     Object.fromEntries(
       (editing?.qualityRequirements ?? []).map((q) => [
@@ -292,8 +300,15 @@ export function RequirementForm(props: CreateProps | EditProps) {
         </p>
       )}
 
-      {props.mode === 'create' && (
-        <section className="rounded-lg border border-line p-3">
+      {props.mode === 'create' && !newBusiness && (
+        // A small tag under the title, not a box that looks like something to type in.
+        <p className="inline-flex rounded-full border border-line bg-surface px-3 py-1 text-sm text-muted">
+          {t('requirements.form.buyingAs', { name: organisation?.name })}
+        </p>
+      )}
+
+      {props.mode === 'create' && newBusiness && (
+        <section className="rounded-card border border-line bg-surface p-4 shadow-card">
           {newBusiness ? (
             <div className="space-y-3">
               <p className="font-semibold">{t('requirements.form.businessTitle')}</p>
@@ -355,144 +370,111 @@ export function RequirementForm(props: CreateProps | EditProps) {
                 </div>
               </div>
             </div>
-          ) : (
-            <p>{t('requirements.form.buyingAs', { name: organisation?.name })}</p>
-          )}
+          ) : null}
         </section>
       )}
 
-      <div>
-        <label htmlFor={`${formId}-commodity`} className="block font-semibold">
-          {t('listings.form.commodity')}
-        </label>
-        {editing ? (
-          <>
-            <p className="mt-1 min-h-11 py-2">{text.name(editing.commodity)}</p>
-            <p className="text-sm text-muted">{t('listings.form.commodityLocked')}</p>
-          </>
-        ) : (
-          <>
-            <select
-              id={`${formId}-commodity`}
-              value={commodityId}
-              onChange={(event) => {
-                setCommodityId(event.target.value);
-                setNeeds({});
-                clear('commodityId');
-              }}
-              aria-invalid={fields.commodityId ? true : undefined}
-              className={SELECT_CLASS(Boolean(fields.commodityId))}
-            >
-              <option value="">{t('listings.form.chooseCommodity')}</option>
-              {props.commodities.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {text.name(c)}
-                </option>
-              ))}
-            </select>
-            {fields.commodityId && (
-              <p className="mt-1 text-sm font-semibold text-danger">
-                {text.code(fields.commodityId)}
-              </p>
-            )}
-          </>
-        )}
-      </div>
+      <FormSection title={t('requirements.form.sectionWhat')}>
+        <div>
+          <label htmlFor={`${formId}-commodity`} className="block font-semibold">
+            {t('listings.form.commodity')}
+          </label>
+          {editing ? (
+            <>
+              <p className="mt-1 min-h-11 py-2">{text.name(editing.commodity)}</p>
+              <p className="text-sm text-muted">{t('listings.form.commodityLocked')}</p>
+            </>
+          ) : (
+            <>
+              <select
+                id={`${formId}-commodity`}
+                value={commodityId}
+                onChange={(event) => {
+                  setCommodityId(event.target.value);
+                  setNeeds({});
+                  clear('commodityId');
+                }}
+                aria-invalid={fields.commodityId ? true : undefined}
+                className={SELECT_CLASS(Boolean(fields.commodityId))}
+              >
+                <option value="">{t('listings.form.chooseCommodity')}</option>
+                {props.commodities.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {text.name(c)}
+                  </option>
+                ))}
+              </select>
+              {fields.commodityId && (
+                <p className="mt-1 text-sm font-semibold text-danger">
+                  {text.code(fields.commodityId)}
+                </p>
+              )}
+            </>
+          )}
+        </div>
 
-      <TextField
-        label={t('requirements.form.quantity')}
-        inputMode="decimal"
-        autoComplete="off"
-        value={quantity}
-        trailing={unit ? <span className="pr-3 text-muted">{unit.symbol}</span> : undefined}
-        onChange={(event) => {
-          setQuantity(event.target.value);
-          clear('quantity');
-        }}
-        error={text.code(fields.quantity)}
-      />
-
-      <div>
-        <label htmlFor={`${formId}-frequency`} className="block font-semibold">
-          {t('requirements.form.frequency')}
-        </label>
-        <select
-          id={`${formId}-frequency`}
-          value={frequency}
-          onChange={(event) => {
-            setFrequency(event.target.value as Frequency | '');
-            clear('frequency');
-          }}
-          aria-invalid={fields.frequency ? true : undefined}
-          className={SELECT_CLASS(Boolean(fields.frequency))}
-        >
-          <option value="">{t('requirements.form.chooseFrequency')}</option>
-          {FREQUENCIES.map((f) => (
-            <option key={f} value={f}>
-              {t(`requirements.frequency.${f}`)}
-            </option>
-          ))}
-        </select>
-        {fields.frequency && (
-          <p className="mt-1 text-sm font-semibold text-danger">{text.code(fields.frequency)}</p>
-        )}
-      </div>
-
-      <TextField
-        label={t('requirements.form.price')}
-        hint={
-          unit
-            ? t('requirements.form.priceHint', { unit: unitText(unit, i18n.language === 'hi') })
-            : t('requirements.form.priceHintNoUnit')
-        }
-        inputMode="decimal"
-        autoComplete="off"
-        prefix="₹"
-        value={price}
-        onChange={(event) => {
-          setPrice(event.target.value);
-          clear('expectedPricePerUnit');
-        }}
-        error={text.code(fields.expectedPricePerUnit)}
-      />
-
-      <div>
-        <p className="font-semibold">{t('requirements.form.place')}</p>
-        <p className="text-sm text-muted">{t('requirements.form.placeHint')}</p>
-        <div className="mt-1">
-          <LocationPicker
-            value={locationId}
-            onChange={(id: string | null, path: Location[]) => {
-              setLocationId(id);
-              setPlaceComplete(isComplete(path, 'STATE'));
-              clear('locationId');
+        <div className="grid grid-cols-2 gap-3">
+          <TextField
+            label={
+              unit
+                ? t('requirements.form.quantityWith', { unit: unitName(unit) })
+                : t('requirements.form.quantity')
+            }
+            inputMode="decimal"
+            autoComplete="off"
+            value={quantity}
+            trailing={unit ? <span className="pr-3 text-muted">{unit.symbol}</span> : undefined}
+            onChange={(event) => {
+              setQuantity(event.target.value);
+              clear('quantity');
             }}
-            requiredLevel="STATE"
-            error={text.code(fields.locationId)}
+            error={text.code(fields.quantity)}
+          />
+
+          <TextField
+            label={
+              unit
+                ? t('requirements.form.priceWith', { unit: unitName(unit) })
+                : t('requirements.form.price')
+            }
+            inputMode="decimal"
+            autoComplete="off"
+            prefix="₹"
+            value={price}
+            onChange={(event) => {
+              setPrice(event.target.value);
+              clear('expectedPricePerUnit');
+            }}
+            error={text.code(fields.expectedPricePerUnit)}
           />
         </div>
-      </div>
+        <div>
+          <label htmlFor={`${formId}-frequency`} className="block font-semibold">
+            {t('requirements.form.frequency')}
+          </label>
+          <select
+            id={`${formId}-frequency`}
+            value={frequency}
+            onChange={(event) => {
+              setFrequency(event.target.value as Frequency | '');
+              clear('frequency');
+            }}
+            aria-invalid={fields.frequency ? true : undefined}
+            className={SELECT_CLASS(Boolean(fields.frequency))}
+          >
+            <option value="">{t('requirements.form.chooseFrequency')}</option>
+            {FREQUENCIES.map((f) => (
+              <option key={f} value={f}>
+                {t(`requirements.frequency.${f}`)}
+              </option>
+            ))}
+          </select>
+          {fields.frequency && (
+            <p className="mt-1 text-sm font-semibold text-danger">{text.code(fields.frequency)}</p>
+          )}
+        </div>
 
-      <TextField
-        label={t('requirements.form.validUntil')}
-        hint={t('requirements.form.validUntilHint')}
-        type="date"
-        min={todayInIndia()}
-        max={maxDay}
-        value={validUntil}
-        onChange={(event) => {
-          setValidUntil(event.target.value);
-          clear('validUntil');
-        }}
-        error={
-          fields.validUntil === 'DATE_TOO_FAR'
-            ? t('requirements.errors.dateTooFar')
-            : text.code(fields.validUntil)
-        }
-      />
-
-      {commodity || editing ? (
-        attributes.length > 0 && (
+        {(commodity || editing) && attributes.length > 0 && (
           <fieldset className="space-y-4 rounded-lg border border-line p-3">
             <legend className="px-1 font-semibold">{t('requirements.form.qualityTitle')}</legend>
             <p className="text-sm text-muted">{t('requirements.form.qualityHint')}</p>
@@ -569,24 +551,68 @@ export function RequirementForm(props: CreateProps | EditProps) {
               );
             })}
           </fieldset>
-        )
-      ) : (
-        <p className="text-muted">{t('listings.form.chooseCommodityFirst')}</p>
-      )}
+        )}
+      </FormSection>
 
-      <TextField
-        label={t('listings.form.description')}
-        hint={t('listings.form.descriptionHint')}
-        autoComplete="off"
-        value={description}
-        onChange={(event) => {
-          setDescription(event.target.value);
-          clear('description');
-        }}
-        error={text.code(fields.description)}
-      />
+      <FormSection title={t('requirements.form.sectionWhere')}>
+        {collapsed ? (
+          <PlaceSummary line={startLine} onChange={() => setChangingPlace(true)} />
+        ) : (
+          <div>
+            <p className="text-sm text-muted">{t('requirements.form.placeHint')}</p>
+            <div className="mt-1">
+              <LocationPicker
+                value={locationId}
+                onChange={(id: string | null, path: Location[]) => {
+                  setLocationId(id);
+                  setPlaceComplete(isComplete(path, 'STATE'));
+                  clear('locationId');
+                }}
+                requiredLevel="STATE"
+                error={text.code(fields.locationId)}
+              />
+            </div>
+          </div>
+        )}
+      </FormSection>
 
-      <div className="flex flex-wrap gap-3">
+      <FormSection title={t('requirements.form.sectionExtra')}>
+        <TextField
+          label={t('requirements.form.validUntil')}
+          hint={t('requirements.form.validUntilHint')}
+          type="date"
+          min={todayInIndia()}
+          max={maxDay}
+          value={validUntil}
+          onChange={(event) => {
+            setValidUntil(event.target.value);
+            clear('validUntil');
+          }}
+          error={
+            fields.validUntil === 'DATE_TOO_FAR'
+              ? t('requirements.errors.dateTooFar')
+              : text.code(fields.validUntil)
+          }
+        />
+
+        <TextField
+          label={t('listings.form.description')}
+          hint={
+            description !== ''
+              ? t('listings.form.descriptionCount', { count: description.length })
+              : undefined
+          }
+          autoComplete="off"
+          value={description}
+          onChange={(event) => {
+            setDescription(event.target.value);
+            clear('description');
+          }}
+          error={text.code(fields.description)}
+        />
+      </FormSection>
+
+      <FormBar>
         <Button type="submit" disabled={submitting} className="flex-1">
           {submitting
             ? t('auth.pleaseWait')
@@ -604,7 +630,7 @@ export function RequirementForm(props: CreateProps | EditProps) {
             {t('listings.form.cancel')}
           </Button>
         )}
-      </div>
+      </FormBar>
     </form>
   );
 }

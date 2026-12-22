@@ -9,7 +9,8 @@
     "comingSoon": "जल्द आ रहा है",
     "skipToContent": "मुख्य सामग्री पर जाएँ",
     "close": "बंद करें",
-    "back": "वापस"
+    "back": "वापस",
+    "change": "बदलें"
   },
   "home": {
     "intro": "अपने गाँव के पास दूध और खेती की दूसरी उपज खरीदें और बेचें।",
@@ -474,8 +475,14 @@
       "chooseCommodityFirst": "गुणवत्ता की जानकारी देखने के लिए वस्तु चुनें।",
       "noCommodities": "अभी बेचने के लिए कुछ नहीं है। कृपया बाद में कोशिश करें।",
       "availableUntil": "कब तक उपलब्ध (ज़रूरी नहीं)",
-      "availableUntilHint": "खरीदार इस सूची को आख़िरी किस दिन तक देख सकते हैं। खाली छोड़ें तो सूची आपके रद्द करने तक रहेगी।",
-      "removeDate": "तारीख़ हटाएँ"
+      "availableUntilHint": "खाली छोड़ें तो आप रद्द करने तक दिखेगी।",
+      "removeDate": "तारीख़ हटाएँ",
+      "sectionWhat": "क्या बेच रहे हैं?",
+      "sectionWhere": "माल कहाँ है?",
+      "sectionExtra": "और जानकारी",
+      "quantityWith": "मात्रा ({{unit}})",
+      "priceWith": "भाव (₹ / {{unit}})",
+      "descriptionCount": "{{count}}/500"
     },
     "seller": {
       "sellingAs": "{{name}} के नाम से बिक्री",
@@ -649,7 +656,12 @@
       "qualityHint": "सब ज़रूरी नहीं। अगर फ़र्क़ नहीं पड़ता तो डिब्बा खाली छोड़ें।",
       "lowest": "सबसे कम",
       "highest": "सबसे ज़्यादा",
-      "submit": "ज़रूरत डालें"
+      "submit": "ज़रूरत डालें",
+      "sectionWhat": "आपको क्या चाहिए?",
+      "sectionWhere": "कहाँ चाहिए?",
+      "sectionExtra": "और जानकारी",
+      "quantityWith": "कितनी मात्रा चाहिए ({{unit}})",
+      "priceWith": "उम्मीद का भाव (₹ / {{unit}}), ज़रूरी नहीं"
     },
     "detail": {
       "notFound": "ज़रूरत नहीं मिली",

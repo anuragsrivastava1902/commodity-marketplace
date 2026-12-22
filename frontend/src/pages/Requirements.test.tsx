@@ -322,8 +322,14 @@ async function chooseIn(n: number, district: string, block?: string, village?: s
   await userEvent.selectOptions(at('Village'), village!);
 }
 
+// Quantity and Price get the unit once a commodity is chosen ("Quantity needed (Litre)").
+const labelOf = (label: string) =>
+  label === 'Quantity needed' || label === 'Expected price (optional)'
+    ? new RegExp(`^${label.replace(' (optional)', '')}`)
+    : label;
+
 async function type(label: string, value: string) {
-  const input = screen.getByLabelText(label);
+  const input = screen.getByLabelText(labelOf(label));
   await userEvent.clear(input);
   if (value) await userEvent.type(input, value);
 }
@@ -808,7 +814,9 @@ describe('post a requirement (P2.6-S2)', () => {
     fakeServer();
     renderApp('/requirements/new');
     await screen.findByRole('form', { name: 'Post a requirement' });
-    expect(screen.getByText('Choose a commodity to see its quality details.')).toBeInTheDocument();
+    // No placeholder text: the quality part is simply not there until a commodity is chosen.
+    expect(screen.queryByText(/Choose a commodity to see/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: /Fat %/ })).not.toBeInTheDocument();
 
     await userEvent.selectOptions(screen.getByLabelText('Commodity'), 'Milk');
 
@@ -816,6 +824,31 @@ describe('post a requirement (P2.6-S2)', () => {
     expect(screen.getByRole('group', { name: 'Milk type' })).toBeInTheDocument();
     expect(screen.getByText('From 0 to 15 %')).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Cow' })).not.toBeChecked();
+  });
+
+  it('has three cards, the unit in the labels, side by side boxes, a bottom bar and Back in the header', async () => {
+    fakeServer();
+    renderApp('/requirements/new');
+    await screen.findByRole('form', { name: 'Post a requirement' });
+
+    for (const title of ['What do you need?', 'Where do you need it?', 'More details']) {
+      expect(screen.getByRole('heading', { name: title, level: 3 })).toBeInTheDocument();
+    }
+    await userEvent.selectOptions(screen.getByLabelText('Commodity'), 'Milk');
+    const quantity = screen.getByLabelText('Quantity needed (Litre)');
+    const price = screen.getByLabelText('Expected price (₹ / Litre), optional');
+    expect(quantity.closest('.grid')).toBe(price.closest('.grid'));
+    expect(
+      screen.getByRole('button', { name: 'Post requirement' }).closest('.fixed'),
+    ).not.toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Main menu' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Helping villages trade farm products.')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to my requirements' })).toHaveAttribute(
+      'href',
+      '/requirements',
+    );
+    // The "not an order" line stays.
+    expect(screen.getByTestId('not-an-order')).toBeInTheDocument();
   });
 
   it('checks the boxes first and sends nothing when something is wrong', async () => {
@@ -827,7 +860,7 @@ describe('post a requirement (P2.6-S2)', () => {
 
     expect(await screen.findAllByText('Please fill this in.')).not.toHaveLength(0);
     expect(writes).toHaveLength(0);
-    expect(screen.getByLabelText('Quantity needed')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText(/^Quantity needed/)).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByLabelText('How often do you need it?')).toHaveAttribute(
       'aria-invalid',
       'true',
@@ -933,7 +966,7 @@ describe('post a requirement (P2.6-S2)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Post requirement' }));
 
     expect(await screen.findByText('This is too high.')).toBeInTheDocument();
-    expect(screen.getByLabelText('Quantity needed')).toHaveValue('5');
+    expect(screen.getByLabelText(/^Quantity needed/)).toHaveValue('5');
     expect(screen.getByLabelText('Lowest')).toHaveValue('6');
     expect(screen.getByRole('form', { name: 'Post a requirement' })).toBeInTheDocument();
   });
@@ -1193,6 +1226,17 @@ describe('manage a requirement (P2.6-S3)', () => {
     await waitFor(() =>
       expect(calls(fake).filter((u) => u.endsWith('/requirements/r1')).length).toBeGreaterThan(1),
     );
+  });
+
+  it('Edit shows the saved place as one line with Change, and Change opens the boxes', async () => {
+    fakeServer({ requirements: [mine('r1')] });
+    renderApp('/requirements/r1');
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+
+    expect(await screen.findByRole('form', { name: 'Change requirement' })).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'State' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Change' }));
+    expect(await screen.findByRole('combobox', { name: 'State' })).toBeInTheDocument();
   });
 
   it('Edit shows the form with the commodity fixed and sends only what changed', async () => {

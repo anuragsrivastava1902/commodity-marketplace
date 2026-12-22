@@ -9,7 +9,8 @@
     "comingSoon": "Coming soon",
     "skipToContent": "Skip to content",
     "close": "Close",
-    "back": "Back"
+    "back": "Back",
+    "change": "Change"
   },
   "home": {
     "intro": "Buy and sell milk and other farm products near your village.",
@@ -474,8 +475,14 @@
       "chooseCommodityFirst": "Choose a commodity to see its quality details.",
       "noCommodities": "There is nothing to sell yet. Please try again later.",
       "availableUntil": "Available until (optional)",
-      "availableUntilHint": "The last day buyers can see this listing. Leave it empty to keep the listing until you cancel it.",
-      "removeDate": "Remove the date"
+      "availableUntilHint": "Leave empty to keep it until you cancel.",
+      "removeDate": "Remove the date",
+      "sectionWhat": "What are you selling?",
+      "sectionWhere": "Where is the stock?",
+      "sectionExtra": "More details",
+      "quantityWith": "Quantity ({{unit}})",
+      "priceWith": "Price (₹ / {{unit}})",
+      "descriptionCount": "{{count}}/500"
     },
     "seller": {
       "sellingAs": "Selling as {{name}}",
@@ -649,7 +656,12 @@
       "qualityHint": "All optional. Leave a box empty if it does not matter.",
       "lowest": "Lowest",
       "highest": "Highest",
-      "submit": "Post requirement"
+      "submit": "Post requirement",
+      "sectionWhat": "What do you need?",
+      "sectionWhere": "Where do you need it?",
+      "sectionExtra": "More details",
+      "quantityWith": "Quantity needed ({{unit}})",
+      "priceWith": "Expected price (₹ / {{unit}}), optional"
     },
     "detail": {
       "notFound": "Requirement not found",

@@ -13,9 +13,10 @@ import { useAuth } from '../../auth/AuthContext';
 import { fieldMessage } from '../../auth/formErrors';
 import { validatePhone } from '../../auth/validation';
 import { todayInIndia } from '../../format/day';
-import { unitText } from '../commodities/problems';
 import { checkName, useAdminForm } from '../commodities/useAdminForm';
+import { FormBar, FormSection, PlaceSummary, usePlaceLine } from '../form/FormParts';
 import { isComplete, LocationPicker } from '../form/LocationPicker';
+import { useUnitName } from '../market/DetailParts';
 import { PhoneField } from '../form/PhoneField';
 import { TextField } from '../form/TextField';
 import { Button } from '../ui/Button';
@@ -97,6 +98,12 @@ export function ListingForm(props: CreateProps | EditProps) {
   const startPlace = editing?.location.id ?? organisation?.location.id ?? null;
   const [locationId, setLocationId] = useState<string | null>(startPlace);
   const [placeComplete, setPlaceComplete] = useState(startPlace !== null);
+  // A village that is already known shows as one line with a Change button.
+  const placeLine = usePlaceLine();
+  const startPath = editing?.location.path ?? organisation?.location.path ?? null;
+  const startLine = startPath ? placeLine(startPath) : '';
+  const [changingPlace, setChangingPlace] = useState(false);
+  const unitName = useUnitName();
 
   // The seller box (only for a person with no business yet).
   const newSeller = props.mode === 'create' && props.organisation === null;
@@ -105,6 +112,7 @@ export function ListingForm(props: CreateProps | EditProps) {
   const [sellerType, setSellerType] = useState<BusinessType>('FARMER');
   const [sellerPhone, setSellerPhone] = useState(user?.phone ?? '');
 
+  const collapsed = !changingPlace && startLine !== '' && locationId === startPlace;
   const commodity = props.commodities.find((c) => c.id === commodityId);
   const attributes = (commodity?.attributes ?? []).filter((a) => a.isActive);
   const unit = commodity?.unit ?? null;
@@ -257,8 +265,15 @@ export function ListingForm(props: CreateProps | EditProps) {
         </p>
       )}
 
-      {props.mode === 'create' && (
-        <section className="rounded-lg border border-line p-3">
+      {props.mode === 'create' && !newSeller && (
+        // A small tag under the title, not a box that looks like something to type in.
+        <p className="inline-flex rounded-full border border-line bg-surface px-3 py-1 text-sm text-muted">
+          {t('listings.seller.sellingAs', { name: organisation?.name })}
+        </p>
+      )}
+
+      {props.mode === 'create' && newSeller && (
+        <section className="rounded-card border border-line bg-surface p-4 shadow-card">
           {newSeller ? (
             <>
               <p>
@@ -324,99 +339,89 @@ export function ListingForm(props: CreateProps | EditProps) {
                 </div>
               )}
             </>
-          ) : (
-            <p>{t('listings.seller.sellingAs', { name: organisation?.name })}</p>
-          )}
+          ) : null}
         </section>
       )}
 
-      <div>
-        <label htmlFor={`${formId}-commodity`} className="block font-semibold">
-          {t('listings.form.commodity')}
-        </label>
-        {editing ? (
-          <>
-            <p className="mt-1 min-h-11 py-2">{text.name(editing.commodity)}</p>
-            <p className="text-sm text-muted">{t('listings.form.commodityLocked')}</p>
-          </>
-        ) : (
-          <>
-            <select
-              id={`${formId}-commodity`}
-              value={commodityId}
-              onChange={(event) => {
-                setCommodityId(event.target.value);
-                setValues({});
-                clear('commodityId');
-              }}
-              aria-invalid={fields.commodityId ? true : undefined}
-              aria-describedby={fields.commodityId ? `${formId}-commodity-error` : undefined}
-              className={SELECT_CLASS(Boolean(fields.commodityId))}
-            >
-              <option value="">{t('listings.form.chooseCommodity')}</option>
-              {props.commodities.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {text.name(c)}
-                </option>
-              ))}
-            </select>
-            {fields.commodityId && (
-              <p
-                id={`${formId}-commodity-error`}
-                className="mt-1 text-sm font-semibold text-danger"
+      <FormSection title={t('listings.form.sectionWhat')}>
+        <div>
+          <label htmlFor={`${formId}-commodity`} className="block font-semibold">
+            {t('listings.form.commodity')}
+          </label>
+          {editing ? (
+            <>
+              <p className="mt-1 min-h-11 py-2">{text.name(editing.commodity)}</p>
+              <p className="text-sm text-muted">{t('listings.form.commodityLocked')}</p>
+            </>
+          ) : (
+            <>
+              <select
+                id={`${formId}-commodity`}
+                value={commodityId}
+                onChange={(event) => {
+                  setCommodityId(event.target.value);
+                  setValues({});
+                  clear('commodityId');
+                }}
+                aria-invalid={fields.commodityId ? true : undefined}
+                aria-describedby={fields.commodityId ? `${formId}-commodity-error` : undefined}
+                className={SELECT_CLASS(Boolean(fields.commodityId))}
               >
-                {text.code(fields.commodityId)}
-              </p>
-            )}
-          </>
-        )}
-      </div>
+                <option value="">{t('listings.form.chooseCommodity')}</option>
+                {props.commodities.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {text.name(c)}
+                  </option>
+                ))}
+              </select>
+              {fields.commodityId && (
+                <p
+                  id={`${formId}-commodity-error`}
+                  className="mt-1 text-sm font-semibold text-danger"
+                >
+                  {text.code(fields.commodityId)}
+                </p>
+              )}
+            </>
+          )}
+        </div>
 
-      <TextField
-        label={t('listings.form.quantity')}
-        inputMode="decimal"
-        autoComplete="off"
-        value={quantity}
-        trailing={unit ? <span className="pr-3 text-muted">{unit.symbol}</span> : undefined}
-        onChange={(event) => {
-          setQuantity(event.target.value);
-          clear('quantity');
-        }}
-        error={text.code(fields.quantity)}
-      />
-      <TextField
-        label={t('listings.form.price')}
-        hint={
-          unit
-            ? t('listings.form.priceHint', { unit: unitText(unit, i18n.language === 'hi') })
-            : undefined
-        }
-        inputMode="decimal"
-        autoComplete="off"
-        prefix="₹"
-        value={price}
-        onChange={(event) => {
-          setPrice(event.target.value);
-          clear('pricePerUnit');
-        }}
-        error={text.code(fields.pricePerUnit)}
-      />
-
-      <div>
-        <p className="font-semibold">{t('listings.form.place')}</p>
-        <p className="text-sm text-muted">{t('listings.form.placeHint')}</p>
-        <div className="mt-1">
-          <LocationPicker
-            value={locationId}
-            onChange={onPlaceChange}
-            requiredLevel="VILLAGE"
-            error={text.code(fields.locationId)}
+        <div className="grid grid-cols-2 gap-3">
+          <TextField
+            label={
+              unit
+                ? t('listings.form.quantityWith', { unit: unitName(unit) })
+                : t('listings.form.quantity')
+            }
+            inputMode="decimal"
+            autoComplete="off"
+            value={quantity}
+            trailing={unit ? <span className="pr-3 text-muted">{unit.symbol}</span> : undefined}
+            onChange={(event) => {
+              setQuantity(event.target.value);
+              clear('quantity');
+            }}
+            error={text.code(fields.quantity)}
+          />
+          <TextField
+            label={
+              unit
+                ? t('listings.form.priceWith', { unit: unitName(unit) })
+                : t('listings.form.price')
+            }
+            inputMode="decimal"
+            autoComplete="off"
+            prefix="₹"
+            value={price}
+            onChange={(event) => {
+              setPrice(event.target.value);
+              clear('pricePerUnit');
+            }}
+            error={text.code(fields.pricePerUnit)}
           />
         </div>
-      </div>
 
-      {commodity ? (
-        attributes.length > 0 && (
+        {commodity && attributes.length > 0 && (
           <fieldset className="space-y-4 rounded-lg border border-line p-3">
             <legend className="px-1 font-semibold">{t('listings.form.qualityTitle')}</legend>
             {attributes.map((a) => {
@@ -483,52 +488,75 @@ export function ListingForm(props: CreateProps | EditProps) {
               );
             })}
           </fieldset>
-        )
-      ) : (
-        <p className="text-muted">{t('listings.form.chooseCommodityFirst')}</p>
-      )}
+        )}
+      </FormSection>
 
-      <TextField
-        label={t('listings.form.description')}
-        hint={t('listings.form.descriptionHint')}
-        autoComplete="off"
-        value={description}
-        onChange={(event) => {
-          setDescription(event.target.value);
-          clear('description');
-        }}
-        error={text.code(fields.description)}
-      />
-
-      <div>
-        <TextField
-          label={t('listings.form.availableUntil')}
-          hint={t('listings.form.availableUntilHint')}
-          type="date"
-          min={todayInIndia()}
-          value={availableUntil}
-          onChange={(event) => {
-            setAvailableUntil(event.target.value);
-            clear('availableUntil');
-          }}
-          error={text.code(fields.availableUntil)}
-        />
-        {availableUntil !== '' && (
-          <div className="mt-2">
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setAvailableUntil('');
-                clear('availableUntil');
-              }}
-            >
-              {t('listings.form.removeDate')}
-            </Button>
+      <FormSection title={t('listings.form.sectionWhere')}>
+        {collapsed ? (
+          <PlaceSummary line={startLine} onChange={() => setChangingPlace(true)} />
+        ) : (
+          <div>
+            <p className="font-semibold">{t('listings.form.place')}</p>
+            <p className="text-sm text-muted">{t('listings.form.placeHint')}</p>
+            <div className="mt-1">
+              <LocationPicker
+                value={locationId}
+                onChange={onPlaceChange}
+                requiredLevel="VILLAGE"
+                error={text.code(fields.locationId)}
+              />
+            </div>
           </div>
         )}
-      </div>
+      </FormSection>
 
-      <div className="flex flex-wrap gap-3">
+      <FormSection title={t('listings.form.sectionExtra')}>
+        <TextField
+          label={t('listings.form.description')}
+          hint={
+            description !== ''
+              ? t('listings.form.descriptionCount', { count: description.length })
+              : undefined
+          }
+          autoComplete="off"
+          value={description}
+          onChange={(event) => {
+            setDescription(event.target.value);
+            clear('description');
+          }}
+          error={text.code(fields.description)}
+        />
+
+        <div>
+          <TextField
+            label={t('listings.form.availableUntil')}
+            hint={t('listings.form.availableUntilHint')}
+            type="date"
+            min={todayInIndia()}
+            value={availableUntil}
+            onChange={(event) => {
+              setAvailableUntil(event.target.value);
+              clear('availableUntil');
+            }}
+            error={text.code(fields.availableUntil)}
+          />
+          {availableUntil !== '' && (
+            <div className="mt-2">
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setAvailableUntil('');
+                  clear('availableUntil');
+                }}
+              >
+                {t('listings.form.removeDate')}
+              </Button>
+            </div>
+          )}
+        </div>
+      </FormSection>
+
+      <FormBar>
         {props.mode === 'create' ? (
           <>
             <Button
@@ -568,7 +596,7 @@ export function ListingForm(props: CreateProps | EditProps) {
             </Button>
           </>
         )}
-      </div>
+      </FormBar>
     </form>
   );
 }

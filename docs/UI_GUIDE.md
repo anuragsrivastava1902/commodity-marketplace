@@ -98,4 +98,4 @@ All icons are in `frontend/src/components/ui/icons.tsx`. They are only decoratio
 
 ## Forms
 
-A form has one main button at the bottom (48px, full width on a phone). Boxes where a person types or chooses use the `edge` border, so they are easy to see.
+A long form is split into **small cards** (for example What are you selling? / Where is the stock? / More details). The buttons are in a **bar fixed at the bottom**; the page has no bottom menu and no footer. A known village shows as one line with a **Change** button. Labels show the unit ("Quantity (Litre)"). A quality part or helper text that is not needed yet is not shown. The older rule: a form has one main button at the bottom (48px, full width on a phone). Boxes where a person types or chooses use the `edge` border, so they are easy to see.

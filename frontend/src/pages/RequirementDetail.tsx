@@ -173,7 +173,7 @@ export function RequirementDetail() {
       )}
 
       {editing ? (
-        <Card className="mt-4">
+        <div className="mt-4">
           <RequirementForm
             mode="edit"
             requirement={r}
@@ -190,7 +190,7 @@ export function RequirementDetail() {
               setAttempt((n) => n + 1);
             }}
           />
-        </Card>
+        </div>
       ) : (
         <>
           <Card className="mt-4">

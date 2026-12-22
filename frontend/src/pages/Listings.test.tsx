@@ -363,8 +363,12 @@ async function chooseVillage(village: string) {
   await userEvent.selectOptions(box('Village'), village);
 }
 
+// The Quantity and Price labels get the unit once a commodity is chosen ("Quantity (Litre)").
+const labelOf = (label: string) =>
+  label === 'Quantity' || label === 'Price' ? new RegExp(`^${label}`) : label;
+
 async function type(label: string, value: string) {
-  const input = screen.getByLabelText(label);
+  const input = screen.getByLabelText(labelOf(label));
   await userEvent.clear(input);
   if (value) await userEvent.type(input, value);
 }
@@ -455,6 +459,10 @@ describe('Post stock (S7)', () => {
     await openForm();
 
     expect(screen.getByText('Selling as Shree Ram Dairy')).toBeInTheDocument();
+    // The business village is one line with a Change button, not four boxes.
+    expect(screen.getByText('Amhata, Rudauli, Ayodhya')).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Village' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Change' }));
     await waitFor(() => expect(box('Village')).toHaveValue('amhata'));
 
     await userEvent.selectOptions(box('Commodity'), 'Milk');
@@ -474,7 +482,9 @@ describe('Post stock (S7)', () => {
     const server = fakeServer();
     renderApp('/listings/new');
     await openForm();
-    expect(screen.getByText('Choose a commodity to see its quality details.')).toBeInTheDocument();
+    // No placeholder text: the quality part is simply not there until a commodity is chosen.
+    expect(screen.queryByText('Quality details')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Choose a commodity to see/)).not.toBeInTheDocument();
 
     await userEvent.selectOptions(box('Commodity'), 'Milk');
     expect(screen.getByLabelText('Fat (%)')).toBeInTheDocument();
@@ -846,7 +856,7 @@ describe('One listing (S8)', () => {
     const form = await screen.findByRole('form', { name: 'Change listing' });
     expect(within(form).getByText('The commodity cannot be changed.')).toBeInTheDocument();
     expect(within(form).queryByRole('combobox', { name: 'Commodity' })).not.toBeInTheDocument();
-    expect(within(form).getByLabelText('Quantity')).toHaveValue('10');
+    expect(within(form).getByLabelText(/^Quantity/)).toHaveValue('10');
     expect(within(form).getByLabelText('Fat (%)')).toHaveValue('4');
     expect(within(form).getByRole('button', { name: 'Save changes' })).toBeDisabled();
 
@@ -937,6 +947,68 @@ describe('One listing (S8)', () => {
     expect(screen.getByText(/camel/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'चालू करें' })).toBeInTheDocument();
     expect(screen.getByText('ड्राफ़्ट के रूप में बनाई गई')).toBeInTheDocument();
+  });
+});
+
+describe('The Post stock form in cards (UI-S9)', () => {
+  it('has three cards, the unit in the labels, Quantity and Price side by side, and no placeholder text', async () => {
+    fakeServer();
+    renderApp('/listings/new');
+    await openForm();
+
+    for (const title of ['What are you selling?', 'Where is the stock?', 'More details']) {
+      expect(screen.getByRole('heading', { name: title, level: 3 })).toBeInTheDocument();
+    }
+    // Before a commodity is chosen the labels have no unit.
+    expect(screen.getByLabelText('Quantity')).toBeInTheDocument();
+    await userEvent.selectOptions(box('Commodity'), 'Milk');
+    const quantity = screen.getByLabelText('Quantity (Litre)');
+    const price = screen.getByLabelText('Price (₹ / Litre)');
+    expect(quantity.closest('.grid')).toBe(price.closest('.grid'));
+    expect(quantity.closest('.grid')).toHaveClass('grid-cols-2');
+    expect(screen.getByText('Fat (%)')).toBeInTheDocument();
+  });
+
+  it('shows a short hint for the last day and a counter for the note only when typing', async () => {
+    fakeServer();
+    renderApp('/listings/new');
+    await openForm();
+
+    expect(screen.getByText('Leave empty to keep it until you cancel.')).toBeInTheDocument();
+    expect(screen.queryByText(/Up to 500 letters/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^\d+\/500$/)).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Note (optional)'), 'Fresh');
+    expect(screen.getByText('5/500')).toBeInTheDocument();
+  });
+
+  it('has the buttons in a bar at the bottom, no bottom menu and no footer, and Back in the header', async () => {
+    fakeServer();
+    renderApp('/listings/new');
+    await openForm();
+
+    for (const name of ['Save as draft', 'Save and publish']) {
+      expect(screen.getByRole('button', { name }).closest('.fixed')).not.toBeNull();
+    }
+    expect(screen.queryByRole('navigation', { name: 'Main menu' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Helping villages trade farm products.')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'My listings' })).toHaveAttribute('href', '/listings');
+  });
+
+  it('a person with no business sees the village boxes open (there is no village yet)', async () => {
+    fakeServer({ organisation: null });
+    renderApp('/listings/new');
+    await openForm();
+
+    expect(screen.getByRole('combobox', { name: 'State' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Change' })).toBeInTheDocument(); // the business box
+  });
+
+  it('the other pages still have the menu and the footer', async () => {
+    fakeServer();
+    renderApp('/listings');
+
+    expect(await screen.findByRole('navigation', { name: 'Main menu' })).toBeInTheDocument();
+    expect(screen.getByText('Helping villages trade farm products.')).toBeInTheDocument();
   });
 });
 

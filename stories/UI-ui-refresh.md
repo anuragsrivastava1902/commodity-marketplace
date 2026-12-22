@@ -262,6 +262,33 @@ The owner looks at Part 1 on a phone (English and Hindi), and says what to chang
 
 ---
 
+## UI-S9 — The forms in cards (Post stock, Post a requirement, and their Edit forms)
+
+**Status:** Done in code, NOT checked in a real browser  
+**Depends on:** UI-S8. Asked by the owner after looking at the Post stock page on a phone (a product review).
+
+**Story:** As a village seller or buyer, I want a short, clear form in a few small cards, so it is not tiring to fill and I know what to type.
+
+**Decisions made with the owner:**
+
+1. **The footer text is hidden** on pages that have a bar at the bottom (detail pages and form pages). The other pages keep it.
+2. **The bottom bar is always fixed** (it is not hidden while the keyboard is open). This must be tried on a real phone: with the keyboard open the free screen is small.
+3. **Both forms**, for both Post and Edit: listing (Post stock, Edit) and requirement (Post, Edit).
+4. **A village that is already known** (the business village, or the saved place when editing) shows as one line with a **Change** button. When there is no village yet (a person with no business), the boxes are open.
+
+**What the forms show:**
+
+- Header: **← My listings** (or **← My requirements**) and the language pill. No bottom menu, no footer.
+- "Selling as Anurag" (or "Buying as") is a small grey tag under the title, not a box. A person with no business still sees the business box (it needs to be filled), as a card.
+- Three cards. Listing: **What are you selling?** (commodity, quantity and price side by side, quality), **Where is the stock?** (the village), **More details** (note, available until). Requirement: **What do you need?**, **Where do you need it?**, **More details** (valid until, note). The line "not an order" stays under the title.
+- After a commodity is chosen, the labels show the unit: "Quantity (Litre)", "Price (₹ / Litre)". The quality part appears only then. There is no placeholder text before.
+- Short helper texts: for the last day "Leave empty to keep it until you cancel."; a note counter (for example 5/500) shows only when the person types.
+- The buttons (Save as draft and Save and publish, or Post requirement, or Save changes and Cancel) are in a bar fixed at the bottom. They are inside the form, so Enter and the checks work as before.
+
+**Done when:** tests for the cards, the unit in the labels, the side by side boxes, the village line and Change (listing and requirement, create and edit), no placeholder, the counter, the bar, the hidden menu and footer, and Back pass; the owner has tried both forms on a phone with the keyboard open.
+
+---
+
 ## Older idea list (for My listings)
 
 Kept from the first layout suggestion. Only the look is part of this step.
