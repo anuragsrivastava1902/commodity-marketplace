@@ -62,6 +62,14 @@ You need **Node.js 20 or newer** and **Git**. (PostgreSQL 16 is needed later, fr
    - API documentation (Swagger): http://localhost:4000/api/docs
    - Frontend: http://localhost:5173 (shows the heading `Village Commodity Marketplace`)
 
+**Use the website on a phone (same Wi-Fi):**
+
+```bash
+npm run dev:lan
+```
+
+It finds the Wi-Fi address of your computer (for example `192.168.1.74`), starts the backend and the website for the network, and prints the address to open. Open that address (`http://192.168.1.74:5173`) on the phone **and** on the computer (not `localhost`: the backend allows one website address only). No file is changed: the address is passed as `CORS_ORIGIN` and `VITE_API_URL` for this run only. If the computer has more than one address, give the right one: `npm run dev:lan -- 192.168.1.50`. `npm run dev:lan -- --dry` only shows the plan. If the phone cannot open it: check the same Wi-Fi (not a guest network), and the firewall (`sudo ufw allow 5173/tcp` and `sudo ufw allow 4000/tcp`). This is for testing only (plain `http`).
+
 **Note for hosting later:** the website has several pages (like `/marketplace`). The web server must send `index.html` for every URL it does not know, otherwise refreshing a page such as `/marketplace` shows an error. `npm run dev` already does this.
 
 **Settings for login and limits (`backend/.env`):**
