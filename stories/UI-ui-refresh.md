@@ -1,61 +1,63 @@
-# UI refresh (one theme for the whole website)
+# UI refresh (one theme, direct to action)
 
-**Goal:** Give the whole website **one look**: one set of colours, fonts, spacing, cards, buttons and icons, applied to **every page in one go**. Today every page works, but the look is plain and was built page by page. This step changes **how things look**, not what they do.
+**Goal:** Give the whole website **one look** and make it **direct to action**: the person opens the Marketplace and sees listings at once, with no big form on top. The look is clean, calm and easy to read outdoors, on a cheap phone, with one hand. This step changes **how things look and where things sit**, not what the website can do.
 
-**When:** After Phase 2 (the features), so that the new Phase 2 pages are included and we do not redo them. It is not tied to a phase number. If the owner wants it earlier, it can move.
+**When:** After Phase 2 (done). Part 1 (UI-S1 to UI-S4) is done first, the owner looks at it on a phone, then Part 2 (UI-S5, UI-S6).
 
-**Why not now, and why not one page only:** One page in a new style next to the other pages in the old style looks worse than all pages in the old style. A new look also needs choices (colours, fonts) that should be made once.
+**Source:** The owner's design brief (written with Gemini, kept as the source) and the owner's answers below. The older idea list for **My listings** is at the end.
 
-**Source:** A suggested layout for **My listings** that the owner received (kept as an idea list below, not as a final design).
+## Design rules (from the brief)
 
-## Ideas from the suggested "My listings" layout
+1. **Listings first.** On the Marketplace the listings are above the fold. No large filter form pushes them down.
+2. **Scan, do not read.** Badges, a bold price, icons and big buttons instead of long helper text and small links.
+3. **One hand.** Every tap target is at least **44px** high (48px for the main buttons).
+4. **Readable in sunlight.** High contrast, light mode, earthy green colours.
+5. **Low bandwidth.** No photos, no web fonts, no icon library. Small inline SVG icons only.
 
-Good to keep (they only change the look and use data we already have):
+## Colours and tokens (from the brief)
 
-- A logo icon next to the name in the header.
-- The **price big and green** on a listing card, with a small icon before the quantity, the place and the date ("Posted 20 Dec").
-- Status shown as a coloured chip (we already have a status badge).
-- An **Edit** button inside the card, and a clear "View details" link.
-- A **My business** card at the bottom of My listings, with an icon and one line of help text.
-- Rounded cards with a soft shadow, and a calm light background.
+| Use             | Value                                                       |
+| --------------- | ----------------------------------------------------------- |
+| Page background | `#F8F9FA`                                                   |
+| Card            | `#FFFFFF`, border `1px #E5E7EB`, corner radius `12px`       |
+| Primary green   | `#15803D` (dark `#1B5E20`): main buttons, active tab, price |
+| Soft green      | `#DCFCE7` (tinted buttons and badges)                       |
+| Amber accent    | `#D97706` (small tags and highlights)                       |
+| Text            | `#111827` (main), `#4B5563` and `#6B7280` (muted)           |
+| Tap target      | at least 44px (48px for the main button)                    |
 
-Needs **new features first** (so they are NOT part of this step, they belong to a feature story):
+Contrast of every pair is checked (WCAG AA). `#6B7280` on white is only for small, not important text, and is checked.
 
-- **Pause / Paused / Inactive:** we have no "paused" status (we have Draft, Active, Partly sold, Sold, Expired, Cancelled). This needs a status rule, backend, tests and text. Decide in a later step if buyers need it.
-- **Counts** (Total, Active, Inactive, and "Active (3)" on the chips): this needs a small backend answer that gives the count per status.
-- **More** menu on a card: decide first what goes in it.
+## Decisions made with the owner
 
-Needs **care** (the suggestion was drawn for a wide screen):
+| #   | Question                            | Decision                                                                                                           |
+| --- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 1   | Thumbnail picture on a card         | **No photos.** A small inline SVG icon of the commodity (a default icon for any commodity) in a soft green circle. |
+| 2   | Filter chips (Milk, Grains, ...)    | The chips show the **real commodities** from the server. We have no categories, so no "Grains" or "Vegetables".    |
+| 3   | WhatsApp green and WhatsApp contact | **Not now.** Contact stays by phone (Call). WhatsApp is a possible later feature.                                  |
+| 4   | The Sell tab and requirements       | The bottom bar keeps **4 items**. **Sell** opens a page with two tabs, **Listings** and **Requirements**.          |
+| 5   | Specs on a card                     | The first **3** quality values, then "+ n more" (same as today), because quality values differ for each commodity. |
+| 6   | Order of work                       | Part 1 first (theme, icons, menu, Marketplace, cards). The owner checks it. Then Part 2 (all other pages).         |
+| 7   | Dark mode, animations, big pictures | **Not now.**                                                                                                       |
 
-- Our first target is a **360px phone**. Three stat cards in a row and three buttons in a card (Edit, Pause, More) do not fit, especially in Hindi, where words are longer. On a phone they must stack or scroll.
-- Tap targets stay at least **44px**, text stays readable, and nothing scrolls sideways.
-
-## Decisions to make at the start of this step (not now)
-
-| #   | Question           | Note                                                                                                                  |
-| --- | ------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| 1   | The theme          | Colours (we have a green now), the font, and how rounded and how "soft" it feels. Pick one reference and stay on it.  |
-| 2   | Icons              | Small inline SVG icons made by us (no new library) or a small icon library. Default: inline SVG, to keep pages light. |
-| 3   | Logo               | We do not have one. A simple leaf icon or a name only.                                                                |
-| 4   | Dark mode          | Not now.                                                                                                              |
-| 5   | Low-bandwidth care | No big images or web fonts that slow a village phone. Use the system font or one small font file.                     |
-
-**Not in this step:** new features, new pages, new backend endpoints, a dark theme, animations, and pictures of products.
+**Not in this step:** new features, new backend endpoints, photos, dark mode, animations, WhatsApp, categories of commodities.
 
 ---
 
-## UI-S1 — The theme (colours, font, spacing) in one place
+# Part 1
+
+## UI-S1 — The theme in one place
 
 **Status:** To Do  
-**Depends on:** Phase 2 done, and the decisions above
+**Depends on:** Phase 2 done
 
-**Story:** As the owner, I want the look of the website defined in one place, so that a change of colour or font is made once.
+**Story:** As the owner, I want the look defined in one place, so that a change of colour is made once.
 
 **Tasks:**
 
-1. Put the colours, font, spacing, corner radius and shadow in the Tailwind theme (`index.css`), as named values (for example `primary`, `surface`, `muted`). No colour is written directly in a page.
-2. Check the contrast of every text and background pair (at least the WCAG AA level) and the focus ring.
-3. Write one short page `docs/UI_GUIDE.md` in simple English: the colours, the font, when to use which button, and the card pattern.
+1. Put the colours above, the font (the phone's own font, no download), spacing, corner radius and shadow in the Tailwind theme (`index.css`) as named values (`primary`, `primary-soft`, `accent`, `surface`, `page`, `line`, `ink`, `muted`). No colour is written directly in a page.
+2. Check the contrast of every text and background pair (at least AA) and the focus ring. Write the result in the notes.
+3. Write `docs/UI_GUIDE.md` in simple English: colours, tap sizes, when to use a main button, a soft button and a link, and the card pattern.
 
 **Done when:**
 
@@ -65,59 +67,126 @@ Needs **care** (the suggestion was drawn for a wide screen):
 
 ---
 
-## UI-S2 — Shared building blocks and icons
+## UI-S2 — Icons and shared building blocks
 
 **Status:** To Do  
 **Depends on:** UI-S1
 
-**Story:** As a developer, I want the same few building blocks everywhere (header, menu, card, button, chip, status badge, icon), so that every page looks the same.
+**Story:** As a developer, I want the same few blocks everywhere, so that every page looks the same.
 
 **Tasks:**
 
-1. A small set of icons as inline SVG (box, place, calendar, check, pencil, store, phone, leaf) in one file. Icons are **decoration**: they are hidden from screen readers and never the only way to understand something.
-2. Update `Card`, `Button`, `ButtonLink`, `StatusBadge`, the header (with the logo) and the bottom menu to the theme.
-3. A reusable `ListingCard` pattern (commodity, big price, quantity, place, date, status chip) used by **My listings** and the **Marketplace**.
-4. Tests keep passing. Text, roles and labels do not change, so the tests need only small changes.
+1. One file of small inline SVG icons (home, store, plus-circle, user, filter, pin, check, phone, leaf, and a default commodity icon). Icons are decoration: hidden from screen readers, never the only way to understand something.
+2. Update `Card`, `Button`, `ButtonLink` (main, soft green, secondary), `StatusBadge` and a new small `Pill` to the theme. Every button is at least 44px high.
+3. A bottom sheet component (`BottomSheet`): opens from the bottom, covers at most the screen height, scrolls inside, has a title and a close button, traps the focus, closes with Esc and a tap outside, and keeps the action buttons fixed at the bottom. Tests for focus, Esc and scrolling.
+4. Text, roles and labels do not change, except where a later story says so.
 
 **Done when:**
 
-- The blocks look right at 360px in English and Hindi, with no sideways scroll and tap targets of at least 44px.
+- The blocks look right at 360px in English and Hindi, with no sideways scroll.
 - No page has its own copy of a block.
+- Tests, lint, typecheck and build pass.
 
 ---
 
-## UI-S3 — Apply to every page
+## UI-S3 — Header and the bottom menu
 
 **Status:** To Do  
 **Depends on:** UI-S2
 
-**Story:** As a person using the website, I want every page to look like it belongs to the same website.
+**Story:** As a person on a phone, I want a short header and a clear bottom menu with icons, so that I always know where I am and cannot log out by mistake.
 
 **Tasks:**
 
-1. Go through the pages one by one: Home, Marketplace, one listing, Login, Register, My account, My business, My listings, Post stock, the listing page, the seller page and the admin pages (users, places, commodities).
-2. On each page check the 360px phone, a tablet and a desktop, in English and in Hindi, and the loading, empty and error states.
-3. The My listings page may get the "My business" card and the Edit button in the card (only what works today).
+1. Header: the short name on the left, the language switch (**English | हिन्दी**) as a pill on the right. A small leaf icon next to the name.
+2. Bottom menu with **4 items** and icons above short labels: **Home**, **Marketplace**, **Sell**, **My account** (a visitor sees **Log in** in place of My account). The active item is green with a line on top. Sell is slightly stronger (plus-circle icon).
+3. **Log out** moves from the menu into **My account** (still with its "Are you sure" popup).
+4. **Sell** opens a page with two tabs, **Listings** and **Requirements** (the tabs are kept in the address). The two pages `/listings` and `/requirements` stay as they are, inside these tabs. Old links and addresses keep working.
+5. Tests for the menu in English and Hindi, for a visitor and a logged-in person. The menu must still fit at 360px in Hindi.
 
 **Done when:**
 
-- Every page was checked in the real browser (a screenshot or a note per page).
-- The README and `docs/UI_GUIDE.md` are up to date.
-- CI is green.
+- The menu has exactly 4 items and no Log out. Log out works from My account.
+- A seller reaches listings and requirements from Sell in one tap.
+- Tests, lint, typecheck and build pass.
 
 ---
 
-## UI-S4 — Features from the suggested layout (only if wanted)
+## UI-S4 — The Marketplace: listings first, filters in a sheet, new cards
 
-**Status:** To Do (optional)  
+**Status:** To Do  
 **Depends on:** UI-S3
 
-**Story:** As a seller, I want to see how many listings I have in each status and to pause a listing, so that I can manage my stock faster.
+**Story:** As a buyer or a seller, I want to see listings (or requirements) at once, and to open the filters only when I need them.
+
+**Tasks:**
+
+1. Remove the page title "Marketplace" and the two-line help text. The two tabs **Available supply | Buyer requirements** sit right under the header and stay as they are (roles, keyboard, address). The page keeps a hidden title for screen readers.
+2. A **filter bar** under the tabs: on the left a row of chips that scrolls sideways (**All** and the real commodities); on the right a **Filters** pill with a filter icon and a count, "Filters (2)", when filters are used. A chip chooses the commodity at once.
+3. **Filters** opens the bottom sheet with: Commodity, the price boxes (lowest and highest, after a commodity is chosen) or, on the requirements tab, How often and At least this quantity, and the cascading Place boxes (State, District, Block, Village) with the short hint **"Stop at any level"**. Fixed at the bottom: **Clear filters** (secondary) and **Show results** (main). The filters are applied with **Show results**, and are kept in the address as today. Closing the sheet without it changes nothing.
+4. A **new card** for supply: a commodity icon in a soft green circle; row 1 the commodity name and the **price in green** ("₹65 / L"); row 2 pills with the quantity and the first 3 quality values (+ n more); row 3 a pin icon with the place, then the seller; row 4 a full-width soft green button **View details →** (min 48px). The seller name stays a link to the seller page.
+5. The **same card pattern** for a requirement (name and "needs 500 L · Daily", expected price in green, quality pills, place, buyer, **View details →**), and for the cards in My listings, My requirements and the seller page. No phone on a card, as before.
+6. Loading, empty, error and Show more states keep working. At 360px the first listing is visible without scrolling, in English and in Hindi.
+7. Update the tests (small changes of names and roles) and add tests for: the chips choose a commodity, the count on Filters, applying and clearing in the sheet, closing without applying, Hindi, and the "first listing above the fold" rule as far as a test can check it (no filter form before the list).
+
+**Done when:**
+
+- On the Marketplace there is no large form before the listings.
+- All earlier behaviour (filters, paging, tabs, links, phone rules) still works and is tested.
+- Tests, lint, typecheck and build pass.
+
+---
+
+## Check after Part 1 (owner)
+
+The owner looks at Part 1 on a phone (English and Hindi), and says what to change before Part 2. Real-browser notes for 360px are written here.
+
+---
+
+# Part 2
+
+## UI-S5 — Apply to every other page
+
+**Status:** To Do  
+**Depends on:** UI-S4 and the owner's check
+
+**Story:** As a person using the website, I want every page to look like the Marketplace.
+
+**Tasks:**
+
+1. Go through the pages one by one: Home, one listing, one requirement, Login, Register, My account, My business, My listings, My requirements, Post stock, Post a requirement, the manage pages, the seller page and the admin pages.
+2. On each page check 360px, a tablet and a desktop, in English and Hindi, and the loading, empty and error states. Forms keep one clear main button at the bottom.
+3. The Post pages and the manage pages get the new buttons, pills and status badges. My listings may show the "My business" card and an Edit button in the card (only what works today).
+
+**Done when:**
+
+- Every page was checked in a real browser (a note per page).
+- `README.md` and `docs/UI_GUIDE.md` are up to date. CI is green.
+
+---
+
+## UI-S6 — Features from the older layout idea (only if wanted)
+
+**Status:** To Do (optional)  
+**Depends on:** UI-S5
+
+**Story:** As a seller, I want counts per status and a quick way to pause a listing.
 
 **Tasks (decide first, then split into stories with tests):**
 
-1. Counts per status for My listings (a small backend answer, then the chips "Active (3)").
-2. A "Pause" status: the rules, what buyers see, and the text.
+1. Counts per status for My listings (a small backend answer, then chips like "Active (3)").
+2. A "Pause" status for **listings** (requirements already have it): rules, what buyers see, texts.
 3. A "More" menu on a card.
+4. A WhatsApp contact option (decision 3).
 
-**Done when:** the owner decided which of these are wanted, and the wanted ones have their own stories.
+**Done when:** the owner decided which are wanted, and the wanted ones have their own stories.
+
+---
+
+## Older idea list (for My listings)
+
+Kept from the first layout suggestion. Only the look is part of this step.
+
+- A logo icon next to the name; the price big and green; small icons before the quantity, the place and the date; status as a coloured chip; an Edit button inside the card; a "My business" card at the bottom of My listings.
+- Needs new features first (so they are in UI-S6): Paused, counts, a More menu.
+- Needs care: our first screen is a **360px phone**; three buttons in a card do not fit, especially in Hindi, so they stack. Tap targets stay at least 44px and nothing scrolls sideways.
