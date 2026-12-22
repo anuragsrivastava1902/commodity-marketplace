@@ -203,6 +203,7 @@ interface Options {
   // Extra history lines for a listing (for example one made by the system).
   extraEvents?: Record<string, ListingEvent[]>;
   // Answer for the list.
+  countsFail?: boolean;
   onMine?: (query: URLSearchParams) => Response | null;
 }
 
@@ -255,6 +256,19 @@ function fakeServer(options: Options = {}) {
       writes.push(write);
       const failure = options.onWrite?.(write);
       if (failure) return failure;
+    }
+    if (path === '/listings/mine/counts') {
+      if (options.countsFail) return problem(500, 'INTERNAL_ERROR');
+      const counts = {
+        DRAFT: 0,
+        ACTIVE: 0,
+        PARTIALLY_FULFILLED: 0,
+        SOLD: 0,
+        EXPIRED: 0,
+        CANCELLED: 0,
+      };
+      for (const l of listings) counts[l.status] += 1;
+      return okResponse({ counts });
     }
     if (path === '/listings/mine') {
       mineQueries.push(address.searchParams);
@@ -638,7 +652,7 @@ describe('My listings (S8)', () => {
     await waitFor(async () => expect(await items()).toHaveLength(13));
     expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument();
 
-    await userEvent.selectOptions(screen.getByLabelText('Show'), 'Drafts');
+    await userEvent.click(screen.getByRole('button', { name: /^Drafts/ }));
     await waitFor(() => expect(server.mineQueries.at(-1)?.get('status')).toBe('DRAFT'));
     expect(server.mineQueries.at(-1)?.get('pageSize')).toBe('10');
   });
@@ -1116,12 +1130,15 @@ describe('Open and Closed tabs (P2.4-S2)', () => {
     });
     renderApp('/listings?group=closed');
     await items();
-    const choices = within(screen.getByLabelText('Show'))
-      .getAllByRole('option')
-      .map((o) => o.textContent);
-    expect(choices).toEqual(['All', 'Sold', 'Expired', 'Cancelled']);
+    const choices = () =>
+      within(screen.getByRole('group', { name: 'Show' }))
+        .getAllByRole('button')
+        .map((b) => b.textContent);
+    await waitFor(() =>
+      expect(choices()).toEqual(['All (2)', 'Sold (1)', 'Expired (1)', 'Cancelled (0)']),
+    );
 
-    await userEvent.selectOptions(screen.getByLabelText('Show'), 'Expired');
+    await userEvent.click(screen.getByRole('button', { name: /^Expired/ }));
 
     await waitFor(() => expect(last(server).get('status')).toBe('EXPIRED'));
     expect(last(server).get('group')).toBeNull();
@@ -1132,12 +1149,63 @@ describe('Open and Closed tabs (P2.4-S2)', () => {
     fakeServer({ listings: [makeListing('d1', { status: 'DRAFT' })] });
     renderApp('/listings');
     await items();
-    await userEvent.selectOptions(screen.getByLabelText('Show'), 'Drafts');
+    await userEvent.click(screen.getByRole('button', { name: /^Drafts/ }));
+    expect(screen.getByRole('button', { name: /^Drafts/ })).toHaveAttribute('aria-pressed', 'true');
     await userEvent.click(screen.getByRole('button', { name: 'Closed' }));
-    expect(screen.getByLabelText('Show')).toHaveValue('ALL');
+    expect(screen.getByRole('button', { name: /^All/ })).toHaveAttribute('aria-pressed', 'true');
     // And it stays reset when the person comes back to Open.
     await userEvent.click(screen.getByRole('button', { name: 'Open' }));
-    expect(screen.getByLabelText('Show')).toHaveValue('ALL');
+    expect(screen.getByRole('button', { name: /^All/ })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('shows how many listings are in each status on the chips (Active counts Partly sold too)', async () => {
+    fakeServer({
+      listings: [
+        makeListing('d1', { status: 'DRAFT' }),
+        makeListing('a1', { status: 'ACTIVE' }),
+        makeListing('a2', { status: 'ACTIVE' }),
+        makeListing('p1', { status: 'PARTIALLY_FULFILLED' }),
+        makeListing('s1', { status: 'SOLD' }),
+      ],
+    });
+    renderApp('/listings');
+    await items();
+
+    const chips = () =>
+      within(screen.getByRole('group', { name: 'Show' }))
+        .getAllByRole('button')
+        .map((b) => b.textContent);
+    await waitFor(() => expect(chips()).toEqual(['All (4)', 'Drafts (1)', 'Active (3)']));
+    expect(screen.getByRole('button', { name: /^All/ })).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Closed' }));
+    await waitFor(() =>
+      expect(chips()).toEqual(['All (1)', 'Sold (1)', 'Expired (0)', 'Cancelled (0)']),
+    );
+  });
+
+  it('still works, with chips that have no numbers, when the counts cannot be loaded', async () => {
+    const server = fakeServer({
+      listings: [makeListing('d1', { status: 'DRAFT' })],
+      countsFail: true,
+    });
+    renderApp('/listings');
+    await items();
+
+    expect(screen.getByRole('button', { name: 'Drafts' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Drafts' }));
+    await waitFor(() => expect(server.mineQueries.at(-1)?.get('status')).toBe('DRAFT'));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('shows the chips with numbers in Hindi', async () => {
+    fakeServer({ listings: [makeListing('d1', { status: 'DRAFT' })] });
+    await i18n.changeLanguage('hi');
+    renderApp('/listings');
+    await items();
+
+    const chips = within(screen.getByRole('group', { name: 'दिखाएँ' }));
+    await waitFor(() => expect(chips.getAllByRole('button')[0]).toHaveTextContent('(1)'));
   });
 
   it('says "No closed listings yet." and keeps the Open text for Open', async () => {

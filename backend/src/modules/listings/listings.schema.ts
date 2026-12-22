@@ -231,6 +231,24 @@ export const listingHistoryResponseSchema = successResponseSchema(
   z.object({ events: z.array(listingEventSchema) }),
 );
 
+// ---- Answer of GET /listings/mine/counts ----
+
+export const myListingCountsResponseSchema = successResponseSchema(
+  'MyListingCountsResponse',
+  z.object({
+    counts: z
+      .object({
+        DRAFT: z.number().int(),
+        ACTIVE: z.number().int(),
+        PARTIALLY_FULFILLED: z.number().int(),
+        SOLD: z.number().int(),
+        EXPIRED: z.number().int(),
+        CANCELLED: z.number().int(),
+      })
+      .openapi({ description: 'How many listings of my business are in each status.' }),
+  }),
+);
+
 // ---- Query of GET /listings/mine ----
 
 const STATUS_LIST = new Set<string>(STATUSES);

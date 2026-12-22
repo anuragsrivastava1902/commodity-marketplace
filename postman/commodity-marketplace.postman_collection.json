@@ -1219,6 +1219,31 @@
           }
         },
         {
+          "name": "My listings: count per status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Every status has a number', function () { const c = pm.response.json().data.counts; pm.expect(c).to.have.all.keys('DRAFT','ACTIVE','PARTIALLY_FULFILLED','SOLD','EXPIRED','CANCELLED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Login needed. How many listings my business has in each status. Every status is in the answer, also with 0. A person with no business gets zeros.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/mine/counts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", "mine", "counts"]
+            }
+          }
+        },
+        {
           "name": "Get one listing",
           "event": [
             {

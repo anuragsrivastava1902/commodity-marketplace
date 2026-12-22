@@ -177,6 +177,17 @@ export async function getMyListings(
   return { listings: data, meta: meta ?? { page, pageSize, total: data.length } };
 }
 
+// How many listings my business has in each status (for the chips in My listings).
+export async function getMyListingCounts(
+  signal?: AbortSignal,
+): Promise<Record<ListingStatus, number>> {
+  const { data } = await request<{ counts: Record<ListingStatus, number> }>(
+    '/listings/mine/counts',
+    { signal },
+  );
+  return data.counts;
+}
+
 // The public marketplace: open listings of everybody, newest published first. No login needed.
 export async function getMarketplace(
   {

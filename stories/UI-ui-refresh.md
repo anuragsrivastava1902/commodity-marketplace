@@ -179,7 +179,7 @@ The owner looks at Part 1 on a phone (English and Hindi), and says what to chang
 
 ## UI-S6 — Features from the older layout idea (only if wanted)
 
-**Status:** To Do (optional)  
+**Status:** Part done (counts per status). The other three items were not chosen by the owner  
 **Depends on:** UI-S5
 
 **Story:** As a seller, I want counts per status and a quick way to pause a listing.
@@ -190,6 +190,10 @@ The owner looks at Part 1 on a phone (English and Hindi), and says what to chang
 2. A "Pause" status for **listings** (requirements already have it): rules, what buyers see, texts.
 3. A "More" menu on a card.
 4. A WhatsApp contact option (decision 3; asked again for UI-S7 and the owner said not now).
+
+**Decision of the owner:** only item 1 now (counts per status). Items 2, 3 and 4 are not wanted for now.
+
+**Notes (item 1, done):** New `GET /listings/mine/counts` (login needed; every status is in the answer, zeros for a person with no business; tests in `listings.counts.test.ts`, API docs, Postman request). The finer choice in My listings is now chips with numbers: **All (n)**, **Drafts (n)**, **Active (n)** (Active includes Partly sold) and for Closed **Sold, Expired, Cancelled**. When the counts cannot be loaded, the chips work without numbers.
 
 **Done when:** the owner decided which are wanted, and the wanted ones have their own stories.
 

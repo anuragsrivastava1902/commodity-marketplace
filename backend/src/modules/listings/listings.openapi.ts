@@ -8,6 +8,7 @@ import {
   listingHistoryResponseSchema,
   listingParamsSchema,
   listingResponseSchema,
+  myListingCountsResponseSchema,
   myListingsQuerySchema,
   myListingsResponseSchema,
   renewListingBodySchema,
@@ -184,6 +185,27 @@ registry.registerPath({
       content: { 'application/json': { schema: myListingsResponseSchema } },
     },
     400: errorRef('ValidationError'),
+    401: errorRef('Unauthorized'),
+    429: errorRef('TooManyRequests'),
+    500: errorRef('InternalError'),
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/listings/mine/counts',
+  tags: ['Listings'],
+  summary: 'How many listings I have in each status',
+  description:
+    'Login needed. Counts the listings of my business by status (`DRAFT`, `ACTIVE`, ' +
+    '`PARTIALLY_FULFILLED`, `SOLD`, `EXPIRED`, `CANCELLED`). Every status is in the answer, also ' +
+    'with 0. A person with no business gets all zeros. Used for the chips in My listings.',
+  security: [{ bearerAuth: [] }],
+  responses: {
+    200: {
+      description: 'The counts',
+      content: { 'application/json': { schema: myListingCountsResponseSchema } },
+    },
     401: errorRef('Unauthorized'),
     429: errorRef('TooManyRequests'),
     500: errorRef('InternalError'),

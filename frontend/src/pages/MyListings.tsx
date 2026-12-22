@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getErrorMessage } from '../api/errorMessage';
-import { getMyListings, type Listing, type ListingStatus } from '../api/listings';
+import {
+  getMyListingCounts,
+  getMyListings,
+  type Listing,
+  type ListingStatus,
+} from '../api/listings';
 import { SellTabs } from '../components/layout/SellTabs';
 import { StatusBadge } from '../components/listings/StatusBadge';
 import { AvailableUntil } from '../components/listings/AvailableUntil';
@@ -31,6 +36,11 @@ const FILTERS = {
     CANCELLED: ['CANCELLED'],
   },
 } as const satisfies Record<Group, Record<string, ListingStatus[]>>;
+// Every status of a group (for the number on the All chip).
+const GROUPS: Record<Group, readonly ListingStatus[]> = {
+  open: ['DRAFT', 'ACTIVE', 'PARTIALLY_FULFILLED'],
+  closed: ['SOLD', 'EXPIRED', 'CANCELLED'],
+};
 type FilterKey = string;
 type ChoiceKey = keyof typeof FILTERS.open | keyof typeof FILTERS.closed;
 
@@ -96,6 +106,19 @@ export function MyListings() {
   const [attempt, setAttempt] = useState(0);
   const [shown, setShown] = useState<Result | null>(null);
   const key = `${group}:${filter}:${pages}:${attempt}`;
+  // How many listings are in each status. It is only a help: when it cannot be loaded the
+  // chips just have no numbers.
+  const [counts, setCounts] = useState<Record<ListingStatus, number> | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getMyListingCounts(controller.signal)
+      .then((found) => {
+        if (!controller.signal.aborted) setCounts(found);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [attempt]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -153,25 +176,37 @@ export function MyListings() {
         ))}
       </div>
 
-      <div className="mt-4">
-        <label htmlFor="listing-filter" className="block font-semibold">
-          {t('listings.filterLabel')}
-        </label>
-        <select
-          id="listing-filter"
-          value={filter}
-          onChange={(event) => {
-            setFilter(event.target.value as FilterKey);
-            setPages(1);
-          }}
-          className="mt-1 min-h-11 w-full rounded-lg border border-edge bg-surface px-3 text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
-        >
-          {(Object.keys(FILTERS[group]) as ChoiceKey[]).map((f) => (
-            <option key={f} value={f}>
-              {t(`listings.filter.${f}`)}
-            </option>
-          ))}
-        </select>
+      <div
+        role="group"
+        aria-label={t('listings.filterLabel')}
+        className="mt-3 flex gap-2 overflow-x-auto py-1"
+      >
+        {(Object.keys(FILTERS[group]) as ChoiceKey[]).map((f) => {
+          const wanted: readonly ListingStatus[] =
+            f === 'ALL'
+              ? GROUPS[group]
+              : (FILTERS[group] as Record<string, readonly ListingStatus[]>)[f];
+          const label = t(`listings.filter.${f}`);
+          const number = counts ? wanted.reduce((sum, status) => sum + counts[status], 0) : null;
+          return (
+            <button
+              key={f}
+              type="button"
+              aria-pressed={filter === f}
+              onClick={() => {
+                setFilter(f);
+                setPages(1);
+              }}
+              className={`min-h-11 shrink-0 rounded-full border px-4 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
+                filter === f
+                  ? 'border-primary-600 bg-primary-600 text-white'
+                  : 'border-line bg-surface text-ink hover:bg-primary-50'
+              }`}
+            >
+              {number === null ? label : t('listings.withCount', { label, count: number })}
+            </button>
+          );
+        })}
       </div>
 
       {loading && (

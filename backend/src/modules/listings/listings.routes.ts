@@ -5,6 +5,7 @@ import { validate } from '../../middleware/validate';
 import {
   browseListings,
   cancelListing,
+  countMyListings,
   createListing,
   getHistory,
   getListing,
@@ -28,7 +29,7 @@ const router = Router();
 // optionalAuth, so a logged-in person gets more (the seller's phone). Every other route needs a
 // login. A listing belongs to the business of the person; the services check that. There is no
 // delete: a seller cancels a listing instead.
-// `/mine` must come BEFORE `/:id`, or "mine" would be read as an id.
+// `/mine` and `/mine/counts` must come BEFORE `/:id`, or "mine" would be read as an id.
 router.get(
   '/',
   publicLimiter,
@@ -37,6 +38,7 @@ router.get(
   browseListings,
 );
 router.get('/mine', requireAuth, validate({ query: myListingsQuerySchema }), listMyListings);
+router.get('/mine/counts', requireAuth, countMyListings);
 router.get(
   '/:id',
   publicLimiter,

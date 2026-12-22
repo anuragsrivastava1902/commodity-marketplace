@@ -70,6 +70,10 @@ Never show a phone number on a card. It is only on the detail page, after log in
 
 Four items at the bottom: **Home, Marketplace, Sell, My account** (a visitor sees **Log in** instead of My account). Log out is inside My account. The active item is green with a line on top. Sell has two tabs: **Listings** and **Requirements**.
 
+## My listings
+
+Open and Closed are two buttons. Inside each, round chips show the number in each status, for example **Drafts (1)**. A chip works also when the number cannot be loaded.
+
 ## Detail pages (one listing, one requirement)
 
 - No bottom menu. The header has **← Back** and the language pill. A bar fixed at the bottom has one big **Call** button with the number on it (a visitor sees **Log in** there).

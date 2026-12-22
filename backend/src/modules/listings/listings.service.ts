@@ -328,6 +328,28 @@ export async function listMyListings(userId: string, query: MyListingsQuery) {
   };
 }
 
+// How many listings of my business are in each status (every status is there, also with 0).
+// A person with no business gets zeros, not an error.
+export async function countMyListings(userId: string) {
+  const counts = {
+    DRAFT: 0,
+    ACTIVE: 0,
+    PARTIALLY_FULFILLED: 0,
+    SOLD: 0,
+    EXPIRED: 0,
+    CANCELLED: 0,
+  };
+  const membership = await organisations.findMembershipOfUser(userId);
+  if (!membership) return { counts };
+  const rows = await prisma.listing.groupBy({
+    by: ['status'],
+    where: { organisationId: membership.organisationId },
+    _count: { _all: true },
+  });
+  for (const row of rows) counts[row.status] = row._count._all;
+  return { counts };
+}
+
 // One listing. The owner business sees it in any status. Everyone else (a visitor too) sees it
 // only when it is open for sale (Step 1.7). The rest is "not found", the same answer as for an id
 // that does not exist, so nobody learns that a Draft or a cancelled listing exists.

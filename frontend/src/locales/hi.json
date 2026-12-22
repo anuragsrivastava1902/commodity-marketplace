@@ -559,7 +559,8 @@
       "closed": "बंद"
     },
     "emptyClosed": "अभी कोई बंद सूची नहीं है।",
-    "closedOn": "{{date}} को बंद हुई"
+    "closedOn": "{{date}} को बंद हुई",
+    "withCount": "{{label}} ({{count}})"
   },
   "seller": {
     "title": "विक्रेता",

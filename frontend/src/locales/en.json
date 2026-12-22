@@ -559,7 +559,8 @@
       "closed": "Closed"
     },
     "emptyClosed": "No closed listings yet.",
-    "closedOn": "Closed on {{date}}"
+    "closedOn": "Closed on {{date}}",
+    "withCount": "{{label}} ({{count}})"
   },
   "seller": {
     "title": "Seller",

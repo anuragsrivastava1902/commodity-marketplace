@@ -55,6 +55,10 @@ export async function listMyListings(req: Request, res: Response) {
   return sendSuccess(res, listings, 200, meta);
 }
 
+export async function countMyListings(req: Request, res: Response) {
+  return sendSuccess(res, await service.countMyListings(userOf(req)));
+}
+
 // Public: `req.user` is empty for a visitor.
 export async function getListing(req: Request, res: Response) {
   return sendSuccess(res, await service.getListing(req.user?.id, idOf(req)));
