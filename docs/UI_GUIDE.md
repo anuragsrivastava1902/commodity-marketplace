@@ -127,3 +127,7 @@ A long form is split into **small cards** (for example What are you selling? / W
 
 - The greeting is the page title (`Namaste, Anurag`) with the business village in a small pill. Two buttons side by side: Sell stock (solid) and Post requirement (outlined).
 - Then, only when there is something: the active row, four round category icons, and the latest deals (stock with a green badge, requirement with an amber badge). A part that cannot load is hidden. There is no technical status on Home.
+
+## Filters sheet: Place
+
+- One tap for the area: My village | My block | My district | All areas (the first three only when the place of my business is known). The sheet opens on All areas. The four boxes open with "Choose another place", or at once when the chosen place is not one of the pills.

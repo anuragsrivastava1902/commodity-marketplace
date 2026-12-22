@@ -414,6 +414,31 @@ The owner looks at Part 1 on a phone (English and Hindi), and says what to chang
 
 ---
 
+## UI-S15 — Place in the Filters sheet
+
+**Status:** Done in code, NOT checked in a real browser  
+**Depends on:** UI-S13. Asked by the owner after looking at the Filters sheet on a phone.
+
+**Story:** As a buyer or a seller, I want to filter by my own area in one tap, not by four boxes.
+
+**Decisions made with the owner:**
+
+1. The sheet opens on **All areas**. It does not narrow the list by itself (a page that was showing everything must not change just because the sheet was opened).
+2. A person whose place we do not know (a visitor, or no business yet) sees only **All areas** and the link.
+3. The chosen pill is light green with a green border (not solid), so **Show results** stays the only solid green button.
+
+**What the Place part shows:**
+
+- Pills: **My village | My block | My district | All areas** (Hindi: मेरा गाँव | मेरा ब्लॉक | मेरा ज़िला | सभी जगह), at least 44px high. The first three come from the village of my business (its block and district).
+- A link **Choose another place** opens the four boxes (State, District, Block, Village; any level). If the place that is chosen is not one of the pills (another village, a state), the boxes are open and no pill is pressed.
+- The same part is used in both tabs (Goods for sale and Buyers want).
+
+**Not taken:** "My block" chosen by default (see 1), the link text "Choose another village" (the boxes can stop at a block or a district, so "place" is right).
+
+**Done when:** tests for a visitor, a business owner (one tap picks the block and the filter is sent), a place that is not a pill, and Hindi pass; the owner has tried the sheet on a phone (English and Hindi).
+
+---
+
 ## Older idea list (for My listings)
 
 Kept from the first layout suggestion. Only the look is part of this step.

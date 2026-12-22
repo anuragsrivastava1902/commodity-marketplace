@@ -95,6 +95,8 @@ function makeListing(id: string, extra: Partial<Listing> = {}): Listing {
 interface Options {
   listings?: Listing[];
   loggedIn?: boolean;
+  // The logged in person has a business in the village Amhata (for the "My village" pills).
+  business?: boolean;
   onMarket?: (query: URLSearchParams) => Response | null;
   commodities?: Commodity[] | Error;
   onSeller?: (id: string) => Response | null;
@@ -114,6 +116,22 @@ function fakeServer(options: Options = {}) {
     const headers = (init?.headers ?? {}) as Record<string, string>;
     calls.push(`${method} ${path}`);
     if (path === '/auth/me') return okResponse({ user: USER });
+    if (path === '/organisations/me') {
+      return okResponse({
+        organisation: options.business
+          ? {
+              id: 'org1',
+              name: 'Shree Ram Dairy',
+              businessType: 'DAIRY',
+              phone: PHONE,
+              isActive: true,
+              myRole: 'OWNER',
+              createdAt: '2026-12-01T10:00:00.000Z',
+              location: placeOf('amhata'),
+            }
+          : null,
+      });
+    }
     if (path === '/auth/login' && method === 'POST') {
       saveToken('new-token');
       return okResponse({ user: USER, accessToken: 'new-token' });
@@ -214,7 +232,14 @@ const clearFilters = () =>
   );
 const chip = (name: string) => screen.getByRole('button', { name });
 
+// The four boxes are closed at first: they open with "Choose another place".
+async function openPlaceBoxes() {
+  if (screen.queryByRole('combobox', { name: 'State' })) return;
+  await userEvent.click(screen.getByRole('button', { name: /Choose another place/ }));
+}
+
 async function chooseVillage() {
+  await openPlaceBoxes();
   await waitFor(() => expect(box('State')).toBeEnabled());
   await userEvent.selectOptions(box('State'), 'Uttar Pradesh');
   await waitFor(() => expect(box('District')).toBeEnabled());
@@ -391,6 +416,7 @@ describe('Marketplace list (S4)', () => {
     await waitFor(() => expect(chip('Wheat')).toBeInTheDocument());
 
     await openFilters();
+    await openPlaceBoxes();
     expect(screen.getByText('Stop at any level')).toBeInTheDocument();
     await userEvent.selectOptions(box('Commodity'), 'Wheat');
     await chooseVillage();
@@ -740,6 +766,81 @@ describe('Marketplace listing page (S5)', () => {
   });
 });
 
+describe('Place pills in the Filters sheet (UI-S15)', () => {
+  it('a person with no known place has only "All areas", and the boxes open with the link', async () => {
+    fakeServer({ listings: [makeListing('l1')] });
+    renderApp('/marketplace');
+    await cards();
+    await openFilters();
+
+    const sheet = within(screen.getByRole('dialog'));
+    expect(sheet.getByRole('button', { name: 'All areas' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(sheet.queryByRole('button', { name: 'My block' })).not.toBeInTheDocument();
+    expect(sheet.queryByRole('combobox', { name: 'State' })).not.toBeInTheDocument();
+    const link = sheet.getByRole('button', { name: /Choose another place/ });
+    expect(link).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(link);
+
+    expect(link).toHaveAttribute('aria-expanded', 'true');
+    expect(await sheet.findByRole('combobox', { name: 'State' })).toBeInTheDocument();
+  });
+
+  it('a business owner has My village, My block, My district and All areas; one tap picks the block', async () => {
+    const server = fakeServer({ listings: [makeListing('l1')], loggedIn: true, business: true });
+    renderApp('/marketplace');
+    await cards();
+    await openFilters();
+
+    const sheet = within(screen.getByRole('dialog'));
+    const names = await waitFor(() => {
+      const found = sheet
+        .getAllByRole('button', { pressed: false })
+        .concat(sheet.getAllByRole('button', { pressed: true }))
+        .map((b) => b.textContent);
+      expect(found).toContain('My block');
+      return found;
+    });
+    for (const label of ['My village', 'My block', 'My district', 'All areas']) {
+      expect(names).toContain(label);
+    }
+    // The page opens on "All areas": the sheet does not narrow the list by itself.
+    expect(sheet.getByRole('button', { name: 'All areas' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    await userEvent.click(sheet.getByRole('button', { name: 'My block' }));
+    expect(sheet.getByRole('button', { name: 'My block' })).toHaveAttribute('aria-pressed', 'true');
+    expect(sheet.queryByRole('combobox', { name: 'State' })).not.toBeInTheDocument();
+    await showResults();
+
+    await waitFor(() => expect(server.marketQueries.at(-1)?.get('locationId')).toBe('rudauli'));
+    expect(screen.getByRole('button', { name: 'Filters (1)' })).toBeInTheDocument();
+    await openFilters();
+    expect(
+      await within(screen.getByRole('dialog')).findByRole('button', { name: 'My block' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('a place that is not one of the pills opens the boxes and presses no pill', async () => {
+    fakeServer({ listings: [makeListing('l1')], loggedIn: true, business: true });
+    renderApp('/marketplace?place=bari');
+    await screen.findByRole('button', { name: /^Filters/ });
+    await openFilters();
+
+    const sheet = within(screen.getByRole('dialog'));
+    expect(await sheet.findByRole('combobox', { name: 'State' })).toBeInTheDocument();
+    for (const label of ['My village', 'My block', 'My district', 'All areas']) {
+      const pill = await sheet.findByRole('button', { name: label });
+      expect(pill).toHaveAttribute('aria-pressed', 'false');
+    }
+  });
+});
+
 describe('Price filter (P2.1-S2, in the sheet since UI-S4)', () => {
   const cheap = () => makeListing('cheap', { pricePerUnit: 40 });
   const middle = () => makeListing('middle', { pricePerUnit: 55 });
@@ -963,6 +1064,8 @@ describe('Price filter (P2.1-S2, in the sheet since UI-S4)', () => {
     expect(await screen.findByLabelText('सबसे कम कीमत')).toBeInTheDocument();
     expect(screen.getByLabelText('सबसे ज़्यादा कीमत')).toBeInTheDocument();
     expect(screen.getByText('एक L की कीमत')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'सभी जगह' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /कोई और जगह चुनें/ }));
     expect(screen.getByText('किसी भी स्तर पर रुकें')).toBeInTheDocument();
   });
 });

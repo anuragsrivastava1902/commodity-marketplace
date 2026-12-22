@@ -117,7 +117,12 @@
     "viewDetails": "पूरा विवरण",
     "until": "{{date}} तक",
     "countListings": "{{total}} माल",
-    "countRequirements": "{{total}} ज़रूरतें"
+    "countRequirements": "{{total}} ज़रूरतें",
+    "areaVillage": "मेरा गाँव",
+    "areaBlock": "मेरा ब्लॉक",
+    "areaDistrict": "मेरा ज़िला",
+    "areaAll": "सभी जगह",
+    "anotherPlace": "कोई और जगह चुनें"
   },
   "login": {
     "title": "लॉग इन",

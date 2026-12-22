@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Commodity } from '../../api/commodities';
 import { useListingText } from '../listings/problems';
-import { LocationPicker } from '../form/LocationPicker';
+import { PlaceChoice } from './PlaceChoice';
 import { BottomSheet } from '../ui/BottomSheet';
 import { Button } from '../ui/Button';
 import { FilterIcon } from '../ui/icons';
@@ -152,17 +152,7 @@ export function FilterBar(props: FilterBarProps) {
 
             {props.children}
 
-            <div>
-              <p className="font-semibold">{t('marketplace.place')}</p>
-              <p className="text-sm text-muted">{t('marketplace.stopAnyLevel')}</p>
-              <div className="mt-1">
-                <LocationPicker
-                  value={props.draftPlaceId || null}
-                  onChange={(id) => props.onDraftPlace(id ?? '')}
-                  requiredLevel={null}
-                />
-              </div>
-            </div>
+            <PlaceChoice draftPlaceId={props.draftPlaceId} onDraftPlace={props.onDraftPlace} />
           </div>
         </BottomSheet>
       )}

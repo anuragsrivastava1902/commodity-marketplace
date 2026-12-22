@@ -302,6 +302,9 @@ const showResults = () =>
 const chip = (name: string) => screen.getByRole('button', { name });
 
 async function chooseDistrict() {
+  if (!screen.queryByRole('combobox', { name: 'State' })) {
+    await userEvent.click(screen.getByRole('button', { name: /Choose another place/ }));
+  }
   await waitFor(() => expect(box('State')).toBeEnabled());
   await userEvent.selectOptions(box('State'), 'Uttar Pradesh');
   await waitFor(() => expect(box('District')).toBeEnabled());

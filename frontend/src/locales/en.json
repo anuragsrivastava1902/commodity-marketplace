@@ -117,7 +117,12 @@
     "viewDetails": "View details",
     "until": "Until {{date}}",
     "countListings": "{{total}} listings",
-    "countRequirements": "{{total}} requirements"
+    "countRequirements": "{{total}} requirements",
+    "areaVillage": "My village",
+    "areaBlock": "My block",
+    "areaDistrict": "My district",
+    "areaAll": "All areas",
+    "anotherPlace": "Choose another place"
   },
   "login": {
     "title": "Log in",
