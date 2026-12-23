@@ -67,7 +67,7 @@ Copy the text it prints into your **password manager** with the label `RENDER JW
 
 | Field              | Value                                                      |
 | ------------------ | ---------------------------------------------------------- |
-| **Name**           | `commodity-marketplace-api`                                |
+| **Name**           | `commodity-marketplace`                                    |
 | **Region**         | **Singapore**                                              |
 | **Branch**         | `main`                                                     |
 | **Root Directory** | leave empty                                                |
@@ -84,7 +84,7 @@ Copy the text it prints into your **password manager** with the label `RENDER JW
 | `NODE_ENV`     | `production`                                                                    |
 | `DATABASE_URL` | your **pooled** Neon address (from the password manager)                        |
 | `JWT_SECRET`   | the secret from Part A                                                          |
-| `CORS_ORIGIN`  | `https://commodity-marketplace-web.onrender.com` (a guess; we fix it in Part E) |
+| `CORS_ORIGIN`  | `https://commodity-marketplace-web.onrender.com` (a guess; we fix it in Part D) |
 | `TRUST_PROXY`  | `1`                                                                             |
 | `DOCS_ENABLED` | `false`                                                                         |
 
@@ -95,24 +95,26 @@ Do **not** add `PORT`, `ADMIN_PASSWORD` or `MIGRATE_DATABASE_URL`. The API does 
    This means Render deploys only after GitHub CI is green. If you cannot find it now, set it in **Settings** after the first deploy.
 8. Click **Deploy web service**.
 
-**You should see:** a log screen. It runs `npm install`, then `tsc` (the build), then the server starts. At the end: **"Your service is live"**, and near the top an address like `https://commodity-marketplace-api.onrender.com`.
+**You should see:** a log screen. It runs `npm install`, then `tsc` (the build), then the server starts. At the end: **"Your service is live"**, and near the top an address like `https://commodity-marketplace.onrender.com`.
 
 The first build takes about 3–6 minutes.
 
 **If the name is taken:** Render adds letters to the address. Use whatever address you see. It will be in the top left of the service page.
 
+**What we really got (23 Dec 2026):** the API is `https://commodity-marketplace.onrender.com` (we named it `commodity-marketplace`, without `-api`). We keep this name. The address only goes into `VITE_API_URL` (users never see it), and it will change anyway when you move to your own domain. Renaming a service in Settings changes only the name in the dashboard, not the `onrender.com` address (to be checked on Render's own page). To get an address with `-api` you must delete the service and create it again. It is not worth it.
+
 ### Check the API
 
 Open this in your browser (use your real address):
 
-`https://commodity-marketplace-api.onrender.com/api/v1/health`
+`https://commodity-marketplace.onrender.com/api/v1/health`
 
 **You should see:** text with `"status":"ok"`. If it loads slowly the first time, that is the free plan waking up.
 
 Now the check that touches the database (this must give `401`, not `500`). In a terminal, with your real address:
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}\n" -X POST https://commodity-marketplace-api.onrender.com/api/v1/auth/login -H 'content-type: application/json' -d '{"phone":"7011927502","password":"wrong-password-1"}'
+curl -s -o /dev/null -w "%{http_code}\n" -X POST https://commodity-marketplace.onrender.com/api/v1/auth/login -H 'content-type: application/json' -d '{"phone":"7011927502","password":"wrong-password-1"}'
 ```
 
 `401` = the API reached Neon and found your admin user.
@@ -139,10 +141,10 @@ Before this, you need the API address from Part B.
 
 4. Add environment variables:
 
-| Name           | Value                                                                                                                                             |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NODE_VERSION` | `20`                                                                                                                                              |
-| `VITE_API_URL` | the API address from Part B, **only the address**, for example `https://commodity-marketplace-api.onrender.com`. No `/` at the end, no `/api/v1`. |
+| Name           | Value                                                                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NODE_VERSION` | `20`                                                                                                                                          |
+| `VITE_API_URL` | the API address from Part B, **only the address**, for example `https://commodity-marketplace.onrender.com`. No `/` at the end, no `/api/v1`. |
 
 (The API address is public. It is safe here. Never put a secret in a `VITE_` setting: anyone can read it in the browser.)
 
