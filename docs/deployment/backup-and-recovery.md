@@ -1,5 +1,9 @@
 # Backup and recovery
 
+> **Status: scripts are ready, but the first real backup of Neon is NOT done yet.** The owner will do Parts A to C later. The scripts were tested only on throw-away local databases. The Docker way (needed because Neon is PostgreSQL 18) and the real Neon backup are still untested.
+>
+> **Do it before real businesses enter real data.** Until then, the 6-hour history of Neon is the only safety.
+
 Written in simple English. This guide is for the Neon database.
 
 ## Why we need it
