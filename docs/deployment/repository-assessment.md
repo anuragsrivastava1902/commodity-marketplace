@@ -66,9 +66,9 @@ Sorted by importance. "Size" is how much work it is.
 
 ### 4.1 The build will fail on Render as the app is today — **must fix** (size: tiny)
 
-Render builds in "production mode". In this mode it **skips** helper packages (called devDependencies). But our build needs three of them: `typescript` (to build), `prisma` (to prepare the database code) and, for seeds, `tsx`.
+Render may build in "production mode". In this mode a build can **skip** helper packages (called devDependencies). Render's own page says `NODE_ENV=production` is set "at runtime" only, so the build probably installs them, but the page does not say it clearly. We do not depend on a guess: our build command asks for them by name. Our build needs three of them: `typescript` (to build), `prisma` (to prepare the database code) and, for seeds, `tsx`.
 
-**Fix:** set the Render build command to install the helpers too (`npm install --include=dev && npm run build`). No code change. We must test it.
+**Fix:** set the Render build command to install the helpers too (`npm install --include=dev && npm run build`). It works in both cases. No code change.
 
 ### 4.2 Neon needs two kinds of database address — **must fix** (size: small)
 

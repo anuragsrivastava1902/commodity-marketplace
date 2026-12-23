@@ -39,6 +39,8 @@ Neon's pages did not say which PostgreSQL versions you can choose. Our tests run
 
 ## Part A — Create the project
 
+> **What really happened on 23 Dec 2026:** Neon's new sign-up flow made a project for us by itself (named `my-neon-project`, branch `production`) and showed a screen with command-line tools. We **did not** run those commands. We clicked **Just give me the connection strings** and checked the region in the address (`ap-southeast-1` = Singapore). The database is **PostgreSQL 18.7**. Everywhere below, "branch `main`" means branch `production` for us. If your screen shows a **Create project** button, use the steps below.
+
 1. Open Neon and sign up (GitHub login or email). Confirm your email if asked.
 2. Click **Create project** (or **New project**).
 3. Fill in:

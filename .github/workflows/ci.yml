@@ -35,11 +35,11 @@ jobs:
       run:
         working-directory: backend
 
-    # A real PostgreSQL database, created fresh for this run and deleted afterwards.
+    # A real PostgreSQL database (version 18: the same as the live Neon database), created fresh for this run and deleted afterwards.
     # The user and password below are throw-away values for CI only.
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_USER: commodity_app
           POSTGRES_PASSWORD: ci_password
