@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import app from './app';
 import { env } from './config/env';
 
@@ -44,6 +44,22 @@ describe('security settings', () => {
     const res = await request(app).get('/api/v1/health').set('Origin', env.CORS_ORIGIN);
 
     expect(res.headers['access-control-allow-origin']).toBe(env.CORS_ORIGIN);
+  });
+
+  it('allows every address in a list of origins, and only those', async () => {
+    vi.stubEnv('CORS_ORIGIN', 'https://old.example, https://new.example/');
+    vi.resetModules();
+    const { default: appWithList } = await import('./app');
+
+    for (const origin of ['https://old.example', 'https://new.example']) {
+      const res = await request(appWithList).get('/api/v1/health').set('Origin', origin);
+      expect(res.headers['access-control-allow-origin']).toBe(origin);
+    }
+    const other = await request(appWithList)
+      .get('/api/v1/health')
+      .set('Origin', 'https://third.example');
+    expect(other.headers['access-control-allow-origin']).toBeUndefined();
+    vi.unstubAllEnvs();
   });
 
   it('does not allow other origins (CORS)', async () => {

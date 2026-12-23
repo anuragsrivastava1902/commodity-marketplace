@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 import { z } from 'zod';
+import { parseCorsOrigins } from './corsOrigins';
 
 dotenv.config({ quiet: true });
 
@@ -11,7 +12,14 @@ const envSchema = z.object({
   DATABASE_URL: databaseUrl,
   // Used by automated tests only (Step 0.5).
   TEST_DATABASE_URL: databaseUrl.optional(),
-  CORS_ORIGIN: z.string().min(1).default('http://localhost:5173'),
+  // The website address that may call the API. Several can be given, separated by commas.
+  CORS_ORIGIN: z
+    .string()
+    .default('http://localhost:5173')
+    .superRefine((value, ctx) => {
+      const { error } = parseCorsOrigins(value);
+      if (error) ctx.addIssue({ code: 'custom', message: error });
+    }),
   // Default: on in development and test, off in production.
   DOCS_ENABLED: z.enum(['true', 'false']).optional(),
   // Secret used to sign login tokens. No default on purpose: it must be set in .env.
@@ -43,6 +51,8 @@ if (!result.success) {
 
 export const env = {
   ...result.data,
+  // The same setting as a list (never empty: it was checked above).
+  CORS_ORIGINS: parseCorsOrigins(result.data.CORS_ORIGIN).origins,
   RATE_LIMIT_ENABLED: result.data.RATE_LIMIT_ENABLED === 'true',
   DOCS_ENABLED:
     result.data.DOCS_ENABLED !== undefined

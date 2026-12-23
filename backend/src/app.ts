@@ -21,8 +21,13 @@ if (env.DOCS_ENABLED) {
 }
 
 app.use(helmet());
-// Only the frontend address gets the CORS allow header. Other websites get none.
-app.use(cors({ origin: (origin, callback) => callback(null, origin === env.CORS_ORIGIN) }));
+// Only the frontend address(es) get the CORS allow header. Other websites get none.
+app.use(
+  cors({
+    origin: (origin, callback) =>
+      callback(null, origin !== undefined && env.CORS_ORIGINS.includes(origin)),
+  }),
+);
 app.use(express.json({ limit: '100kb' }));
 
 app.use('/api/v1', routes);
