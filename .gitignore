@@ -32,3 +32,8 @@ explainer/
 backend/private-data/*
 !backend/private-data/README.md
 
+
+# Database backups hold personal data. Never save them in Git.
+*.dump
+*.dump.gpg
+commodity-backups/
