@@ -24,7 +24,8 @@
     "stock": "माल",
     "requirement": "ज़रूरत",
     "activeOne": "आपकी चालू पोस्ट: {{name}} · {{quantity}} {{unit}}",
-    "activeMany": "आपकी {{count}} चालू पोस्ट हैं"
+    "activeMany": "आपकी {{count}} चालू पोस्ट हैं",
+    "feedbackLink": "सुझाव भेजें"
   },
   "errors": {
     "NOT_FOUND": "यह जानकारी नहीं मिली।",
@@ -196,7 +197,12 @@
     "manageRequirements": "मेरी ज़रूरतें",
     "edit": "बदलें",
     "cancel": "रद्द करें",
-    "listingsText": "बिक्री के लिए रखा माल संभालें।"
+    "listingsText": "बिक्री के लिए रखा माल संभालें।",
+    "feedbackRow": "सुझाव भेजें",
+    "feedbackText": "कोई समस्या या सुझाव हमें बताएँ।",
+    "manageFeedback": "उपयोगकर्ताओं के सुझाव",
+    "newFeedback_one": "{{count}} नया संदेश",
+    "newFeedback_other": "{{count}} नए संदेश"
   },
   "admin": {
     "notAllowedTitle": "अनुमति नहीं है",
@@ -740,5 +746,47 @@
     "sold": "बिक गई",
     "partlySold": "कुछ बिकी",
     "system": "सिस्टम"
+  },
+  "feedback": {
+    "title": "सुझाव भेजें",
+    "intro": "बताइए क्या गड़बड़ है या क्या बेहतर हो सकता है। हम हर संदेश पढ़ते हैं।",
+    "kind": "यह किस बारे में है?",
+    "category": {
+      "PROBLEM": "कोई समस्या",
+      "IDEA": "कोई सुझाव",
+      "OTHER": "कुछ और"
+    },
+    "message": "आपका संदेश",
+    "placeholder": "यहाँ लिखें, किसी भी भाषा में",
+    "send": "भेजें",
+    "thanks": "धन्यवाद!",
+    "thanksText": "हमें आपका संदेश मिल गया।",
+    "back": "वापस जाएँ",
+    "errors": {
+      "REQUIRED": "कृपया अपना संदेश लिखें।",
+      "TOO_LONG": "संदेश में ज़्यादा से ज़्यादा 1000 अक्षर हो सकते हैं।",
+      "INVALID": "कृपया अपना संदेश जाँचें।"
+    }
+  },
+  "adminFeedback": {
+    "title": "सुझाव",
+    "filter": "दिखाएँ",
+    "all": "सभी",
+    "status": {
+      "NEW": "नया",
+      "SEEN": "देखा गया",
+      "DONE": "पूरा हुआ"
+    },
+    "markAs": {
+      "NEW": "नया करें",
+      "SEEN": "देखा हुआ करें",
+      "DONE": "पूरा हुआ करें"
+    },
+    "page": "पेज: {{page}}",
+    "loading": "लोड हो रहा है...",
+    "empty": "अभी कोई सुझाव नहीं",
+    "listLabel": "सुझाव",
+    "pageInfo_one": "पेज {{page}} / {{pages}} · {{count}} संदेश",
+    "pageInfo_other": "पेज {{page}} / {{pages}} · {{count}} संदेश"
   }
 }

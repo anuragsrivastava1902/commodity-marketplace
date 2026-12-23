@@ -132,6 +132,16 @@ describe('Home page (UI-S14)', () => {
     );
   });
 
+  it('has a small Send feedback link at the bottom', () => {
+    fakeServer();
+    renderApp('/');
+
+    expect(screen.getByRole('link', { name: 'Send feedback' })).toHaveAttribute(
+      'href',
+      '/feedback',
+    );
+  });
+
   it('greets a logged in person by name and shows the village of the business', async () => {
     fakeServer({ loggedIn: true, business: true });
     renderApp('/');

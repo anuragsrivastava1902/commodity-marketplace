@@ -17,16 +17,20 @@ export function MenuRow({
   icon,
   title,
   help,
+  state,
 }: {
   to: string;
   icon: ReactNode;
   title: string;
   help?: string;
+  // Sent to the next page (for example where the person came from).
+  state?: unknown;
 }) {
   return (
     <li>
       <Link
         to={to}
+        state={state}
         className="flex min-h-16 items-center gap-3 p-4 active:bg-primary-50 focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-primary-600"
       >
         <IconCircle>{icon}</IconCircle>

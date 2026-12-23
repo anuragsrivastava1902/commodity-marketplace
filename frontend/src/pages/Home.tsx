@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { ActivityStrip } from '../components/home/ActivityStrip';
 import { Categories } from '../components/home/Categories';
@@ -64,6 +65,15 @@ export function Home() {
       {loggedIn && <ActivityStrip />}
       <Categories />
       <LatestDeals />
+      <p className="mt-6 text-center">
+        <Link
+          to="/feedback"
+          state={{ from: '/' }}
+          className="inline-flex min-h-11 items-center px-3 font-semibold text-primary-700 underline"
+        >
+          {t('home.feedbackLink')}
+        </Link>
+      </p>
     </>
   );
 }

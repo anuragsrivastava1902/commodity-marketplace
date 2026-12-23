@@ -60,6 +60,31 @@ describe('My account: profile', () => {
     expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
   });
 
+  it('has a Send feedback row for everybody, and the admin list only for an admin', async () => {
+    saveToken('saved-token');
+    mockFetch(okResponse({ user: USER }));
+    renderApp('/account');
+
+    expect(await screen.findByRole('link', { name: /^Send feedback/ })).toHaveAttribute(
+      'href',
+      '/feedback',
+    );
+    expect(screen.queryByRole('link', { name: /^Feedback from users/ })).not.toBeInTheDocument();
+  });
+
+  it('shows the admin the Feedback from users row', async () => {
+    saveToken('saved-token');
+    mockFetch(
+      okResponse({ user: { ...USER, systemRole: 'ADMIN' } }),
+      okResponse([], { page: 1, pageSize: 1, total: 3 }),
+    );
+    renderApp('/account');
+
+    const row = await screen.findByRole('link', { name: /^Feedback from users/ });
+    expect(row).toHaveAttribute('href', '/admin/feedback');
+    expect(await within(row).findByText('3 new messages')).toBeInTheDocument();
+  });
+
   it('Cancel closes the box and forgets what was typed', async () => {
     const { nameBox } = await openAccount();
     await userEvent.type(nameBox, 'xyz');

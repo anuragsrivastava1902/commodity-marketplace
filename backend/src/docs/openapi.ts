@@ -22,6 +22,7 @@ const tags = [
   { name: 'Listings', description: 'Post stock, the marketplace and my listings' },
   { name: 'Sellers', description: 'The public page of one seller' },
   { name: 'Requirements', description: 'What buyers want to buy (not an order)' },
+  { name: 'Feedback', description: 'Beta feedback from logged-in people (the list is for admins)' },
 ];
 
 export function buildOpenApiDocument() {

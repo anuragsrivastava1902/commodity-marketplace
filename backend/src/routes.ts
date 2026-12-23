@@ -2,6 +2,7 @@ import { Router } from 'express';
 import authRoutes from './modules/auth/auth.routes';
 import commoditiesRoutes from './modules/commodities/commodities.routes';
 import unitsRoutes from './modules/commodities/units.routes';
+import feedbackRoutes from './modules/feedback/feedback.routes';
 import healthRoutes from './modules/health/health.routes';
 import listingsRoutes from './modules/listings/listings.routes';
 import locationsRoutes from './modules/locations/locations.routes';
@@ -23,5 +24,6 @@ router.use('/commodities', commoditiesRoutes);
 router.use('/listings', listingsRoutes);
 router.use('/sellers', sellersRoutes);
 router.use('/requirements', requirementsRoutes);
+router.use('/feedback', feedbackRoutes);
 
 export default router;

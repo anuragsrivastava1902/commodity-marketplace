@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getFeedback } from '../api/feedback';
 import { updateProfile } from '../api/users';
 import { getErrorMessage } from '../api/errorMessage';
 import { useAuth } from '../auth/AuthContext';
@@ -12,6 +13,7 @@ import {
   BoxIcon,
   ClipboardIcon,
   IconCircle,
+  InfoIcon,
   LeafIcon,
   PencilIcon,
   PinIcon,
@@ -38,6 +40,20 @@ export function Account() {
   const [editing, setEditing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [failedSubmits, setFailedSubmits] = useState(0);
+  // For an admin: how many feedback messages are New. Hidden when it cannot be loaded.
+  const [newFeedback, setNewFeedback] = useState<number | null>(null);
+  const isAdmin = user?.systemRole === 'ADMIN';
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    const controller = new AbortController();
+    getFeedback({ page: 1, pageSize: 1, status: 'NEW' }, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setNewFeedback(data.meta.total);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [isAdmin]);
 
   useEffect(() => {
     if (failedSubmits === 0) return;
@@ -192,6 +208,13 @@ export function Account() {
             title={t('account.manageRequirements')}
             help={t('account.requirementsText')}
           />
+          <MenuRow
+            to="/feedback"
+            state={{ from: '/account' }}
+            icon={<InfoIcon size={26} />}
+            title={t('account.feedbackRow')}
+            help={t('account.feedbackText')}
+          />
           {/* Only admins see these. The server checks the role again. */}
           {user.systemRole === 'ADMIN' && (
             <>
@@ -199,6 +222,12 @@ export function Account() {
                 to="/admin/users"
                 icon={<UserIcon size={26} />}
                 title={t('account.manageUsers')}
+              />
+              <MenuRow
+                to="/admin/feedback"
+                icon={<InfoIcon size={26} />}
+                title={t('account.manageFeedback')}
+                help={newFeedback ? t('account.newFeedback', { count: newFeedback }) : undefined}
               />
               <MenuRow
                 to="/admin/locations"

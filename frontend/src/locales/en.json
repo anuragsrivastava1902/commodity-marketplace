@@ -24,7 +24,8 @@
     "stock": "Stock",
     "requirement": "Requirement",
     "activeOne": "Your active post: {{name}} · {{quantity}} {{unit}}",
-    "activeMany": "You have {{count}} active posts"
+    "activeMany": "You have {{count}} active posts",
+    "feedbackLink": "Send feedback"
   },
   "errors": {
     "NOT_FOUND": "We could not find this.",
@@ -196,7 +197,12 @@
     "manageRequirements": "My requirements",
     "edit": "Edit",
     "cancel": "Cancel",
-    "listingsText": "Manage your stock for sale."
+    "listingsText": "Manage your stock for sale.",
+    "feedbackRow": "Send feedback",
+    "feedbackText": "Tell us about a problem or an idea.",
+    "manageFeedback": "Feedback from users",
+    "newFeedback_one": "{{count}} new message",
+    "newFeedback_other": "{{count}} new messages"
   },
   "admin": {
     "notAllowedTitle": "Not allowed",
@@ -740,5 +746,47 @@
     "sold": "Sold",
     "partlySold": "Partly sold",
     "system": "System"
+  },
+  "feedback": {
+    "title": "Send feedback",
+    "intro": "Tell us what is wrong or what can be better. We read every message.",
+    "kind": "What is it about?",
+    "category": {
+      "PROBLEM": "A problem",
+      "IDEA": "An idea",
+      "OTHER": "Something else"
+    },
+    "message": "Your message",
+    "placeholder": "Write here, in any language",
+    "send": "Send feedback",
+    "thanks": "Thank you!",
+    "thanksText": "We got your message.",
+    "back": "Go back",
+    "errors": {
+      "REQUIRED": "Please write your message.",
+      "TOO_LONG": "The message can have at most 1000 letters.",
+      "INVALID": "Please check your message."
+    }
+  },
+  "adminFeedback": {
+    "title": "Feedback",
+    "filter": "Show",
+    "all": "All",
+    "status": {
+      "NEW": "New",
+      "SEEN": "Seen",
+      "DONE": "Done"
+    },
+    "markAs": {
+      "NEW": "Mark as new",
+      "SEEN": "Mark as seen",
+      "DONE": "Mark as done"
+    },
+    "page": "Page: {{page}}",
+    "loading": "Loading...",
+    "empty": "No feedback yet",
+    "listLabel": "Feedback",
+    "pageInfo_one": "Page {{page}} of {{pages}} · {{count}} message",
+    "pageInfo_other": "Page {{page}} of {{pages}} · {{count}} messages"
   }
 }

@@ -6,6 +6,8 @@ import { Account } from './pages/Account';
 import { AdminCommodities } from './pages/AdminCommodities';
 import { AdminLocations } from './pages/AdminLocations';
 import { AdminUsers } from './pages/AdminUsers';
+import { AdminFeedback } from './pages/AdminFeedback';
+import { Feedback } from './pages/Feedback';
 import { Home } from './pages/Home';
 import { ListingDetail } from './pages/ListingDetail';
 import { Login } from './pages/Login';
@@ -42,11 +44,13 @@ export function AppRoutes() {
           <Route path="listings" element={<MyListings />} />
           <Route path="listings/new" element={<PostStock />} />
           <Route path="listings/:id" element={<ListingDetail />} />
+          <Route path="feedback" element={<Feedback />} />
           <Route path="requirements" element={<MyRequirements />} />
           <Route path="requirements/new" element={<PostRequirement />} />
           <Route path="requirements/:id" element={<RequirementDetail />} />
           <Route element={<AdminRoute />}>
             <Route path="admin/users" element={<AdminUsers />} />
+            <Route path="admin/feedback" element={<AdminFeedback />} />
             <Route path="admin/locations" element={<AdminLocations />} />
             <Route path="admin/commodities" element={<AdminCommodities />} />
           </Route>

@@ -62,3 +62,11 @@ export const publicLimiter = createLimiter({
   limit: 300,
   keyGenerator: ipOf,
 });
+
+// Feedback: 10 messages per hour for the same person. It is used after the login check, so the key
+// is the person (not the IP, because a whole village can share one phone network).
+export const feedbackLimiter = createLimiter({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  keyGenerator: (req) => (req.user ? `user:${req.user.id}` : ipOf(req)),
+});

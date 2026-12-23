@@ -30,6 +30,8 @@ model User {
   // A person who changed a listing's status. A person with history cannot be deleted.
   listingEvents           ListingEvent[]
   buyRequirementEvents    BuyRequirementEvent[]
+  // Feedback this person sent. A person who sent feedback cannot be deleted.
+  feedbacks               Feedback[]
 
   @@map("users")
 }
@@ -397,4 +399,38 @@ model BuyRequirementEvent {
   @@index([requirementId, createdAt])
   @@index([changedById])
   @@map("buy_requirement_events")
+}
+
+// ---- Feedback (beta) ----
+// What a logged-in tester tells us about the app. The admin reads it and marks it Seen or Done.
+
+enum FeedbackCategory {
+  PROBLEM
+  IDEA
+  OTHER
+}
+
+enum FeedbackStatus {
+  NEW
+  SEEN
+  DONE
+}
+
+model Feedback {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  userId    String           @db.Uuid
+  category  FeedbackCategory
+  message   String
+  // The page the person was on (the path only, no query) and the device text from the browser.
+  page      String?
+  userAgent String?
+  status    FeedbackStatus   @default(NEW)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@map("feedback")
 }
