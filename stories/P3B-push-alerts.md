@@ -114,7 +114,7 @@
 
 ## P3B-S5 — Wrap-up and going live
 
-**Status:** Done. The owner turned the keys on in Render and tested on a real Android phone on the live website: the banner, the browser question, the test alert, an alert with Chrome closed for a new enquiry and for a reply, a tap opening the enquiry, and Off and logout stopping the alerts. All steps passed (the phone model was not noted).  
+**Status:** Done. The owner turned the keys on in Render and tested on a real Android phone on the live website: the banner, the browser question, the test alert, an alert with Chrome closed for a new enquiry and for a reply, a tap opening the enquiry, and Off and logout stopping the alerts. All steps passed on a **Realme Narzo 50** (a budget Android phone with a battery saver, like many of our users have).  
 **Depends on:** all above
 
 **Tasks:**
