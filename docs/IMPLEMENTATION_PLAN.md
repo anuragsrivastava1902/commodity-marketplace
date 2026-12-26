@@ -314,6 +314,55 @@ Each step has: **what we do** and **how we know it is done**.
 - After Phase 2: a **UI refresh** (one theme, listings first, filters in a sheet, new cards, a 4-item bottom menu, new detail pages with a Call bar), see `stories/UI-ui-refresh.md`.
 - Low-bandwidth care: small pages, paginate, no big images.
 
+### Phase 3A — Unified Enquiry Management — To Do (planned, not started)
+
+> Comes **before** Phase 3. It is the shared enquiry feature that the planning note of Phase 3 asks for. Phase 3 below is **not changed**: its step 3.1 later adds a **price** on top of an enquiry (offer), and 3.2 to 3.6 stay as they are. Nothing in 3A creates an order, reserves stock or changes a quantity.
+
+**Goal:** let a buyer and a seller reach each other **inside the app**, in both directions, with one record that both can see. Today the only contact is the phone number; the app cannot see what happened. This also gives us **leads and numbers** for the beta.
+
+**What it is NOT:** price talks, counter offers, orders, stock reservation or deduction, delivery, payment, chat, transaction history (all stay in Phase 3 and later).
+
+**Decisions (reviewed against the code; the items marked ★ need the owner's OK):**
+
+1. **One module** `enquiries` for both directions. A buyer enquires on a **supply listing**; a seller enquires on a **buyer requirement**. Same table, same API, same pages.
+2. ★ **The sender is a person, the receiver is a business.** A buyer does not need a business (decision 7 of Step 1.4), so the sender is the logged-in user (and the sender's business is shown when there is one). The receiver is the business that owns the listing or requirement; its owner sees it. "Sent" = sent by me. "Received" = received by my business. Someone with no business has only the Sent tab.
+3. **The source is saved twice:** a link to the listing **or** the requirement (two optional links, and a database rule that **exactly one** is filled), and a **snapshot** taken at the time of sending: the commodity, the unit, the price (price per unit or expected price), the place, the receiver business name. So the history stays the same if the listing is later edited, sold or expired. Nothing is ever deleted.
+4. **Who can be enquired:** only a **public** source: a supply listing that is Active and not past its end date, a requirement that is Active and not past its end date. Paused, Closed, Expired, Sold or Draft: refused. **Not your own** (your own business), checked on the server. A visitor must log in first (like the phone number today).
+5. **Quantity:** a number above 0, at most 3 decimals, in the unit of the commodity. On a **supply listing** it cannot be more than the quantity **available now** (a check only: nothing is reserved). On a **requirement** (the seller says how much they can supply) it only has to be above 0 and not absurdly big (same maximum as the listing fields); a seller may offer less than needed.
+6. **Message:** optional, at most 500 letters.
+7. **Duplicates:** (a) the button is off while sending; (b) the server allows **only one Pending enquiry** from the same person on the same source. A second one is refused with a clear message "you already sent an enquiry, it is waiting" (it does not create a copy). (c) After it is **Responded or Closed**, the person **may send a new one** (a genuine repeat). (d) Two clicks at the same moment are safe: the rule is enforced by the database, not only by the code.
+8. **Status and response (simple, no chat):** `PENDING` → the receiver writes **one reply** (at most 500 letters) → `RESPONDED`. Either side can **Close** an enquiry. A closed one cannot be changed. The reply is the only message back; no thread.
+9. ★ **Phone numbers:** the receiver sees the **sender's phone** in the enquiry (that is the point: to call back), and the form says so before sending. The sender sees the receiver's phone as today (logged in only). Nobody else sees an enquiry: the API gives **404** (not 403) for someone else's enquiry, so its existence is not leaked.
+10. **No alerts yet.** There is no SMS, email or push. So a receiver finds enquiries only inside the app. To avoid missed ones: a **count of Pending received enquiries** on the Home activity strip and on My account (same idea as the feedback count). SMS or WhatsApp alerts come later only if the beta shows they are needed (Phase 4 notifications).
+11. **Where the button is:** on the **detail pages** (listing and requirement) next to the Call bar. **Not on the cards**: a card is one tap target for the detail page, and a second button on a 360 px phone is crowded and easy to mis-tap. (The PM document asked for cards too; we keep the card as one link.)
+12. **Limits:** at most 20 enquiries per person per day and 10 per hour (against spam); every list is in pages.
+13. **Work rules as always:** English and Hindi texts, Swagger and Postman, tests with the code. It adds a **database migration**, so before merging to `main`: take a backup of Neon, then run `npm run db:deploy` on Neon (see `docs/deployment/`).
+
+**Contact tracking (new, small, done first): "who tapped the phone number".**
+
+- **Why it is worth it:** the call happens outside the app, so the tap is the **only sign** that a visitor was really interested. It tells us, for the beta: which commodities and places get contacted, how many taps per listing, and **how many taps turn into enquiries** after 3A (does the enquiry feature help or not). It also lets a seller see "your number was tapped 12 times" (a count, not names).
+- **What we save:** the person (we know who, because the phone shows only to logged-in people), the listing or requirement, and the time. Nothing else. **No page-view tracking, no other behaviour tracking.**
+- **How it works:** one call to the server when the person taps Call, sent in the background (no waiting). If it fails, **the call still opens**. The same person tapping the same number again within 10 minutes is counted once. A tap is **not** proof of a call (the person may cancel).
+- **Who sees it:** the **admin** sees who and when (to understand the beta and, if needed, to follow up). The **seller** sees **only the count**, never names, because a tap does not mean the person wants to be contacted.
+- **Privacy:** this is personal data. Add one short line in the app ("we count taps on phone numbers to improve the app") and keep it for the beta only; decide on the keeping time (suggested: 12 months) and the privacy note before real businesses join.
+
+**Stories (to be written in `stories/P3A-enquiries.md` when we start; in this order):**
+
+| Story | What                                                                                                                                      | Status |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 3A-S1 | Contact tracking: table, API for a tap, admin list, count for the seller, tap sent from the Call bars (listing, requirement, seller page) | To Do  |
+| 3A-S2 | Enquiries data: tables, the "exactly one source" rule, the "one Pending per person and source" rule, the snapshot                         | To Do  |
+| 3A-S3 | Enquiries API: send (supply and requirement), my Sent, my Received, one enquiry, reply, close, counts; all rules and limits above         | To Do  |
+| 3A-S4 | Website: Enquiry form (detail pages), thank-you, refusal messages                                                                         | To Do  |
+| 3A-S5 | Website: Enquiries page with Sent and Received tabs, one enquiry page with reply and Close, Pending counts on Home and My account         | To Do  |
+| 3A-S6 | Wrap-up: Hindi check, Swagger and Postman, plan status, the Neon migration (backup first), phone check by the owner                       | To Do  |
+
+**Tests (each story brings its own):** buyer to supplier and seller to buyer; the Sent and Received tabs show the right ones and only mine; reply and close; quantity too small, zero, too many decimals, more than available; missing quantity; an enquiry on my own listing or requirement (refused); another business reading, replying or closing (404); a visitor (401); a source that is paused, expired, sold or closed (refused); a double click and two **parallel** requests (only one is created); a new enquiry allowed after Responded or Closed; the **history still readable after the listing or requirement expires, is sold or closed**, with the snapshot unchanged after the listing is edited; the limits; pages; no phone of the sender leaks to a third person; contact taps: counted once in 10 minutes, a failing tap never blocks the call, the seller sees only a count, the admin sees names, a normal user cannot read the list.
+
+**Done when:** a buyer can enquire on a supply listing and a seller on a requirement; both use the same backend module; Sent and Received work; the receiver can reply and close; the context is kept after the source expires; contact taps are counted; the tests pass; this plan shows the status.
+
+**Open points for later (not in 3A):** several people in one business (staff) reading the same Received tab (waits for the staff step before Phase 3); blocking or reporting a sender; SMS or WhatsApp alerts; a thread of messages.
+
 ### Phase 3 — Trading workflow
 
 > Planning note: the enquiry feature of this phase must work for **both** supply listings and buyer requirements (Steps 2.5 and 2.6), as one module.
@@ -382,6 +431,7 @@ Git: `main` is always working. Work on short branches like `feature/listings-cre
 | 0     | Foundation               | 3–5 days                                         |
 | 1     | Core platform            | 2–3 weeks                                        |
 | 2     | Marketplace improvements | 1 week                                           |
+| 3A    | Unified enquiries        | 1–2 weeks                                        |
 | 3     | Trading workflow         | 2–3 weeks                                        |
 | 4     | Trust and payments       | 2 weeks                                          |
 
