@@ -97,7 +97,7 @@
 
 ## P3B-S4 — The screens: the slim banner and the My account switch
 
-**Status:** Done in code, NOT checked on a phone  
+**Status:** Done (checked on an Android phone)  
 **Depends on:** P3B-S3, `docs/UI_GUIDE.md`
 
 **Story:** As a person I want to be asked once, simply, and to be able to change my mind.
@@ -114,7 +114,7 @@
 
 ## P3B-S5 — Wrap-up and going live
 
-**Status:** In progress. The guide is written; the owner does Part A (Neon), the push, Part B and C (keys), and the real phone test.  
+**Status:** Done. The owner turned the keys on in Render and tested on a real Android phone on the live website: the banner, the browser question, the test alert, an alert with Chrome closed for a new enquiry and for a reply, a tap opening the enquiry, and Off and logout stopping the alerts. All steps passed (the phone model was not noted).  
 **Depends on:** all above
 
 **Tasks:**
