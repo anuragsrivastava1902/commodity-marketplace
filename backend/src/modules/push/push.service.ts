@@ -5,6 +5,10 @@ import * as repository from './push.repository';
 import { MAX_DEVICES, type SubscribeBody } from './push.schema';
 import { sendToDevice, type AlertPayload } from './push.sender';
 
+export type AlertLanguage = 'en' | 'hi';
+// The alert, or a function that makes it for a language (a person's devices may use different ones).
+export type AlertSource = AlertPayload | ((language: AlertLanguage) => AlertPayload);
+
 const USER_AGENT_MAX = 300;
 // At most this many alerts per person per hour (against a flood, decision 14 of Step 3B).
 export const ALERTS_PER_HOUR = 20;
@@ -78,7 +82,7 @@ export function resetAlertCounters() {
 // Returns on how many devices the alert was sent.
 export async function sendToUser(
   userId: string,
-  payload: AlertPayload,
+  alert: AlertSource,
   now: Date = new Date(),
 ): Promise<number> {
   try {
@@ -91,6 +95,8 @@ export async function sendToUser(
     let sent = 0;
     await Promise.all(
       devices.map(async (device) => {
+        const payload =
+          typeof alert === 'function' ? alert(device.language as AlertLanguage) : alert;
         const result = await sendToDevice(device, payload);
         if (result.ok) {
           sent += 1;

@@ -59,7 +59,7 @@
 
 ## P3B-S2 — The two events send alerts
 
-**Status:** To Do  
+**Status:** Done  
 **Depends on:** P3B-S1
 
 **Story:** As a business I want an alert when someone sends me an enquiry; as a sender I want an alert when I get a reply.
@@ -68,7 +68,7 @@
 
 1. A small builder `pushText.ts`: from an enquiry and a language it makes the title and the body (decision 4). The same four sentences and the no-amount forms as the Home banner. Names, commodity and unit come from the **snapshot** (so they are right even later), in Hindi when the language is Hindi and the Hindi name exists.
 2. After `createEnquiry` is saved: an alert **NEW_ENQUIRY** to the members of the receiver business (not the sender). After `respond` is saved: an alert **NEW_REPLY** to the sender (not the receiver). Both **in the background** (decision 12): the answer of the API is sent first or does not wait.
-3. The link is `/enquiries/<id>` and the tag is the enquiry id.
+3. The link is `/enquiries/<id>` and the tag is `enquiry-<id>`. The sender of the alerts makes the text **for each device** in that device's language (a person may have an English phone and a Hindi one). A test checks that the six sentences are **exactly the sentences of the Home banner** in the locale files, so the two cannot drift apart.
 4. Nothing is sent for a closed enquiry, for the person who did the action, or when push is off.
 
 **Done when:** tests pass for: a new enquiry alerts the receiver business and not the sender; a reply alerts the sender and not the receiver; the four sentences and the no-amount forms in English and Hindi; the right link and tag; each device of the person gets it; a person with no device gets nothing; push off sends nothing; a failing or slow push service does not change the status or the body of the answer of the enquiry (also when the sender throws); closing sends nothing; the sender person with no business works.

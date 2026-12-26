@@ -2,6 +2,7 @@ import { ConflictError, ValidationError } from '../../utils/errors';
 import { buildMeta, getPagination } from '../../utils/pagination';
 import { findMembershipOfUser } from '../organisations/organisations.repository';
 import { ENQUIRY_NOT_FOUND, roleOf, type EnquiryViewer } from './enquiries.access';
+import { notifyNewEnquiry, notifyNewReply } from './enquiries.notify';
 import { toAttentionItem, toEnquiry } from './enquiries.mapper';
 import * as repository from './enquiries.repository';
 import type { CreateEnquiryBody, ListEnquiriesQuery, RespondBody } from './enquiries.schema';
@@ -66,6 +67,8 @@ export async function createEnquiry(userId: string, input: CreateEnquiryBody) {
       pendingKey,
       snapshot: snapshot as unknown as object,
     });
+    // The alert goes out in the background. The answer does not wait for it.
+    void notifyNewEnquiry(row);
     return toEnquiry(row, 'SENDER');
   } catch (error) {
     if (!isUniqueViolation(error)) throw error;
@@ -134,6 +137,8 @@ export async function respond(userId: string, id: string, input: RespondBody, no
     // Someone changed it between the read and the update.
     throw alreadyDone('ALREADY_RESPONDED', 'This enquiry already has a reply');
   }
+  // The sender is alerted in the background. The answer does not wait for it.
+  void notifyNewReply(row);
   return getEnquiry(userId, id);
 }
 
