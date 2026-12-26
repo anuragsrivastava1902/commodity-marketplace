@@ -3,6 +3,7 @@ import authRoutes from './modules/auth/auth.routes';
 import commoditiesRoutes from './modules/commodities/commodities.routes';
 import unitsRoutes from './modules/commodities/units.routes';
 import contactTapsRoutes from './modules/contactTaps/contactTaps.routes';
+import enquiriesRoutes from './modules/enquiries/enquiries.routes';
 import feedbackRoutes from './modules/feedback/feedback.routes';
 import healthRoutes from './modules/health/health.routes';
 import listingsRoutes from './modules/listings/listings.routes';
@@ -27,5 +28,6 @@ router.use('/sellers', sellersRoutes);
 router.use('/requirements', requirementsRoutes);
 router.use('/feedback', feedbackRoutes);
 router.use('/contact-taps', contactTapsRoutes);
+router.use('/enquiries', enquiriesRoutes);
 
 export default router;

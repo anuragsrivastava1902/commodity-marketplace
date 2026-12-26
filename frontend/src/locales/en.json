@@ -203,7 +203,8 @@
     "manageFeedback": "Feedback from users",
     "newFeedback_one": "{{count}} new message",
     "newFeedback_other": "{{count}} new messages",
-    "manageTaps": "Phone taps"
+    "manageTaps": "Phone taps",
+    "manageEnquiries": "My enquiries"
   },
   "admin": {
     "notAllowedTitle": "Not allowed",
@@ -807,5 +808,90 @@
     "pageInfo_other": "Page {{page}} of {{pages}} · {{count}} taps",
     "whoTapped": "Who tapped",
     "whoseNumber": "Whose number was tapped"
+  },
+  "enquiries": {
+    "title": "My enquiries",
+    "notAnOrder": "An enquiry is not an order. It has no price and keeps no stock for anyone.",
+    "askSeller": "Enquire",
+    "askBuyer": "I can supply",
+    "tab": {
+      "sent": "Sent",
+      "received": "Received"
+    },
+    "filter": "Show",
+    "all": "All",
+    "status": {
+      "PENDING": "Waiting",
+      "RESPONDED": "Replied",
+      "CLOSED": "Closed"
+    },
+    "source": {
+      "SUPPLY": "Stock",
+      "REQUIREMENT": "Requirement"
+    },
+    "emptySent": "You have not sent any enquiry yet.",
+    "emptyReceived": "No enquiry has come to your business yet.",
+    "pageInfo_one": "Page {{page}} of {{pages}} · {{count}} enquiry",
+    "pageInfo_other": "Page {{page}} of {{pages}} · {{count}} enquiries",
+    "notFound": "We could not find this enquiry.",
+    "backToList": "My enquiries",
+    "priceThen": "Price then: ₹{{price}} / {{unit}}",
+    "expectedPriceThen": "Expected price then: ₹{{price}} / {{unit}}",
+    "sentOn": "Sent on {{date}}",
+    "listingClosed": "This stock is not open any more. The enquiry stays here.",
+    "requirementClosed": "This requirement is not open any more. The enquiry stays here.",
+    "from": "From",
+    "to": "To",
+    "sentBy": "Sent by {{name}}",
+    "message": "Message",
+    "reply": "Reply",
+    "yourReply": "Your reply",
+    "replyRequired": "Please write your reply.",
+    "replyOnce": "You can reply only once. You can close the enquiry after that.",
+    "sendReply": "Send reply",
+    "close": "Close this enquiry",
+    "closedOn": "Closed on {{date}}",
+    "closeDialog": {
+      "title": "Close this enquiry?",
+      "text": "A closed enquiry cannot be opened again. You can still read it.",
+      "confirm": "Close",
+      "keep": "Keep it open"
+    },
+    "problems": {
+      "ALREADY_RESPONDED": "This enquiry already has a reply.",
+      "ENQUIRY_CLOSED": "This enquiry is closed.",
+      "ALREADY_CLOSED": "This enquiry is already closed."
+    },
+    "waiting_one": "{{count}} enquiry waits for your reply",
+    "waiting_other": "{{count}} enquiries wait for your reply",
+    "accountText": "Enquiries you sent and received.",
+    "form": {
+      "title": "Enquire about {{name}}",
+      "quantity": "How much ({{unit}})",
+      "available": "Available now: {{available}} {{unit}}",
+      "supplyHint": "How much you can supply.",
+      "message": "Message (optional)",
+      "phoneShown": "Your phone number will be shown to them, so they can call you.",
+      "send": "Send enquiry",
+      "cancel": "Cancel",
+      "close": "Close",
+      "thanks": "Your enquiry is sent.",
+      "thanksText": "They will see it in their enquiries. You will see the reply there.",
+      "seeMine": "See my enquiries",
+      "seeOld": "See the earlier enquiry",
+      "errors": {
+        "REQUIRED": "Please type how much.",
+        "INVALID": "Please type a correct number.",
+        "TOO_LOW": "The quantity must be more than 0.",
+        "TOO_HIGH": "This quantity is too big.",
+        "TOO_MANY_DECIMALS": "At most 3 digits after the dot.",
+        "MORE_THAN_AVAILABLE": "Only {{available}} {{unit}} is available now."
+      },
+      "problems": {
+        "OWN_SOURCE": "You cannot enquire on your own post.",
+        "SOURCE_NOT_OPEN": "This is not open any more.",
+        "ENQUIRY_ALREADY_PENDING": "You already sent an enquiry here. It is waiting for a reply."
+      }
+    }
   }
 }

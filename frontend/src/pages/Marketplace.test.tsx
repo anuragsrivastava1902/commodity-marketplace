@@ -667,6 +667,36 @@ describe('Marketplace listing page (S5)', () => {
     expect(screen.queryByText('Log in to see the phone number.')).not.toBeInTheDocument();
   });
 
+  it('gives a logged-in person an Enquire button next to Call, which opens the form with the stock', async () => {
+    fakeServer({ listings: [makeListing('l1')], loggedIn: true });
+    renderApp('/marketplace/l1');
+    const user = userEvent.setup();
+
+    await screen.findByText(`+91 ${PHONE}`);
+    await user.click(screen.getByRole('button', { name: 'Enquire' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Enquire about Milk' });
+    expect(within(dialog).getByText('Available now: 20 Litre')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('gives a visitor only the Log in button (no Enquire)', async () => {
+    fakeServer({ listings: [makeListing('l1')] });
+    renderApp('/marketplace/l1');
+
+    await screen.findByText('Log in to see the phone number.');
+    expect(screen.queryByRole('button', { name: 'Enquire' })).not.toBeInTheDocument();
+  });
+
+  it('gives the owner no Enquire button on their own listing', async () => {
+    fakeServer({ listings: [makeListing('l1', { isMine: true })], loggedIn: true });
+    renderApp('/marketplace/l1');
+
+    await screen.findByText('This is your listing.');
+    expect(screen.queryByRole('button', { name: 'Enquire' })).not.toBeInTheDocument();
+  });
+
   it('shows "This is your listing" with a Manage link instead of the seller box', async () => {
     fakeServer({ listings: [makeListing('l1', { isMine: true })], loggedIn: true });
     renderApp('/marketplace/l1');

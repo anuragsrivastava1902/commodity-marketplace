@@ -210,6 +210,12 @@ export function Account() {
             help={t('account.requirementsText')}
           />
           <MenuRow
+            to="/enquiries"
+            icon={<ClipboardIcon size={26} />}
+            title={t('account.manageEnquiries')}
+            help={t('enquiries.accountText')}
+          />
+          <MenuRow
             to="/feedback"
             state={{ from: '/account' }}
             icon={<InfoIcon size={26} />}

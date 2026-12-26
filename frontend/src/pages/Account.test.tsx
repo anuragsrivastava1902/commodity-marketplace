@@ -85,6 +85,17 @@ describe('My account: profile', () => {
     expect(await within(row).findByText('3 new messages')).toBeInTheDocument();
   });
 
+  it('has a My enquiries row for everybody', async () => {
+    saveToken('saved-token');
+    mockFetch(okResponse({ user: USER }));
+    renderApp('/account');
+
+    expect(await screen.findByRole('link', { name: /^My enquiries/ })).toHaveAttribute(
+      'href',
+      '/enquiries',
+    );
+  });
+
   it('shows the admin a Phone taps row', async () => {
     saveToken('saved-token');
     mockFetch(

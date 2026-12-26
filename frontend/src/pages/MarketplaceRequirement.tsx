@@ -5,6 +5,7 @@ import { ApiError } from '../api/client';
 import { getErrorMessage } from '../api/errorMessage';
 import { getRequirement, type Requirement } from '../api/requirements';
 import { useAuth } from '../auth/AuthContext';
+import { EnquirySheet } from '../components/enquiries/EnquirySheet';
 import { ContactBar, Fact, PartyCard, useUnitName } from '../components/market/DetailParts';
 import { NotAnOrder, useRequirementText } from '../components/requirements/requirementText';
 import { Button } from '../components/ui/Button';
@@ -28,6 +29,7 @@ export function MarketplaceRequirement() {
   const unitNameOf = useUnitName();
   const { status: authStatus } = useAuth();
   const [attempt, setAttempt] = useState(0);
+  const [enquiring, setEnquiring] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   // The login status is part of the key: after a login the page asks again, now with the token.
   const key = `${id}|${authStatus}|${attempt}`;
@@ -190,7 +192,21 @@ export function MarketplaceRequirement() {
       <NotAnOrder withIcon className="mt-4" />
 
       {!r.isMine && (
-        <ContactBar phone={r.buyer.phone} who="buyer" source={{ type: 'REQUIREMENT', id: r.id }} />
+        <ContactBar
+          phone={r.buyer.phone}
+          who="buyer"
+          source={{ type: 'REQUIREMENT', id: r.id }}
+          onEnquire={() => setEnquiring(true)}
+        />
+      )}
+      {enquiring && !r.isMine && (
+        <EnquirySheet
+          sourceType="REQUIREMENT"
+          sourceId={r.id}
+          commodityName={text.name(r.commodity)}
+          unitName={unitName}
+          onClose={() => setEnquiring(false)}
+        />
       )}
     </div>
   );

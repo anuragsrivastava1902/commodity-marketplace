@@ -680,6 +680,26 @@ describe('the public requirement page (P2.6-S1)', () => {
     expect(screen.getByRole('link', { name: 'बाज़ार पर वापस जाएँ' })).toHaveTextContent('वापस');
   });
 
+  it('gives a logged-in person an "I can supply" button that opens the enquiry form', async () => {
+    fakeServer({ requirements: [makeReq('r1')] });
+    renderApp('/marketplace/requirements/r1');
+    const user = userEvent.setup();
+
+    await screen.findByRole('link', { name: /Call/ });
+    await user.click(screen.getByRole('button', { name: 'I can supply' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Enquire about Milk' });
+    expect(within(dialog).getByText('How much you can supply.')).toBeInTheDocument();
+  });
+
+  it('gives a visitor no "I can supply" button', async () => {
+    fakeServer({ loggedIn: false, requirements: [makeReq('r1')] });
+    renderApp('/marketplace/requirements/r1');
+
+    await screen.findByText('Log in to see the phone number.');
+    expect(screen.queryByRole('button', { name: 'I can supply' })).not.toBeInTheDocument();
+  });
+
   it('a logged-in person sees the phone and a Call button', async () => {
     fakeServer({ requirements: [makeReq('r1')] });
     renderApp('/marketplace/requirements/r1');

@@ -77,3 +77,16 @@ export const contactTapLimiter = createLimiter({
   limit: 60,
   keyGenerator: (req) => (req.user ? `user:${req.user.id}` : ipOf(req)),
 });
+
+// Enquiries: 10 per hour and 20 per day for the same person (used after the login check).
+export const enquiryHourLimiter = createLimiter({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  keyGenerator: (req) => (req.user ? `user:${req.user.id}` : ipOf(req)),
+});
+
+export const enquiryDayLimiter = createLimiter({
+  windowMs: 24 * 60 * 60 * 1000,
+  limit: 20,
+  keyGenerator: (req) => (req.user ? `user:${req.user.id}` : ipOf(req)),
+});

@@ -8,6 +8,8 @@ import { AdminLocations } from './pages/AdminLocations';
 import { AdminUsers } from './pages/AdminUsers';
 import { AdminTaps } from './pages/AdminTaps';
 import { AdminFeedback } from './pages/AdminFeedback';
+import { EnquiryDetail } from './pages/EnquiryDetail';
+import { Enquiries } from './pages/Enquiries';
 import { Feedback } from './pages/Feedback';
 import { Home } from './pages/Home';
 import { ListingDetail } from './pages/ListingDetail';
@@ -46,6 +48,8 @@ export function AppRoutes() {
           <Route path="listings/new" element={<PostStock />} />
           <Route path="listings/:id" element={<ListingDetail />} />
           <Route path="feedback" element={<Feedback />} />
+          <Route path="enquiries" element={<Enquiries />} />
+          <Route path="enquiries/:id" element={<EnquiryDetail />} />
           <Route path="requirements" element={<MyRequirements />} />
           <Route path="requirements/new" element={<PostRequirement />} />
           <Route path="requirements/:id" element={<RequirementDetail />} />

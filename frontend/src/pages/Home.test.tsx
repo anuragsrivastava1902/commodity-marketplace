@@ -67,6 +67,7 @@ interface Options {
   myListings?: unknown[];
   myRequirements?: unknown[];
   failing?: string[];
+  enquiryWaiting?: number;
 }
 
 // A fake server for Home: every part of the page asks for its own data.
@@ -92,6 +93,9 @@ function fakeServer(options: Options = {}) {
             }
           : null,
       });
+    }
+    if (path === '/enquiries/counts') {
+      return okResponse({ pendingReceived: options.enquiryWaiting ?? 0 });
     }
     if (path === '/commodities') return okResponse(options.commodities ?? COMMODITIES);
     if (path === '/listings') return page(options.listings);
@@ -140,6 +144,41 @@ describe('Home page (UI-S14)', () => {
       'href',
       '/feedback',
     );
+  });
+
+  it('shows a row when enquiries wait for my reply, and links to the Received tab', async () => {
+    fakeServer({ loggedIn: true, business: true, enquiryWaiting: 3 });
+    renderApp('/');
+
+    const row = await screen.findByRole('link', { name: '3 enquiries wait for your reply' });
+    expect(row).toHaveAttribute('href', '/enquiries?box=received');
+  });
+
+  it('says "1 enquiry waits" for one', async () => {
+    fakeServer({ loggedIn: true, business: true, enquiryWaiting: 1 });
+    renderApp('/');
+
+    expect(await screen.findByText('1 enquiry waits for your reply')).toBeInTheDocument();
+  });
+
+  it('shows no enquiry row for 0, for a visitor, or when it cannot be loaded', async () => {
+    fakeServer({ loggedIn: true, business: true, enquiryWaiting: 0 });
+    const { unmount } = renderApp('/');
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByText(/wait.* for your reply/)).not.toBeInTheDocument();
+    unmount();
+
+    fakeServer({ loggedIn: true, business: true, failing: ['/enquiries/counts'] });
+    const second = renderApp('/');
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByText(/wait.* for your reply/)).not.toBeInTheDocument();
+    second.unmount();
+
+    const fake = fakeServer({ enquiryWaiting: 5 });
+    renderApp('/');
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByText(/wait.* for your reply/)).not.toBeInTheDocument();
+    expect(fake.mock.calls.some(([u]) => String(u).includes('/enquiries/counts'))).toBe(false);
   });
 
   it('greets a logged in person by name and shows the village of the business', async () => {

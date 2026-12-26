@@ -6,6 +6,7 @@ import { getErrorMessage } from '../api/errorMessage';
 import { getListing, type Listing } from '../api/listings';
 import { useAuth } from '../auth/AuthContext';
 import { AvailableUntil } from '../components/listings/AvailableUntil';
+import { EnquirySheet } from '../components/enquiries/EnquirySheet';
 import { ContactBar, Fact, PartyCard, useUnitName } from '../components/market/DetailParts';
 import { useListingText } from '../components/listings/problems';
 import { Button } from '../components/ui/Button';
@@ -28,6 +29,7 @@ export function MarketplaceListing() {
   const unitNameOf = useUnitName();
   const { status: authStatus } = useAuth();
   const [attempt, setAttempt] = useState(0);
+  const [enquiring, setEnquiring] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   // The login status is part of the key: after a login the page asks again, now with the token.
   const key = `${id}|${authStatus}|${attempt}`;
@@ -195,6 +197,17 @@ export function MarketplaceListing() {
           phone={item.seller.phone}
           who="seller"
           source={{ type: 'LISTING', id: item.id }}
+          onEnquire={() => setEnquiring(true)}
+        />
+      )}
+      {enquiring && !item.isMine && (
+        <EnquirySheet
+          sourceType="SUPPLY"
+          sourceId={item.id}
+          commodityName={text.name(item.commodity)}
+          unitName={unitNameOf(item.unit)}
+          available={item.quantityAvailable}
+          onClose={() => setEnquiring(false)}
         />
       )}
     </div>

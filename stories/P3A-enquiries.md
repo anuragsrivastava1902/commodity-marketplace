@@ -75,8 +75,8 @@ The items marked ★ were proposed by me. **The owner has said OK to all three**
 
 ## P3A-S3 — Enquiries: the data and the rules
 
-**Status:** To Do  
-**Depends on:** P3A-S1 (not needed for the code, but we ship the cheaper step first); the owner's OK on decisions 2 and 10
+**Status:** Done  
+**Depends on:** the owner's OK on decisions 2 and 10 (given)
 
 **Story:** As a developer, I want the enquiry tables and the rules in one place, so both directions use them and nothing can break them.
 
@@ -94,7 +94,7 @@ The items marked ★ were proposed by me. **The owner has said OK to all three**
 
 ## P3A-S4 — Enquiries: the API
 
-**Status:** To Do  
+**Status:** Done  
 **Depends on:** P3A-S3
 
 **Story:** As a buyer I want to enquire on a supply listing; as a seller I want to enquire on a buyer requirement; both of us want to see our enquiries and the reply.
@@ -106,7 +106,7 @@ The items marked ★ were proposed by me. **The owner has said OK to all three**
 3. `GET /api/v1/enquiries/:id`: one enquiry, if I am the sender or the receiver.
 4. `POST /api/v1/enquiries/:id/respond`: the receiver writes the reply (1 to 500 letters); status becomes Responded; a second reply is refused (409 `ALREADY_RESPONDED`).
 5. `POST /api/v1/enquiries/:id/close`: the sender or the receiver.
-6. `GET /api/v1/enquiries/counts`: the number of **Pending received** enquiries (for Home and My account). Nothing else is counted, to keep it simple.
+6. `GET /api/v1/enquiries/counts`: the number of **Pending received** enquiries (for the Home page). Nothing else is counted, to keep it simple.
 7. Swagger (tag Enquiries, with the "not an order" text) and the Postman folder.
 
 **Done when:** tests pass for: buyer to supplier; seller to buyer; the same code path for both; the Sent and Received lists show only mine, in the right tab; reply and close by the right and the wrong person (404); missing quantity, 0, too many decimals, more than available on a supply listing; an enquiry on my own listing or requirement (409); a visitor (401); a source that is paused, expired, sold, closed or hidden (409 or 404, as decided); a double click and two parallel requests (one 201, the other 409); a new enquiry after Responded or Closed; **history still readable and unchanged after the listing or requirement expires, is sold or closed, or is edited**; the limits (429); pages; the phone of the sender is not given to a third person; Swagger.
@@ -115,14 +115,14 @@ The items marked ★ were proposed by me. **The owner has said OK to all three**
 
 ## P3A-S5 — Enquiries: the Enquiry form on the detail pages
 
-**Status:** To Do  
+**Status:** Done in code, NOT checked on a phone  
 **Depends on:** P3A-S4
 
 **Story:** As a buyer or a seller, I want to send an enquiry from the page I am looking at, in a few taps.
 
 **Tasks:**
 
-1. An **Enquire** button next to the Call bar on the listing page and the requirement page (not on the cards, decision 12). The words follow the side: on a listing "Enquire about this stock", on a requirement "I can supply this". Hindi texts.
+1. An **Enquire** button next to Call in the Call bar on the listing page and the requirement page (not on the cards, decision 12). The words follow the side: on a listing **Enquire**, on a requirement **I can supply**. A visitor sees only Log in, and after the login comes back to the same page. The owner of the post sees no button. Hindi texts.
 2. A bottom sheet (the existing one) with: **quantity** (with the unit, and "available: N" on a listing), optional **message** (with a letter count), a line "Your phone number will be shown to them", and **Send**. Checks before sending: quantity required, above 0, not more than available.
 3. The button is off while sending. After success: a thank-you with a link to My enquiries. Server refusals have clear texts: already pending (with a link to that enquiry), your own listing (the button is not shown to the owner), no longer open, too many tries.
 4. A visitor who taps Enquire goes to the login page and comes back to the same page.
@@ -133,7 +133,7 @@ The items marked ★ were proposed by me. **The owner has said OK to all three**
 
 ## P3A-S6 — Enquiries: the Enquiries page and the counts
 
-**Status:** To Do  
+**Status:** Done in code, NOT checked on a phone  
 **Depends on:** P3A-S4 (can run beside S5)
 
 **Story:** As a business I want to see the enquiries I sent and received, read the reply, and answer or close them.
@@ -142,16 +142,16 @@ The items marked ★ were proposed by me. **The owner has said OK to all three**
 
 1. Page **My enquiries** (`/enquiries`, login needed) with two tabs **Sent** and **Received** (the grey pill tabs of the UI guide), filter by status, pages. A card shows: the other side (business first), the commodity, the quantity, the date, the status chip, and the first line of the message. A person with no business sees only Sent.
 2. Page for **one enquiry** (`/enquiries/:id`): the snapshot (what it was about, at that time), the message, the reply, the other side's phone with a Call button, and for the receiver a **Reply** box (max 500 letters) and **Close**; for the sender **Close**. If the source is no longer open, a note "This listing is no longer open", and the history stays.
-3. A row **My enquiries** in My account. The count of Pending received enquiries as a small number on that row and on the Home activity strip (hidden when it cannot load).
+3. A row **My enquiries** in My account. The count of Pending received enquiries as a row on the Home page ("3 enquiries wait for your reply", a link to the Received tab; hidden for 0 and when it cannot load). The count is **not** on the My account row: that page would need one more request for everybody, and Home is where people arrive.
 4. English and Hindi.
 
-**Done when:** tests pass for: both tabs and the empty states; each card field; reply; close; a second reply is not offered; the note for a closed source; the counts; a person with no business; an error with Try again; Hindi; the owner has tried it on a phone.
+**Done when:** tests pass for: both tabs and the empty states; each card field; reply; close; a second reply is not offered; the note for a closed source; the counts; a person with no business (no tabs); an error with Try again; Hindi; the owner has tried it on a phone.
 
 ---
 
 ## P3A-S7 — Wrap-up and going live
 
-**Status:** To Do  
+**Status:** In progress (Hindi texts written; the owner checks them; the Neon migration and the privacy note are open)  
 **Depends on:** all above
 
 **Tasks:**

@@ -2,6 +2,7 @@ import { sendTap, type TapTarget } from '../../api/contactTaps';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
+import { Button } from '../ui/Button';
 import { ButtonLink } from '../ui/ButtonLink';
 import { ChevronRightIcon, IconCircle, PhoneIcon, PinIcon, StoreIcon } from '../ui/icons';
 import { Pill } from '../ui/Pill';
@@ -116,11 +117,14 @@ export function ContactBar({
   phone,
   who,
   source,
+  onEnquire,
 }: {
   phone: string | null;
   who: 'buyer' | 'seller';
   // What the phone belongs to. A tap on Call is counted for it (in the background).
   source: TapTarget;
+  // When given, a logged-in person also gets an Enquire button next to Call.
+  onEnquire?: () => void;
 }) {
   const { t } = useTranslation();
   const location = useLocation();
@@ -129,7 +133,7 @@ export function ContactBar({
   return (
     <BottomBar>
       {phone !== null ? (
-        <>
+        <div className={onEnquire ? 'grid grid-cols-[3fr_2fr] gap-2' : undefined}>
           <a
             href={`tel:${t('auth.countryCode')}${phone}`}
             onClick={() => sendTap(source)}
@@ -143,7 +147,16 @@ export function ContactBar({
               <span className="text-sm">{shown}</span>
             </span>
           </a>
-        </>
+          {onEnquire && (
+            <Button
+              variant="secondary"
+              onClick={onEnquire}
+              className="min-h-14 px-2 text-center leading-tight"
+            >
+              {who === 'seller' ? t('enquiries.askSeller') : t('enquiries.askBuyer')}
+            </Button>
+          )}
+        </div>
       ) : (
         <>
           <p className="mb-2 text-center text-sm">{t('marketplace.detail.loginToSee')}</p>

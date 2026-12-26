@@ -28,6 +28,14 @@
     {
       "key": "listingId",
       "value": ""
+    },
+    {
+      "key": "enquiryId",
+      "value": ""
+    },
+    {
+      "key": "requirementId",
+      "value": ""
     }
   ],
   "item": [
@@ -2093,6 +2101,248 @@
               "raw": "{{baseUrl}}/api/v1/contact-taps?page=1&pageSize=20",
               "host": ["{{baseUrl}}"],
               "path": ["api", "v1", "contact-taps"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enquiries",
+      "item": [
+        {
+          "name": "Send an enquiry (supply listing)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Is Pending and keeps the id', function () {",
+                  "  const e = pm.response.json().data.enquiry;",
+                  "  pm.expect(e.status).to.eql('PENDING');",
+                  "  pm.collectionVariables.set('enquiryId', e.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "An enquiry is NOT an order and NOT an offer: no price, no reserved stock. A buyer enquires on someone else's open listing. Set listingId (a listing of ANOTHER business) first. One Pending enquiry per person and listing.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/enquiries",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "enquiries"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceType\": \"SUPPLY\",\n  \"sourceId\": \"{{listingId}}\",\n  \"quantity\": 20,\n  \"message\": \"Can you deliver on Monday?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Send an enquiry (buyer requirement)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Is Pending', function () {",
+                  "  pm.expect(pm.response.json().data.enquiry.status).to.eql('PENDING');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "An enquiry is NOT an order and NOT an offer: no price, no reserved stock. A seller enquires on someone else's open buyer requirement. Set requirementId first.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/enquiries",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "enquiries"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sourceType\": \"REQUIREMENT\",\n  \"sourceId\": \"{{requirementId}}\",\n  \"quantity\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "My enquiries (sent or received)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Has a list and the page information', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data).to.be.an('array');",
+                  "  pm.expect(body.meta).to.have.keys('page', 'pageSize', 'total');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "box=sent: enquiries I sent. box=received: enquiries sent to my business. Optional status=PENDING, RESPONDED or CLOSED.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/enquiries?box=received&page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "enquiries"]
+            }
+          }
+        },
+        {
+          "name": "Counts (waiting for my reply)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Has a number', function () {",
+                  "  pm.expect(pm.response.json().data.pendingReceived).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "The number of Pending enquiries sent to my business.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/enquiries/counts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "enquiries", "counts"]
+            }
+          }
+        },
+        {
+          "name": "One enquiry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Has a snapshot and a role', function () {",
+                  "  const e = pm.response.json().data.enquiry;",
+                  "  pm.expect(e.snapshot).to.be.an('object');",
+                  "  pm.expect(e.myRole).to.be.oneOf(['SENDER', 'RECEIVER']);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Only the sender and the receiver. Anyone else gets 404.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/enquiries/{{enquiryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "enquiries", "{{enquiryId}}"]
+            }
+          }
+        },
+        {
+          "name": "Reply (receiver)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Is Responded', function () {",
+                  "  pm.expect(pm.response.json().data.enquiry.status).to.eql('RESPONDED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Log in as the RECEIVER business. One reply of 1 to 500 letters.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/enquiries/{{enquiryId}}/respond",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "enquiries", "{{enquiryId}}", "respond"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"response\": \"Yes, I can deliver on Monday.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Close an enquiry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Is Closed', function () {",
+                  "  pm.expect(pm.response.json().data.enquiry.status).to.eql('CLOSED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "The sender or the receiver can close a Pending or Responded enquiry.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/enquiries/{{enquiryId}}/close",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "enquiries", "{{enquiryId}}", "close"]
             }
           }
         }

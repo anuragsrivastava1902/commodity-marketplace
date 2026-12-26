@@ -203,7 +203,8 @@
     "manageFeedback": "उपयोगकर्ताओं के सुझाव",
     "newFeedback_one": "{{count}} नया संदेश",
     "newFeedback_other": "{{count}} नए संदेश",
-    "manageTaps": "फ़ोन टैप"
+    "manageTaps": "फ़ोन टैप",
+    "manageEnquiries": "मेरी पूछताछ"
   },
   "admin": {
     "notAllowedTitle": "अनुमति नहीं है",
@@ -807,5 +808,90 @@
     "pageInfo_other": "पेज {{page}} / {{pages}} · {{count}} टैप",
     "whoTapped": "किसने टैप किया",
     "whoseNumber": "किसका नंबर टैप हुआ"
+  },
+  "enquiries": {
+    "title": "मेरी पूछताछ",
+    "notAnOrder": "पूछताछ कोई ऑर्डर नहीं है। इसमें कोई भाव नहीं होता और किसी के लिए माल रोका नहीं जाता।",
+    "askSeller": "पूछताछ",
+    "askBuyer": "मैं दे सकता हूँ",
+    "tab": {
+      "sent": "भेजी",
+      "received": "मिली"
+    },
+    "filter": "दिखाएँ",
+    "all": "सभी",
+    "status": {
+      "PENDING": "इंतज़ार में",
+      "RESPONDED": "जवाब आया",
+      "CLOSED": "बंद"
+    },
+    "source": {
+      "SUPPLY": "माल",
+      "REQUIREMENT": "ज़रूरत"
+    },
+    "emptySent": "आपने अभी कोई पूछताछ नहीं भेजी।",
+    "emptyReceived": "आपके व्यवसाय को अभी कोई पूछताछ नहीं मिली।",
+    "pageInfo_one": "पेज {{page}} / {{pages}} · {{count}} पूछताछ",
+    "pageInfo_other": "पेज {{page}} / {{pages}} · {{count}} पूछताछ",
+    "notFound": "यह पूछताछ नहीं मिली।",
+    "backToList": "मेरी पूछताछ",
+    "priceThen": "तब का भाव: ₹{{price}} / {{unit}}",
+    "expectedPriceThen": "तब का अपेक्षित भाव: ₹{{price}} / {{unit}}",
+    "sentOn": "भेजी गई: {{date}}",
+    "listingClosed": "यह माल अब खुला नहीं है। पूछताछ यहीं रहेगी।",
+    "requirementClosed": "यह ज़रूरत अब खुली नहीं है। पूछताछ यहीं रहेगी।",
+    "from": "किसकी तरफ़ से",
+    "to": "किसे",
+    "sentBy": "भेजने वाले: {{name}}",
+    "message": "संदेश",
+    "reply": "जवाब",
+    "yourReply": "आपका जवाब",
+    "replyRequired": "कृपया अपना जवाब लिखें।",
+    "replyOnce": "आप सिर्फ़ एक बार जवाब दे सकते हैं। उसके बाद पूछताछ बंद कर सकते हैं।",
+    "sendReply": "जवाब भेजें",
+    "close": "यह पूछताछ बंद करें",
+    "closedOn": "बंद की गई: {{date}}",
+    "closeDialog": {
+      "title": "यह पूछताछ बंद करें?",
+      "text": "बंद पूछताछ दोबारा खोली नहीं जा सकती। आप उसे पढ़ सकते हैं।",
+      "confirm": "बंद करें",
+      "keep": "खुली रखें"
+    },
+    "problems": {
+      "ALREADY_RESPONDED": "इस पूछताछ का जवाब पहले ही दिया जा चुका है।",
+      "ENQUIRY_CLOSED": "यह पूछताछ बंद है।",
+      "ALREADY_CLOSED": "यह पूछताछ पहले ही बंद है।"
+    },
+    "waiting_one": "{{count}} पूछताछ आपके जवाब का इंतज़ार कर रही है",
+    "waiting_other": "{{count}} पूछताछ आपके जवाब का इंतज़ार कर रही हैं",
+    "accountText": "आपकी भेजी और मिली पूछताछ।",
+    "form": {
+      "title": "{{name}} के बारे में पूछें",
+      "quantity": "कितना ({{unit}})",
+      "available": "अभी उपलब्ध: {{available}} {{unit}}",
+      "supplyHint": "आप कितना दे सकते हैं।",
+      "message": "संदेश (चाहें तो)",
+      "phoneShown": "आपका फ़ोन नंबर उन्हें दिखेगा, ताकि वे आपको कॉल कर सकें।",
+      "send": "पूछताछ भेजें",
+      "cancel": "रद्द करें",
+      "close": "बंद करें",
+      "thanks": "आपकी पूछताछ भेज दी गई।",
+      "thanksText": "उन्हें यह उनकी पूछताछ में दिखेगी। जवाब आप यहीं देखेंगे।",
+      "seeMine": "मेरी पूछताछ देखें",
+      "seeOld": "पहले वाली पूछताछ देखें",
+      "errors": {
+        "REQUIRED": "कृपया बताएँ कितना।",
+        "INVALID": "कृपया सही संख्या लिखें।",
+        "TOO_LOW": "मात्रा 0 से ज़्यादा होनी चाहिए।",
+        "TOO_HIGH": "यह मात्रा बहुत बड़ी है।",
+        "TOO_MANY_DECIMALS": "बिंदु के बाद ज़्यादा से ज़्यादा 3 अंक।",
+        "MORE_THAN_AVAILABLE": "अभी सिर्फ़ {{available}} {{unit}} उपलब्ध है।"
+      },
+      "problems": {
+        "OWN_SOURCE": "आप अपनी ही पोस्ट पर पूछताछ नहीं कर सकते।",
+        "SOURCE_NOT_OPEN": "यह अब खुला नहीं है।",
+        "ENQUIRY_ALREADY_PENDING": "आप यहाँ पहले ही पूछताछ भेज चुके हैं। वह जवाब के इंतज़ार में है।"
+      }
+    }
   }
 }

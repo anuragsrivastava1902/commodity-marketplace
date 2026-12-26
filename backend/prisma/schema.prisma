@@ -34,6 +34,9 @@ model User {
   feedbacks               Feedback[]
   // Phone taps of this person (Step 3A). A person with taps cannot be deleted.
   contactTaps             ContactTap[]
+  // Enquiries this person sent, and enquiries they closed (Step 3A).
+  enquiriesSent           Enquiry[]             @relation("EnquirySender")
+  enquiriesClosed         Enquiry[]             @relation("EnquiryClosedBy")
 
   @@map("users")
 }
@@ -117,6 +120,8 @@ model Organisation {
   listings        Listing[]
   buyRequirements BuyRequirement[]
   contactTaps     ContactTap[]
+  enquiriesSent   Enquiry[]            @relation("EnquirySenderOrg")
+  enquiriesGot    Enquiry[]            @relation("EnquiryReceiverOrg")
 
   // A second safety. It does not see letter case ("Shree Dairy" and "SHREE DAIRY"): the
   // service checks that (Story P1.4-S2).
@@ -274,6 +279,7 @@ model Listing {
   attributes   ListingAttribute[]
   events       ListingEvent[]
   contactTaps  ContactTap[]
+  enquiries    Enquiry[]
 
   // "My listings" (newest first), the browse page by commodity, and by status.
   @@index([organisationId, createdAt])
@@ -363,6 +369,7 @@ model BuyRequirement {
   attributes   BuyRequirementAttribute[]
   events       BuyRequirementEvent[]
   contactTaps  ContactTap[]
+  enquiries    Enquiry[]
 
   @@index([organisationId, createdAt])
   @@index([commodityId, status])
@@ -473,4 +480,63 @@ model ContactTap {
   @@index([userId, createdAt])
   @@index([createdAt])
   @@map("contact_taps")
+}
+
+// ---- Enquiries (Step 3A) ----
+// "I am interested, this much, please reply." Used in both directions: a buyer on a supply
+// listing and a seller on a buyer requirement. It is NOT an order and NOT an offer: no price, no
+// reserved stock, no change of any quantity. Nothing is ever deleted.
+// Database rules (written in the migration): exactly one of listingId and requirementId is filled
+// and it agrees with sourceType; quantity > 0.
+// `pendingKey` keeps ONE Pending enquiry per person and source: it holds "person:source" while the
+// enquiry is Pending and is empty after that. A unique index on it makes two clicks at the same
+// moment create only one.
+
+enum EnquirySourceType {
+  SUPPLY
+  REQUIREMENT
+}
+
+enum EnquiryStatus {
+  PENDING
+  RESPONDED
+  CLOSED
+}
+
+model Enquiry {
+  id                     String            @id @default(uuid(7)) @db.Uuid
+  sourceType             EnquirySourceType
+  listingId              String?           @db.Uuid
+  requirementId          String?           @db.Uuid
+  senderUserId           String            @db.Uuid
+  // The business of the sender at that time. Empty for a person with no business.
+  senderOrganisationId   String?           @db.Uuid
+  receiverOrganisationId String            @db.Uuid
+  // In the unit of the commodity. Exact decimals.
+  quantity               Decimal           @db.Decimal(14, 3)
+  message                String?
+  status                 EnquiryStatus     @default(PENDING)
+  response               String?
+  respondedAt            DateTime?
+  closedAt               DateTime?
+  closedByUserId         String?           @db.Uuid
+  pendingKey             String?           @unique
+  // What it was about when it was sent (commodity, unit, price, place, business names), so the
+  // history stays the same when the listing is edited, sold or expired.
+  snapshot               Json
+  createdAt              DateTime          @default(now())
+  updatedAt              DateTime          @updatedAt
+
+  listing              Listing?        @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  requirement          BuyRequirement? @relation(fields: [requirementId], references: [id], onDelete: Restrict)
+  senderUser           User            @relation("EnquirySender", fields: [senderUserId], references: [id], onDelete: Restrict)
+  senderOrganisation   Organisation?   @relation("EnquirySenderOrg", fields: [senderOrganisationId], references: [id], onDelete: Restrict)
+  receiverOrganisation Organisation    @relation("EnquiryReceiverOrg", fields: [receiverOrganisationId], references: [id], onDelete: Restrict)
+  closedBy             User?           @relation("EnquiryClosedBy", fields: [closedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([senderUserId, createdAt])
+  @@index([receiverOrganisationId, status, createdAt])
+  @@index([listingId])
+  @@index([requirementId])
+  @@map("enquiries")
 }
