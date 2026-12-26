@@ -51,6 +51,9 @@ interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   signal?: AbortSignal;
+  // Use THIS token instead of the current login. Needed for one job that runs after the login was
+  // cleared (removing this device when a person logs out). A 401 then does not log anybody out.
+  token?: string;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -60,11 +63,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 // The ONLY function in the website that calls fetch.
 export async function request<T>(
   path: string,
-  { method = 'GET', body, signal }: RequestOptions = {},
+  { method = 'GET', body, signal, token }: RequestOptions = {},
 ): Promise<ApiResult<T>> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
-  if (authToken) headers.Authorization = `Bearer ${authToken}`;
+  const bearer = token ?? authToken;
+  if (bearer) headers.Authorization = `Bearer ${bearer}`;
 
   // Stop waiting after TIMEOUT_MS, or when the caller cancels.
   const timeout = AbortSignal.timeout(TIMEOUT_MS);
@@ -83,7 +87,7 @@ export async function request<T>(
     throw new ApiError(0, 'NETWORK_ERROR', 'Cannot connect to the service');
   }
 
-  if (response.status === 401 && authToken) onUnauthorized?.();
+  if (response.status === 401 && token === undefined && authToken) onUnauthorized?.();
 
   let json: unknown;
   try {

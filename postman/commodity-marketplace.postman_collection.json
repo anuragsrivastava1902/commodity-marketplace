@@ -2421,6 +2421,47 @@
           }
         },
         {
+          "name": "Is this device saved for me?",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Says mine true or false', function () {",
+                  "  pm.expect(pm.response.json().data.mine).to.be.a('boolean');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"endpoint\": \"https://push.example.com/postman-device\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Changes nothing. The website asks it so that it shows On only when alerts really go to this person.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/push/subscriptions/check",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "push", "subscriptions", "check"]
+            }
+          }
+        },
+        {
           "name": "Turn alerts off for a device",
           "event": [
             {

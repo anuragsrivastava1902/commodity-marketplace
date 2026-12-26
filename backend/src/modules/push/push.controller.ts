@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { sendSuccess } from '../../utils/response';
-import type { SubscribeBody, UnsubscribeBody } from './push.schema';
+import type { CheckBody, SubscribeBody, UnsubscribeBody } from './push.schema';
 import * as service from './push.service';
 
 export function getConfig(_req: Request, res: Response) {
@@ -24,4 +24,11 @@ export async function unsubscribe(req: Request, res: Response) {
 
 export async function sendTest(req: Request, res: Response) {
   return sendSuccess(res, await service.sendTest(req.user!.id));
+}
+
+export async function checkDevice(req: Request, res: Response) {
+  return sendSuccess(
+    res,
+    await service.checkDevice(req.user!.id, (req.body as CheckBody).endpoint),
+  );
 }

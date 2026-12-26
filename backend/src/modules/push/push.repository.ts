@@ -19,6 +19,10 @@ export function upsertDevice(data: {
   });
 }
 
+export async function isDeviceOfUser(userId: string, endpoint: string) {
+  return (await prisma.pushSubscription.count({ where: { userId, endpoint } })) > 0;
+}
+
 export function findDevicesOfUser(userId: string) {
   return prisma.pushSubscription.findMany({
     where: { userId },

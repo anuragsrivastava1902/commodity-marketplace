@@ -51,6 +51,12 @@ export async function subscribe(
   return { ok: true };
 }
 
+// Is this device saved for ME? The website asks, so it shows On only when alerts really go to this
+// person, and cleans up a device that stayed behind from somebody else.
+export async function checkDevice(userId: string, endpoint: string) {
+  return { mine: await repository.isDeviceOfUser(userId, endpoint) };
+}
+
 export async function unsubscribe(userId: string, endpoint: string) {
   await repository.deleteOwnDevice(userId, endpoint);
   return { ok: true };

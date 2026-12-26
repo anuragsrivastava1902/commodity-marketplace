@@ -251,6 +251,50 @@ describe('DELETE /push/subscriptions', () => {
   });
 });
 
+describe('POST /push/subscriptions/check', () => {
+  const check = (auth: string | null, body: unknown) =>
+    send('post', '/push/subscriptions/check', auth, body);
+
+  it('says mine: true for my device, and false for a device of another person or an unknown one', async () => {
+    const me = await person(false);
+    const other = await person(false);
+    await subscribe(me.auth, device(1));
+    await subscribe(other.auth, device(2));
+
+    expect((await check(me.auth, { endpoint: device(1).endpoint })).body.data).toEqual({
+      mine: true,
+    });
+    expect((await check(me.auth, { endpoint: device(2).endpoint })).body.data).toEqual({
+      mine: false,
+    });
+    expect((await check(me.auth, { endpoint: device(9).endpoint })).body.data).toEqual({
+      mine: false,
+    });
+  });
+
+  it('changes nothing, gives 401 without a login and 400 for a bad endpoint', async () => {
+    const me = await person(false);
+    await subscribe(me.auth, device(1));
+
+    await check(me.auth, { endpoint: device(1).endpoint });
+
+    expect(await prisma.pushSubscription.count()).toBe(1);
+    expect((await check(null, { endpoint: device(1).endpoint })).status).toBe(401);
+    expect((await check(me.auth, { endpoint: 'nope' })).status).toBe(400);
+    expect((await check(me.auth, {})).status).toBe(400);
+  });
+
+  it('works also when push is off on the server', async () => {
+    const me = await person(false);
+    await subscribe(me.auth, device(1));
+    Object.assign(env, { PUSH_ENABLED: false });
+
+    const res = await check(me.auth, { endpoint: device(1).endpoint });
+
+    expect(res.status).toBe(200);
+  });
+});
+
 describe('POST /push/test', () => {
   it('sends a test alert to my devices only, with the title, the text, the link and the tag', async () => {
     const me = await person(false);
@@ -458,13 +502,14 @@ describe('the database rules', () => {
 });
 
 describe('the documentation', () => {
-  it('lists the four push endpoints and says an alert is a help, not a promise', () => {
+  it('lists the five push endpoints and says an alert is a help, not a promise', () => {
     const paths = buildOpenApiDocument().paths ?? {};
 
     expect(paths['/api/v1/push/config']).toHaveProperty('get');
     expect(paths['/api/v1/push/subscriptions']).toHaveProperty('post');
     expect(paths['/api/v1/push/subscriptions']).toHaveProperty('delete');
     expect(paths['/api/v1/push/test']).toHaveProperty('post');
+    expect(paths['/api/v1/push/subscriptions/check']).toHaveProperty('post');
     expect(JSON.stringify(paths['/api/v1/push/config'])).toContain('not a promise');
   });
 });

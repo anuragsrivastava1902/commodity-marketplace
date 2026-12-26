@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { useNavigate } from 'react-router-dom';
 import * as authApi from '../api/auth';
 import { ApiError, setAuthToken, setUnauthorizedHandler } from '../api/client';
+import { removeThisDevice } from '../push/browserPush';
 import { AuthContext, type AuthContextValue, type AuthStatus } from './AuthContext';
 import { clearToken, getToken, saveToken } from './tokenStorage';
 
@@ -91,6 +92,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(() => {
+    // A shared phone must not keep this person's alerts: this device is removed (in the background,
+    // with this person's own token, because the login is cleared right after).
+    const token = getToken();
+    if (token) void removeThisDevice(token);
     forgetLogin();
     // Remember that the person chose this, so a protected page sends them home (not to login).
     setState({ ...LOGGED_OUT, loggedOutByChoice: true });

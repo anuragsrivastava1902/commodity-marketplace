@@ -53,6 +53,17 @@ export const unsubscribeBodySchema = z
 
 export type UnsubscribeBody = z.infer<typeof unsubscribeBodySchema>;
 
+export const checkBodySchema = z.object({ endpoint: endpointSchema }).openapi('PushCheckRequest');
+
+export type CheckBody = z.infer<typeof checkBodySchema>;
+
+export const pushCheckResponseSchema = successResponseSchema(
+  'PushCheckResponse',
+  z.object({
+    mine: z.boolean().openapi({ description: 'true when this device is saved for me.' }),
+  }),
+);
+
 export const pushConfigResponseSchema = successResponseSchema(
   'PushConfigResponse',
   z.object({

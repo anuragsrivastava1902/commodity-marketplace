@@ -2,8 +2,8 @@ import { Router } from 'express';
 import { requireAuth } from '../../middleware/auth';
 import { publicLimiter, pushSubscribeLimiter, pushTestLimiter } from '../../middleware/rateLimit';
 import { validate } from '../../middleware/validate';
-import { getConfig, sendTest, subscribe, unsubscribe } from './push.controller';
-import { subscribeBodySchema, unsubscribeBodySchema } from './push.schema';
+import { checkDevice, getConfig, sendTest, subscribe, unsubscribe } from './push.controller';
+import { checkBodySchema, subscribeBodySchema, unsubscribeBodySchema } from './push.schema';
 
 const router = Router();
 
@@ -18,6 +18,8 @@ router.post(
   validate({ body: subscribeBodySchema }),
   subscribe,
 );
+// "Is this device saved for me?" (a POST, because the address is long). It changes nothing.
+router.post('/subscriptions/check', requireAuth, validate({ body: checkBodySchema }), checkDevice);
 router.delete(
   '/subscriptions',
   requireAuth,

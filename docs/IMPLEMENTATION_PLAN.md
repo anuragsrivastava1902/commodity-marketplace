@@ -371,7 +371,7 @@ Each step has: **what we do** and **how we know it is done**.
 
 **Open points for later (not in 3A):** several people in one business (staff) reading the same Received tab (waits for the staff step before Phase 3); blocking or reporting a sender; SMS or WhatsApp alerts; a thread of messages.
 
-### Phase 3B — Browser push alerts — In progress (3B-S1 and S2 done)
+### Phase 3B — Browser push alerts — In progress (3B-S1 to S3 done)
 
 > Comes after Phase 3A and **before** Phase 3. The product manager's PRD "Browser Push Notifications" was reviewed. It was first planned in **Phase 4** (the line "Notifications (in-app first; SMS/WhatsApp later only if justified)"). It is moved here because Phase 3A made the gap real: a business only finds a new enquiry when it opens the website. Phase 3 is **not changed**. In Phase 4 only the in-app list (if ever needed) and SMS or WhatsApp (only if justified) stay.
 
@@ -411,7 +411,7 @@ Each step has: **what we do** and **how we know it is done**.
 | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | 3B-S1 | The data and the API: `push_subscriptions` (one migration), the optional VAPID settings, `GET /push/config`, subscribe, unsubscribe and test, the sender with cleanup and limits | Done   |
 | 3B-S2 | The two events: a new enquiry and a new reply send an alert (the text in Hindi and English, the four sentences of Home), in the background, a failure never breaks anything      | Done   |
-| 3B-S3 | The website: `sw.js`, turning alerts on and off in the browser, removing the device at logout, the language, what the browser supports                                           | To Do  |
+| 3B-S3 | The website: `sw.js`, turning alerts on and off in the browser, removing the device at logout, the language, what the browser supports                                           | Done   |
 | 3B-S4 | The screens: the slim banner on Home, the My account switch with the test link and the blocked help                                                                              | To Do  |
 | 3B-S5 | Wrap-up: a click-by-click guide to make the keys and set them in Render, the migration on Neon, a real test on an Android phone with Chrome closed, the plan status              | To Do  |
 

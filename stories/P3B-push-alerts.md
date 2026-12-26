@@ -77,7 +77,7 @@
 
 ## P3B-S3 — The website: the service worker and the switch logic
 
-**Status:** To Do  
+**Status:** Done  
 **Depends on:** P3B-S1
 
 **Story:** As a person I want to turn alerts on and off on my device, and a shared phone must not keep my alerts after I log out.
@@ -85,10 +85,11 @@
 **Tasks:**
 
 1. `frontend/public/sw.js`: handles only `push` (shows the alert: title, body, tag, the link in its data) and `notificationclick` (closes the alert, focuses a tab of our website and goes to the link, or opens it; **only our own address**). No cache and no `fetch` handler.
-2. A hook `usePush` (and a small module): what the browser supports (service worker, Push, Notification); what the server says (`/push/config`); the permission (`default`, `granted`, `denied`); whether **this device** is on. `turnOn()` registers the worker, asks the permission (only here), subscribes with the public key and saves the device on the server with the chosen language. `turnOff()` removes the device in the browser and on the server.
-3. **Logout** removes this device (decision 8) before the login is cleared; a failure does not stop the logout.
-4. When the language is changed and this device is on, the saved language is updated.
-5. The worker is registered **only** when the person turns alerts on (or when this device was already on at start). Nothing changes for a person who never turns it on.
+2. A small server call `POST /push/subscriptions/check` ("is this device saved for me?", changes nothing, added to S1's API) so the website shows **On only when alerts really go to this person**, and removes a device that stayed behind from somebody else.
+3. A hook `usePush` (and a small module): what the browser supports (service worker, Push, Notification); what the server says (`/push/config`); the permission (`default`, `granted`, `denied`); whether **this device** is on. `turnOn()` registers the worker, asks the permission (only here), subscribes with the public key and saves the device on the server with the chosen language. `turnOff()` removes the device in the browser and on the server.
+4. **Logout** logs the person out at once, and **in the background** removes this device (decision 8) with the **token of the person who left** (the login is already cleared), first on the server and then in the browser; a failure changes nothing. A login that **ends by itself** (after 7 days) does **not** remove the device: the person comes back because of an alert and logs in again. A device that stays behind is cleaned when the next person logs in on that phone (the check says it is not theirs).
+5. A small `PushSync` (no screen) runs for a logged-in person: it checks the device as above, saves the keys and the language again when the device is theirs, and **updates the saved language when the language is changed**.
+6. The worker is registered **only** when the person turns alerts on (or when this device was already on at start). Nothing changes for a person who never turns it on.
 
 **Done when:** tests pass (with fakes of the browser parts) for: not supported; push off on the server; permission default, granted and denied; turn on saves the device with the language and registers the worker; the permission question is not asked before `turnOn`; turn off removes it in both places; logout removes the device and still logs out when that fails; the language change updates the server; the worker shows an alert with the link and the tag and opens only our own address on a tap (a test of `sw.js` with fake events).
 

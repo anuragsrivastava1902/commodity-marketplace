@@ -1,6 +1,8 @@
 import { registry } from '../../docs/registry';
 import { errorRef } from '../../docs/shared';
 import {
+  checkBodySchema,
+  pushCheckResponseSchema,
   pushConfigResponseSchema,
   pushOkResponseSchema,
   pushTestResponseSchema,
@@ -91,6 +93,30 @@ registry.registerPath({
     401: errorRef('Unauthorized'),
     409: errorRef('Conflict'),
     429: errorRef('TooManyRequests'),
+    500: errorRef('InternalError'),
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/v1/push/subscriptions/check',
+  tags: ['Push alerts'],
+  summary: 'Is this device saved for me?',
+  description:
+    'Changes nothing. The website asks it so that it shows On only when alerts really go to this ' +
+    'person, and removes a device that stayed behind from another person on a shared phone. ' +
+    "Another person's device gives `mine: false`.",
+  security: [{ bearerAuth: [] }],
+  request: {
+    body: { content: { 'application/json': { schema: checkBodySchema } }, required: true },
+  },
+  responses: {
+    200: {
+      description: 'Whether it is mine',
+      content: { 'application/json': { schema: pushCheckResponseSchema } },
+    },
+    400: errorRef('ValidationError'),
+    401: errorRef('Unauthorized'),
     500: errorRef('InternalError'),
   },
 });
