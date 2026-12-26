@@ -39,7 +39,7 @@ The items marked ★ were proposed by me. **The owner has said OK to all three**
 
 ## P3A-S1 — Contact tracking: the data and the API
 
-**Status:** Done  
+**Status:** Done (live on Neon and Render)  
 **Depends on:** P1.7, P2.2, P2.5
 
 **Story:** As the owner (admin), I want to know when a logged-in person taps a phone number, so I can see what people are interested in. Nobody else sees this.
@@ -58,7 +58,7 @@ The items marked ★ were proposed by me. **The owner has said OK to all three**
 
 ## P3A-S2 — Contact tracking: the website
 
-**Status:** Done in code, NOT checked on a phone  
+**Status:** Done (checked on a phone and on the live site)  
 **Depends on:** P3A-S1
 
 **Story:** As a tester, I tap Call and the phone opens at once, as before and with nothing new on screen; as the admin, I can read who tapped whose number.
@@ -115,7 +115,7 @@ The items marked ★ were proposed by me. **The owner has said OK to all three**
 
 ## P3A-S5 — Enquiries: the Enquiry form on the detail pages
 
-**Status:** Done in code, NOT checked on a phone  
+**Status:** Done (checked on a phone)  
 **Depends on:** P3A-S4
 
 **Story:** As a buyer or a seller, I want to send an enquiry from the page I am looking at, in a few taps.
@@ -133,7 +133,7 @@ The items marked ★ were proposed by me. **The owner has said OK to all three**
 
 ## P3A-S6 — Enquiries: the Enquiries page and the counts
 
-**Status:** Done in code, NOT checked on a phone  
+**Status:** Done (checked on a phone)  
 **Depends on:** P3A-S4 (can run beside S5)
 
 **Story:** As a business I want to see the enquiries I sent and received, read the reply, and answer or close them.
@@ -151,7 +151,7 @@ The items marked ★ were proposed by me. **The owner has said OK to all three**
 
 ## P3A-S7 — Wrap-up and going live
 
-**Status:** In progress (Hindi texts written; the owner checks them; the Neon migration and the privacy note are open)  
+**Status:** In progress. Open: the owner reads the Hindi texts; the privacy note (phone taps are counted) and the keeping time; the first real Neon backup. The migrations are on Neon and the code is live.  
 **Depends on:** all above
 
 **Tasks:**

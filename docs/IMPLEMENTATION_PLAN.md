@@ -314,7 +314,7 @@ Each step has: **what we do** and **how we know it is done**.
 - After Phase 2: a **UI refresh** (one theme, listings first, filters in a sheet, new cards, a 4-item bottom menu, new detail pages with a Call bar), see `stories/UI-ui-refresh.md`.
 - Low-bandwidth care: small pages, paginate, no big images.
 
-### Phase 3A — Unified Enquiry Management — In progress (S1 to S6 done in code; the Neon migration, the owner's phone check and the privacy note are open)
+### Phase 3A — Unified Enquiry Management — In progress (S1 to S6 done and live; S7 open: Hindi check by the owner, the privacy note, the first Neon backup)
 
 > Comes **before** Phase 3. It is the shared enquiry feature that the planning note of Phase 3 asks for. Phase 3 below is **not changed**: its step 3.1 later adds a **price** on top of an enquiry (offer), and 3.2 to 3.6 stay as they are. Nothing in 3A creates an order, reserves stock or changes a quantity.
 
@@ -348,15 +348,15 @@ Each step has: **what we do** and **how we know it is done**.
 
 **Stories (written in `stories/P3A-enquiries.md`; in this order):**
 
-| Story | What                                                                                                                                | Status                         |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| 3A-S1 | Contact taps: table, API to count a tap, admin list                                                                                 | Done                           |
-| 3A-S2 | Contact taps: the website (Call bars send the tap; the admin page shows who tapped and whose number)                                | Done in code, phone check open |
-| 3A-S3 | Enquiries data: tables, the "exactly one source" rule, the "one Pending per person and source" rule, the snapshot, the status rules | Done                           |
-| 3A-S4 | Enquiries API: send (supply and requirement), my Sent, my Received, one enquiry, reply, close, counts; all rules and limits above   | Done                           |
-| 3A-S5 | Website: the Enquire form on the detail pages, thank-you, refusal messages                                                          | Done in code, phone check open |
-| 3A-S6 | Website: My enquiries page (Sent and Received tabs), one enquiry page with reply and Close, Pending counts on Home and My account   | Done in code, phone check open |
-| 3A-S7 | Wrap-up: Hindi check, plan status, the Neon migration (backup first), the privacy note, phone check by the owner                    | In progress                    |
+| Story | What                                                                                                                                | Status      |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 3A-S1 | Contact taps: table, API to count a tap, admin list                                                                                 | Done        |
+| 3A-S2 | Contact taps: the website (Call bars send the tap; the admin page shows who tapped and whose number)                                | Done        |
+| 3A-S3 | Enquiries data: tables, the "exactly one source" rule, the "one Pending per person and source" rule, the snapshot, the status rules | Done        |
+| 3A-S4 | Enquiries API: send (supply and requirement), my Sent, my Received, one enquiry, reply, close, counts; all rules and limits above   | Done        |
+| 3A-S5 | Website: the Enquire form on the detail pages, thank-you, refusal messages                                                          | Done        |
+| 3A-S6 | Website: My enquiries page (Sent and Received tabs), one enquiry page with reply and Close, Pending counts on Home and My account   | Done        |
+| 3A-S7 | Wrap-up: Hindi check, plan status, the Neon migration (backup first), the privacy note, phone check by the owner                    | In progress |
 
 **Tests (each story brings its own):** buyer to supplier and seller to buyer; the Sent and Received tabs show the right ones and only mine; reply and close; quantity too small, zero, too many decimals, more than available; missing quantity; an enquiry on my own listing or requirement (refused); another business reading, replying or closing (404); a visitor (401); a source that is paused, expired, sold or closed (refused); a double click and two **parallel** requests (only one is created); a new enquiry allowed after Responded or Closed; the **history still readable after the listing or requirement expires, is sold or closed**, with the snapshot unchanged after the listing is edited; the limits; pages; no phone of the sender leaks to a third person; contact taps: counted once in 10 minutes, a failing tap never blocks the call, only the admin can read taps (names and numbers), and no listing, requirement or seller answer has tap data.
 
