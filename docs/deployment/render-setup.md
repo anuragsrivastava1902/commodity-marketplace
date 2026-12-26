@@ -192,6 +192,14 @@ When you finish testing, tell me what you saw. If you made test users, we will r
 
 ---
 
+## Auto-deploy needs the Render GitHub App
+
+Render deploys by itself on every push to `main` only when the **Render GitHub App** is installed on the repository. If it is not, nothing happens on a push and only **Manual Deploy** works (this really happened: GitHub showed "There aren't any GitHub Apps installed on this repository").
+
+How to check: on GitHub open the repository, then **Settings**, then **GitHub Apps**. **Render** must be in the list. If it is not: install it at `https://github.com/apps/render` for this repository, then in Render open each service, **Settings**, **Build**, **Repository**, **Edit**, and choose the repository again. When you do this, check the Build Command and the Publish Directory again (the form may show other values). A good test is a small push: the **Events** tab must show "Deploy started" for the new commit.
+
+---
+
 ## Common problems
 
 | What you see                                          | What it means / what to do                                                                                                                                                                                                                        |
