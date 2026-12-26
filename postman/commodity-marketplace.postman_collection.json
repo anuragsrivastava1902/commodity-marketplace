@@ -2223,7 +2223,7 @@
           }
         },
         {
-          "name": "Counts (waiting for my reply)",
+          "name": "What needs me (for Home)",
           "event": [
             {
               "listen": "test",
@@ -2231,8 +2231,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Has a number', function () {",
-                  "  pm.expect(pm.response.json().data.pendingReceived).to.be.a('number');",
+                  "pm.test('Has totals and at most 3 rows', function () {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.expect(d.total).to.be.a('number');",
+                  "  pm.expect(d.items.length).to.be.at.most(3);",
                   "});"
                 ]
               }
@@ -2241,11 +2243,11 @@
           "request": {
             "method": "GET",
             "header": [],
-            "description": "The number of Pending enquiries sent to my business.",
+            "description": "NEEDS_REPLY: Pending enquiries sent to my business. HAS_REPLY: replies to my enquiries that I have not opened yet (14 days). At most 3 rows, newest first, with the totals. No phone and no message.",
             "url": {
-              "raw": "{{baseUrl}}/api/v1/enquiries/counts",
+              "raw": "{{baseUrl}}/api/v1/enquiries/attention",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "enquiries", "counts"]
+              "path": ["api", "v1", "enquiries", "attention"]
             }
           }
         },

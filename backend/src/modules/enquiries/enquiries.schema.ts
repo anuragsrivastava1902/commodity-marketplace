@@ -132,12 +132,39 @@ export const enquiriesListResponseSchema = listResponseSchema(
   'EnquiriesListResponse',
   enquirySchema,
 );
-export const enquiryCountsResponseSchema = successResponseSchema(
-  'EnquiryCountsResponse',
+export const attentionItemSchema = z
+  .object({
+    id: idSchema,
+    reason: z.enum(['NEEDS_REPLY', 'HAS_REPLY']).openapi({
+      example: 'NEEDS_REPLY',
+      description:
+        'NEEDS_REPLY: an enquiry sent to my business that waits for my reply. HAS_REPLY: a reply to my enquiry that I have not opened yet.',
+    }),
+    at: z.string().datetime().openapi({
+      description:
+        'When it happened: when it was sent (NEEDS_REPLY) or when it was answered (HAS_REPLY).',
+    }),
+    quantity: z.number().openapi({ example: 20 }),
+    commodity: z.object({ name: z.string(), nameHi: z.string().nullable() }),
+    unit: z.object({ name: z.string(), nameHi: z.string().nullable(), symbol: z.string() }),
+    otherName: z.string().openapi({
+      example: 'City Sweets',
+      description: 'The other side: the sender (NEEDS_REPLY) or the receiver business (HAS_REPLY).',
+    }),
+  })
+  .openapi('EnquiryAttentionItem');
+
+export const attentionResponseSchema = successResponseSchema(
+  'EnquiryAttentionResponse',
   z.object({
-    pendingReceived: z.number().int().openapi({
-      example: 3,
-      description: 'Enquiries sent to my business that wait for a reply.',
+    total: z
+      .number()
+      .int()
+      .openapi({ example: 4, description: 'All that need me, not only the rows.' }),
+    needsReply: z.number().int().openapi({ example: 3 }),
+    newReplies: z.number().int().openapi({ example: 1 }),
+    items: z.array(attentionItemSchema).openapi({
+      description: 'At most 3, newest event first. No phone and no message text.',
     }),
   }),
 );

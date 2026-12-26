@@ -199,3 +199,10 @@ export const BoxIcon = (p: IconProps) => (
     <path d="m4 7 8 4 8-4M12 11v10" />
   </Icon>
 );
+
+export const BellIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15l1.5-2z" />
+    <path d="M10 20.5a2 2 0 0 0 4 0" />
+  </Icon>
+);

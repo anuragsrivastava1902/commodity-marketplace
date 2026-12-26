@@ -86,7 +86,27 @@ export async function closeEnquiry(id: string, signal?: AbortSignal) {
   return data.enquiry;
 }
 
-// How many enquiries wait for my reply (Pending, sent to my business).
-export async function getEnquiryCounts(signal?: AbortSignal) {
-  return api.get<{ pendingReceived: number }>('/enquiries/counts', signal);
+// One row of what needs me (for the Home page). No phone and no message text.
+export interface AttentionItem {
+  id: string;
+  // NEEDS_REPLY: sent to my business and still Pending. HAS_REPLY: a reply to my enquiry that I
+  // have not opened yet.
+  reason: 'NEEDS_REPLY' | 'HAS_REPLY';
+  // When it happened: sent (NEEDS_REPLY) or answered (HAS_REPLY).
+  at: string;
+  quantity: number;
+  commodity: { name: string; nameHi: string | null };
+  unit: { name: string; nameHi: string | null; symbol: string };
+  otherName: string;
+}
+
+export interface Attention {
+  total: number;
+  needsReply: number;
+  newReplies: number;
+  items: AttentionItem[];
+}
+
+export async function getEnquiryAttention(signal?: AbortSignal) {
+  return api.get<Attention>('/enquiries/attention', signal);
 }

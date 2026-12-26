@@ -49,6 +49,8 @@ describe('the theme (UI-S1)', () => {
     ['danger', 'danger-soft', 4.5], // a Cancelled badge
     ['ink', 'accent', 4.5], // dark text on an amber tag
     ['accent-ink', 'accent-soft', 4.5],
+    ['primary-700', 'accent-soft', 4.5], // the link at the foot of the Enquiries card on Home
+    ['muted', 'surface', 4.5], // the time on a row of that card
     ['edge', 'surface', 3], // the border of a box (non-text, 3:1)
   ])('%s on %s is at least %s:1', (text, background, minimum) => {
     expect(ratio(text, background)).toBeGreaterThanOrEqual(minimum);

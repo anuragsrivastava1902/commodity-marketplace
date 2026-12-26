@@ -173,7 +173,7 @@ The items marked ★ were proposed by me. **The owner has said OK to all three**
 
 ## P3A-S8 — Home: what needs me (the API)
 
-**Status:** To Do  
+**Status:** Done  
 **Depends on:** P3A-S4. Added after the owner asked for enquiries on the Home page. S7 stays open until S8 and S9 are done.
 
 **Story:** As a business or a buyer, I want the server to tell me which enquiries need me, so Home can show them at once.
@@ -186,13 +186,13 @@ The items marked ★ were proposed by me. **The owner has said OK to all three**
 4. A person with no business gets only HAS_REPLY. A visitor gets 401.
 5. `GET /api/v1/enquiries/counts` is **removed** (the slim row that used it goes away in S9; nothing else uses it). Swagger and the Postman folder are updated.
 
-**Done when:** tests pass for: a Pending enquiry sent to my business shows as NEEDS_REPLY, and not to anybody else; a reply to my enquiry shows as HAS_REPLY until I open it, then it is gone; the receiver opening it does not clear it; opening a Pending enquiry (no reply yet) does not set the time; Closed enquiries do not show; a reply older than 14 days does not show; the order (newest first), the limit of 3 and the right `total`; a person with no business; a visitor (401); no phone and no message in the answer; the other side's name for both reasons; the old counts endpoint is gone (404); the migration rules; Swagger.
+**Done when:** tests pass for: a Pending enquiry sent to my business shows as NEEDS_REPLY, and not to anybody else; a reply to my enquiry shows as HAS_REPLY until I open it, then it is gone; the receiver opening it does not clear it; opening a Pending enquiry (no reply yet) does not set the time; Closed enquiries do not show; a reply older than 14 days does not show; the order (newest first), the limit of 3 and the right `total`; a person with no business; a visitor (401); no phone and no message in the answer; the other side's name for both reasons; the old counts address is not an endpoint any more (it is read as a bad id: 400); the migration rules; Swagger.
 
 ---
 
 ## P3A-S9 — Home: the Enquiries card
 
-**Status:** To Do  
+**Status:** Done in code, NOT checked on a phone  
 **Depends on:** P3A-S8, `docs/UI_GUIDE.md`
 
 **Story:** As a user, I want to see on Home that somebody is waiting for my reply, or that my enquiry got a reply, without opening My account.

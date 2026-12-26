@@ -25,7 +25,18 @@
     "requirement": "Requirement",
     "activeOne": "Your active post: {{name}} · {{quantity}} {{unit}}",
     "activeMany": "You have {{count}} active posts",
-    "feedbackLink": "Send feedback"
+    "feedbackLink": "Send feedback",
+    "enquiries": {
+      "title": "Enquiries",
+      "badge_one": "{{count}} enquiry needs you",
+      "badge_other": "{{count}} enquiries need you",
+      "needsReply": "{{name}} wants {{quantity}} {{unit}} {{commodity}}",
+      "hasReply": "{{name}} replied about {{commodity}}",
+      "waitingBadge": "Waiting for your reply",
+      "newReplyBadge": "New reply",
+      "seeAll": "See all enquiries",
+      "seeAllN": "See all {{count}}"
+    }
   },
   "errors": {
     "NOT_FOUND": "We could not find this.",
@@ -862,8 +873,6 @@
       "ENQUIRY_CLOSED": "This enquiry is closed.",
       "ALREADY_CLOSED": "This enquiry is already closed."
     },
-    "waiting_one": "{{count}} enquiry waits for your reply",
-    "waiting_other": "{{count}} enquiries wait for your reply",
     "accountText": "Enquiries you sent and received.",
     "form": {
       "title": "Enquire about {{name}}",

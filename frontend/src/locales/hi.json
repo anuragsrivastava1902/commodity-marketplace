@@ -25,7 +25,18 @@
     "requirement": "ज़रूरत",
     "activeOne": "आपकी चालू पोस्ट: {{name}} · {{quantity}} {{unit}}",
     "activeMany": "आपकी {{count}} चालू पोस्ट हैं",
-    "feedbackLink": "सुझाव भेजें"
+    "feedbackLink": "सुझाव भेजें",
+    "enquiries": {
+      "title": "पूछताछ",
+      "badge_one": "{{count}} पूछताछ को आपकी ज़रूरत है",
+      "badge_other": "{{count}} पूछताछ को आपकी ज़रूरत है",
+      "needsReply": "{{name}} को {{quantity}} {{unit}} {{commodity}} चाहिए",
+      "hasReply": "{{name}} ने {{commodity}} के बारे में जवाब दिया",
+      "waitingBadge": "आपके जवाब का इंतज़ार",
+      "newReplyBadge": "नया जवाब",
+      "seeAll": "सारी पूछताछ देखें",
+      "seeAllN": "सभी {{count}} देखें"
+    }
   },
   "errors": {
     "NOT_FOUND": "यह जानकारी नहीं मिली।",
@@ -862,8 +873,6 @@
       "ENQUIRY_CLOSED": "यह पूछताछ बंद है।",
       "ALREADY_CLOSED": "यह पूछताछ पहले ही बंद है।"
     },
-    "waiting_one": "{{count}} पूछताछ आपके जवाब का इंतज़ार कर रही है",
-    "waiting_other": "{{count}} पूछताछ आपके जवाब का इंतज़ार कर रही हैं",
     "accountText": "आपकी भेजी और मिली पूछताछ।",
     "form": {
       "title": "{{name}} के बारे में पूछें",

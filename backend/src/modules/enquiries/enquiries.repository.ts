@@ -60,8 +60,52 @@ export async function setClosed(id: string, userId: string, now: Date) {
   return count === 1;
 }
 
-export function countPendingReceived(organisationId: string) {
-  return prisma.enquiry.count({
-    where: { receiverOrganisationId: organisationId, status: 'PENDING' },
+// A reply that the sender has not opened is shown on Home for this long (decision 18).
+export const NEW_REPLY_DAYS = 14;
+
+// The first time the sender opens a Responded enquiry, the time is saved (once).
+export async function markSeenBySender(id: string, userId: string, now: Date) {
+  await prisma.enquiry.updateMany({
+    where: { id, senderUserId: userId, status: 'RESPONDED', senderSeenAt: null },
+    data: { senderSeenAt: now },
   });
+}
+
+// What needs me (Step 3A, decision 18): enquiries sent to my business that are still Pending, and
+// replies to my enquiries that I have not opened yet (not older than NEW_REPLY_DAYS). Both lists
+// are newest first and cut to `take`; the totals count all of them.
+export async function findAttention(options: {
+  userId: string;
+  organisationId: string | null;
+  now: Date;
+  take: number;
+}) {
+  const since = new Date(options.now.getTime() - NEW_REPLY_DAYS * 24 * 3600 * 1000);
+  const needsReplyWhere: Prisma.EnquiryWhereInput = options.organisationId
+    ? { receiverOrganisationId: options.organisationId, status: 'PENDING' }
+    : { id: { in: [] } };
+  const newRepliesWhere: Prisma.EnquiryWhereInput = {
+    senderUserId: options.userId,
+    status: 'RESPONDED',
+    senderSeenAt: null,
+    respondedAt: { gte: since },
+  };
+
+  const [needsReply, needsReplyTotal, newReplies, newRepliesTotal] = await prisma.$transaction([
+    prisma.enquiry.findMany({
+      where: needsReplyWhere,
+      include: withParties,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: options.take,
+    }),
+    prisma.enquiry.count({ where: needsReplyWhere }),
+    prisma.enquiry.findMany({
+      where: newRepliesWhere,
+      include: withParties,
+      orderBy: [{ respondedAt: 'desc' }, { id: 'desc' }],
+      take: options.take,
+    }),
+    prisma.enquiry.count({ where: newRepliesWhere }),
+  ]);
+  return { needsReply, needsReplyTotal, newReplies, newRepliesTotal };
 }

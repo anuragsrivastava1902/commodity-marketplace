@@ -520,6 +520,8 @@ model Enquiry {
   respondedAt            DateTime?
   closedAt               DateTime?
   closedByUserId         String?           @db.Uuid
+  // When the sender first opened the reply. Empty = not seen yet (Home shows it as "New reply").
+  senderSeenAt           DateTime?
   pendingKey             String?           @unique
   // What it was about when it was sent (commodity, unit, price, place, business names), so the
   // history stays the same when the listing is edited, sold or expired.

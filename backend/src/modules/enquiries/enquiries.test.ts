@@ -468,7 +468,7 @@ describe('GET /enquiries: the Sent and Received tabs', () => {
   });
 });
 
-describe('GET /enquiries/:id and the counts', () => {
+describe('GET /enquiries/:id', () => {
   it('lets the sender and the receiver read it, and nobody else (404)', async () => {
     const { seller, buyer, listing } = await setup();
     const stranger = await person(true);
@@ -499,29 +499,6 @@ describe('GET /enquiries/:id and the counts', () => {
     const res = await send('get', `/enquiries/${made.body.data.enquiry.id}`, buyer.auth);
 
     expect(res.body.data.enquiry.myRole).toBe('SENDER');
-  });
-
-  it('counts only the Pending enquiries sent to my business', async () => {
-    const { seller, buyer, listing, requirement } = await setup();
-    const a = await person(false);
-    const b = await person(false);
-    const first = await post(a.auth, supply(listing.id));
-    await post(b.auth, supply(listing.id));
-    await post(seller.auth, demand(requirement.id));
-    await send('post', `/enquiries/${first.body.data.enquiry.id}/respond`, seller.auth, {
-      response: 'ok',
-    });
-
-    expect((await send('get', '/enquiries/counts', seller.auth)).body.data).toEqual({
-      pendingReceived: 1,
-    });
-    expect((await send('get', '/enquiries/counts', buyer.auth)).body.data).toEqual({
-      pendingReceived: 1,
-    });
-    expect((await send('get', '/enquiries/counts', a.auth)).body.data).toEqual({
-      pendingReceived: 0,
-    });
-    expect((await send('get', '/enquiries/counts', null)).status).toBe(401);
   });
 });
 
@@ -727,7 +704,8 @@ describe('the documentation', () => {
 
     expect(paths['/api/v1/enquiries']).toHaveProperty('post');
     expect(paths['/api/v1/enquiries']).toHaveProperty('get');
-    expect(paths['/api/v1/enquiries/counts']).toHaveProperty('get');
+    expect(paths['/api/v1/enquiries/attention']).toHaveProperty('get');
+    expect(paths['/api/v1/enquiries/counts']).toBeUndefined();
     expect(paths['/api/v1/enquiries/{id}']).toHaveProperty('get');
     expect(paths['/api/v1/enquiries/{id}/respond']).toHaveProperty('post');
     expect(paths['/api/v1/enquiries/{id}/close']).toHaveProperty('post');

@@ -5,7 +5,7 @@ import { validate } from '../../middleware/validate';
 import {
   close,
   createEnquiry,
-  getCounts,
+  getAttention,
   getEnquiry,
   listEnquiries,
   respond,
@@ -30,8 +30,8 @@ router.post(
   createEnquiry,
 );
 router.get('/', requireAuth, validate({ query: listEnquiriesQuerySchema }), listEnquiries);
-// "/counts" is listed before "/:id", so it is never taken as an id.
-router.get('/counts', requireAuth, getCounts);
+// "/attention" is listed before "/:id", so it is never taken as an id.
+router.get('/attention', requireAuth, getAttention);
 router.get('/:id', requireAuth, params, getEnquiry);
 router.post(
   '/:id/respond',

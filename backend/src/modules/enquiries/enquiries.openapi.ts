@@ -4,7 +4,7 @@ import {
   NOT_AN_ORDER,
   createEnquiryBodySchema,
   enquiriesListResponseSchema,
-  enquiryCountsResponseSchema,
+  attentionResponseSchema,
   enquiryParamsSchema,
   enquiryResponseSchema,
   listEnquiriesQuerySchema,
@@ -69,14 +69,19 @@ registry.registerPath({
 
 registry.registerPath({
   method: 'get',
-  path: '/api/v1/enquiries/counts',
+  path: '/api/v1/enquiries/attention',
   tags: ['Enquiries'],
-  summary: 'How many enquiries wait for my reply',
+  summary: 'What needs me (for the Home page)',
+  description:
+    'Two kinds: enquiries sent to my business that are still Pending (NEEDS_REPLY), and replies to ' +
+    'my enquiries that I have not opened yet, not older than 14 days (HAS_REPLY). Closed enquiries ' +
+    'never show. At most 3 rows, newest event first, with the totals. A reply counts as seen the ' +
+    'first time the sender opens that enquiry. No phone and no message text in the rows.',
   security: [{ bearerAuth: [] }],
   responses: {
     200: {
-      description: 'The number of Pending received enquiries',
-      content: { 'application/json': { schema: enquiryCountsResponseSchema } },
+      description: 'The totals and up to 3 rows',
+      content: { 'application/json': { schema: attentionResponseSchema } },
     },
     401: errorRef('Unauthorized'),
     429: errorRef('TooManyRequests'),

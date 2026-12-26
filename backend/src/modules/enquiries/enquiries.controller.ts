@@ -19,8 +19,8 @@ export async function listEnquiries(req: Request, res: Response) {
   return sendSuccess(res, enquiries, 200, meta);
 }
 
-export async function getCounts(req: Request, res: Response) {
-  return sendSuccess(res, await service.counts(req.user!.id));
+export async function getAttention(req: Request, res: Response) {
+  return sendSuccess(res, await service.attention(req.user!.id));
 }
 
 export async function getEnquiry(req: Request, res: Response) {

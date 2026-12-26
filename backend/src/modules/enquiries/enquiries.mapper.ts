@@ -63,3 +63,23 @@ export function toEnquiry(row: EnquiryRow, role: EnquiryRole) {
     sourceOpen: isSourceOpen(row),
   };
 }
+
+// One row of the Home card (Step 3A, decision 21). Only what the row says: no phone, no message.
+// `reason` says why it needs me. `at` is the time of the event (sent, or replied).
+export function toAttentionItem(row: EnquiryRow, reason: 'NEEDS_REPLY' | 'HAS_REPLY') {
+  const snap = row.snapshot as unknown as Snapshot;
+  return {
+    id: row.id,
+    reason,
+    at: reason === 'NEEDS_REPLY' ? row.createdAt : (row.respondedAt ?? row.updatedAt),
+    quantity: row.quantity.toNumber(),
+    commodity: { name: snap.commodity.name, nameHi: snap.commodity.nameHi },
+    unit: { name: snap.unit.name, nameHi: snap.unit.nameHi, symbol: snap.unit.symbol },
+    // Who is on the other side: the sender (business, or the person) when somebody waits for my
+    // reply, the receiver business when my enquiry got a reply.
+    otherName:
+      reason === 'NEEDS_REPLY'
+        ? (snap.senderBusinessName ?? row.senderUser.name)
+        : snap.receiverBusinessName,
+  };
+}

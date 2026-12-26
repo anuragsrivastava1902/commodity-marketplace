@@ -2,7 +2,7 @@ import { ConflictError, ValidationError } from '../../utils/errors';
 import { buildMeta, getPagination } from '../../utils/pagination';
 import { findMembershipOfUser } from '../organisations/organisations.repository';
 import { ENQUIRY_NOT_FOUND, roleOf, type EnquiryViewer } from './enquiries.access';
-import { toEnquiry } from './enquiries.mapper';
+import { toAttentionItem, toEnquiry } from './enquiries.mapper';
 import * as repository from './enquiries.repository';
 import type { CreateEnquiryBody, ListEnquiriesQuery, RespondBody } from './enquiries.schema';
 import { loadOpenSource, type Snapshot } from './enquiries.source';
@@ -104,8 +104,12 @@ async function loadForViewer(userId: string, id: string) {
   return { row, role };
 }
 
-export async function getEnquiry(userId: string, id: string) {
+export async function getEnquiry(userId: string, id: string, now = new Date()) {
   const { row, role } = await loadForViewer(userId, id);
+  // The first time the SENDER opens a reply, it counts as seen (Home stops showing it as new).
+  if (role === 'SENDER' && row.status === 'RESPONDED' && row.senderSeenAt === null) {
+    await repository.markSeenBySender(id, userId, now);
+  }
   return toEnquiry(row, role);
 }
 
@@ -139,12 +143,27 @@ export async function close(userId: string, id: string, now = new Date()) {
   return getEnquiry(userId, id);
 }
 
-export async function counts(userId: string) {
+const ATTENTION_ROWS = 3;
+
+// What needs me, for the Home page: at most 3 rows, newest event first, and the totals.
+export async function attention(userId: string, now = new Date()) {
   const viewer = await viewerOf(userId);
+  const found = await repository.findAttention({
+    userId,
+    organisationId: viewer.organisationId,
+    now,
+    take: ATTENTION_ROWS,
+  });
+  const items = [
+    ...found.needsReply.map((row) => toAttentionItem(row, 'NEEDS_REPLY')),
+    ...found.newReplies.map((row) => toAttentionItem(row, 'HAS_REPLY')),
+  ]
+    .sort((a, b) => b.at.getTime() - a.at.getTime() || a.id.localeCompare(b.id))
+    .slice(0, ATTENTION_ROWS);
   return {
-    pendingReceived:
-      viewer.organisationId === null
-        ? 0
-        : await repository.countPendingReceived(viewer.organisationId),
+    total: found.needsReplyTotal + found.newRepliesTotal,
+    needsReply: found.needsReplyTotal,
+    newReplies: found.newRepliesTotal,
+    items,
   };
 }

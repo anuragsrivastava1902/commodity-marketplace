@@ -1,7 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Attention, AttentionItem } from '../api/enquiries';
 import { saveToken } from '../auth/tokenStorage';
+import i18n from '../i18n';
 import { errorResponse, okResponse, renderApp } from '../test/helpers';
 
 const USER = { id: 'u1', name: 'Ramesh Kumar', phone: '9876543210', systemRole: 'USER' };
@@ -67,7 +69,7 @@ interface Options {
   myListings?: unknown[];
   myRequirements?: unknown[];
   failing?: string[];
-  enquiryWaiting?: number;
+  attention?: Attention;
 }
 
 // A fake server for Home: every part of the page asks for its own data.
@@ -94,8 +96,8 @@ function fakeServer(options: Options = {}) {
           : null,
       });
     }
-    if (path === '/enquiries/counts') {
-      return okResponse({ pendingReceived: options.enquiryWaiting ?? 0 });
+    if (path === '/enquiries/attention') {
+      return okResponse(options.attention ?? { total: 0, needsReply: 0, newReplies: 0, items: [] });
     }
     if (path === '/commodities') return okResponse(options.commodities ?? COMMODITIES);
     if (path === '/listings') return page(options.listings);
@@ -109,6 +111,26 @@ function fakeServer(options: Options = {}) {
 }
 
 afterEach(() => localStorage.clear());
+
+const ago = (seconds: number) => new Date(Date.now() - seconds * 1000).toISOString();
+const waitingItem = (id: string, extra: Partial<AttentionItem> = {}): AttentionItem => ({
+  id,
+  reason: 'NEEDS_REPLY',
+  at: ago(600),
+  quantity: 20,
+  commodity: { name: 'Milk', nameHi: 'दूध' },
+  unit: { name: 'Litre', nameHi: 'लीटर', symbol: 'L' },
+  otherName: 'Sita Devi',
+  ...extra,
+});
+const replyItem = (id: string, extra: Partial<AttentionItem> = {}): AttentionItem =>
+  waitingItem(id, { reason: 'HAS_REPLY', otherName: 'Shree Dairy', ...extra });
+const attention = (
+  items: AttentionItem[],
+  total = items.length,
+  needsReply = items.filter((i) => i.reason === 'NEEDS_REPLY').length,
+  newReplies = items.filter((i) => i.reason === 'HAS_REPLY').length,
+): Attention => ({ total, needsReply, newReplies, items });
 
 describe('Home page (UI-S14)', () => {
   it('greets a visitor, has two big buttons and no service status', async () => {
@@ -146,39 +168,191 @@ describe('Home page (UI-S14)', () => {
     );
   });
 
-  it('shows a row when enquiries wait for my reply, and links to the Received tab', async () => {
-    fakeServer({ loggedIn: true, business: true, enquiryWaiting: 3 });
+  it('shows the Enquiries card with what waits for me, a number badge and rows that open the enquiry', async () => {
+    fakeServer({
+      loggedIn: true,
+      business: true,
+      attention: attention(
+        [waitingItem('e1'), replyItem('e2', { otherName: 'Shree Dairy' })],
+        2,
+        1,
+        1,
+      ),
+    });
     renderApp('/');
 
-    const row = await screen.findByRole('link', { name: '3 enquiries wait for your reply' });
-    expect(row).toHaveAttribute('href', '/enquiries?box=received');
+    const card = await screen.findByRole('region', { name: 'Enquiries' });
+    const rows = within(card).getAllByRole('link', { name: /Milk|replied/ });
+    expect(within(card).getByRole('heading', { name: 'Enquiries' })).toBeInTheDocument();
+    expect(within(card).getByRole('img', { name: '2 enquiries need you' })).toHaveTextContent('2');
+    expect(within(card).getByText('Sita Devi wants 20 Litre Milk')).toBeInTheDocument();
+    expect(within(card).getByText('Waiting for your reply')).toBeInTheDocument();
+    expect(within(card).getByText('Shree Dairy replied about Milk')).toBeInTheDocument();
+    expect(within(card).getByText('New reply')).toBeInTheDocument();
+    expect(rows[0]).toHaveAttribute('href', '/enquiries/e1');
+    expect(rows[1]).toHaveAttribute('href', '/enquiries/e2');
   });
 
-  it('says "1 enquiry waits" for one', async () => {
-    fakeServer({ loggedIn: true, business: true, enquiryWaiting: 1 });
+  it('uses the look of the guide: a soft amber card, a bell, a round amber badge, rows of at least 44 px', async () => {
+    fakeServer({
+      loggedIn: true,
+      business: true,
+      attention: attention([waitingItem('e1')], 1, 1, 0),
+    });
     renderApp('/');
 
-    expect(await screen.findByText('1 enquiry waits for your reply')).toBeInTheDocument();
+    const card = await screen.findByRole('region', { name: 'Enquiries' });
+    expect(card).toHaveClass('bg-accent-soft');
+    expect(within(card).getByRole('heading')).toHaveClass('text-accent-ink');
+    const badge = within(card).getByRole('img', { name: '1 enquiry needs you' });
+    expect(badge).toHaveClass('bg-accent', 'rounded-full', 'text-ink');
+    expect(card.querySelector('svg')).not.toBeNull();
+    const row = within(card).getByRole('link', { name: /wants 20 Litre Milk/ });
+    expect(row).toHaveClass('min-h-14', 'bg-surface');
+    // No animation and no colour of its own.
+    expect(card.outerHTML).not.toMatch(/animate-|bg-\[#|text-\[#/);
   });
 
-  it('shows no enquiry row for 0, for a visitor, or when it cannot be loaded', async () => {
-    fakeServer({ loggedIn: true, business: true, enquiryWaiting: 0 });
+  it('never shows a phone number on the card', async () => {
+    fakeServer({
+      loggedIn: true,
+      business: true,
+      attention: attention([waitingItem('e1')], 1, 1, 0),
+    });
+    renderApp('/');
+
+    const card = await screen.findByRole('region', { name: 'Enquiries' });
+    expect(card.textContent).not.toMatch(/\d{10}/);
+    expect(card.querySelector('a[href^="tel:"]')).toBeNull();
+  });
+
+  it('is above the active row and under the two buttons', async () => {
+    fakeServer({
+      loggedIn: true,
+      business: true,
+      myListings: [listing('mine1', { status: 'ACTIVE' })],
+      attention: attention([waitingItem('e1')], 1, 1, 0),
+    });
+    renderApp('/');
+
+    const card = await screen.findByRole('region', { name: 'Enquiries' });
+    const active = await screen.findByRole('link', { name: /Your active post|Milk · 10/ });
+    const buttons = screen.getByRole('link', { name: /Sell stock/ });
+    expect(buttons.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(card.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('shows the time of each row', async () => {
+    fakeServer({
+      loggedIn: true,
+      business: true,
+      attention: attention(
+        [waitingItem('e1', { at: ago(2 * 3600) }), replyItem('e2', { at: ago(30 * 3600) })],
+        2,
+        1,
+        1,
+      ),
+    });
+    renderApp('/');
+
+    const card = await screen.findByRole('region', { name: 'Enquiries' });
+    expect(within(card).getByText('2 hours ago')).toBeInTheDocument();
+    expect(within(card).getByText('yesterday')).toBeInTheDocument();
+  });
+
+  it('says "See all enquiries" for up to 3, and "See all N" when there are more', async () => {
+    fakeServer({
+      loggedIn: true,
+      business: true,
+      attention: attention([waitingItem('e1')], 1, 1, 0),
+    });
+    const first = renderApp('/');
+    expect(await screen.findByRole('link', { name: 'See all enquiries' })).toBeInTheDocument();
+    first.unmount();
+
+    fakeServer({
+      loggedIn: true,
+      business: true,
+      attention: attention([waitingItem('e1'), waitingItem('e2'), waitingItem('e3')], 7, 7, 0),
+    });
+    renderApp('/');
+    expect(await screen.findByRole('link', { name: 'See all 7' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: '7 enquiries need you' })).toHaveTextContent('7');
+  });
+
+  it('sends the foot link to the Received tab when something waits for my reply, else to Sent', async () => {
+    fakeServer({
+      loggedIn: true,
+      business: true,
+      attention: attention([waitingItem('e1')], 1, 1, 0),
+    });
+    const first = renderApp('/');
+    expect(await screen.findByRole('link', { name: 'See all enquiries' })).toHaveAttribute(
+      'href',
+      '/enquiries?box=received',
+    );
+    first.unmount();
+
+    fakeServer({
+      loggedIn: true,
+      business: false,
+      attention: attention([replyItem('e2')], 1, 0, 1),
+    });
+    renderApp('/');
+    expect(await screen.findByRole('link', { name: 'See all enquiries' })).toHaveAttribute(
+      'href',
+      '/enquiries',
+    );
+  });
+
+  it('wraps a very long name instead of scrolling sideways', async () => {
+    const long = 'A'.repeat(80);
+    fakeServer({
+      loggedIn: true,
+      business: true,
+      attention: attention([waitingItem('e1', { otherName: long })], 1, 1, 0),
+    });
+    renderApp('/');
+
+    const card = await screen.findByRole('region', { name: 'Enquiries' });
+    expect(within(card).getByText(new RegExp(long))).toHaveClass('break-words');
+  });
+
+  it('shows no card for 0, for a visitor, or when it cannot be loaded', async () => {
+    fakeServer({ loggedIn: true, business: true });
     const { unmount } = renderApp('/');
     await screen.findByRole('heading', { level: 1 });
-    expect(screen.queryByText(/wait.* for your reply/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Enquiries' })).not.toBeInTheDocument();
     unmount();
 
-    fakeServer({ loggedIn: true, business: true, failing: ['/enquiries/counts'] });
+    fakeServer({ loggedIn: true, business: true, failing: ['/enquiries/attention'] });
     const second = renderApp('/');
     await screen.findByRole('heading', { level: 1 });
-    expect(screen.queryByText(/wait.* for your reply/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Enquiries' })).not.toBeInTheDocument();
     second.unmount();
 
-    const fake = fakeServer({ enquiryWaiting: 5 });
+    const fake = fakeServer({ attention: attention([waitingItem('e1')], 1, 1, 0) });
     renderApp('/');
     await screen.findByRole('heading', { level: 1 });
-    expect(screen.queryByText(/wait.* for your reply/)).not.toBeInTheDocument();
-    expect(fake.mock.calls.some(([u]) => String(u).includes('/enquiries/counts'))).toBe(false);
+    expect(screen.queryByRole('region', { name: 'Enquiries' })).not.toBeInTheDocument();
+    expect(fake.mock.calls.some(([u]) => String(u).includes('/enquiries/attention'))).toBe(false);
+  });
+
+  it('is shown in Hindi', async () => {
+    await i18n.changeLanguage('hi');
+    fakeServer({
+      loggedIn: true,
+      business: true,
+      attention: attention([waitingItem('e1'), replyItem('e2')], 2, 1, 1),
+    });
+    renderApp('/');
+
+    const card = await screen.findByRole('region', { name: 'पूछताछ' });
+    expect(within(card).getByText('Sita Devi को 20 लीटर दूध चाहिए')).toBeInTheDocument();
+    expect(within(card).getByText('आपके जवाब का इंतज़ार')).toBeInTheDocument();
+    expect(within(card).getByText('नया जवाब')).toBeInTheDocument();
+    expect(within(card).getByRole('link', { name: 'सारी पूछताछ देखें' })).toBeInTheDocument();
+    await i18n.changeLanguage('en');
   });
 
   it('greets a logged in person by name and shows the village of the business', async () => {
