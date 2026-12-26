@@ -114,12 +114,12 @@
 
 ## P3B-S5 — Wrap-up and going live
 
-**Status:** To Do  
+**Status:** In progress. The guide is written; the owner does Part A (Neon), the push, Part B and C (keys), and the real phone test.  
 **Depends on:** all above
 
 **Tasks:**
 
-1. A guide `docs/deployment/push-setup.md` in simple English: make the keys with one command, put the three settings in Render (**the private key only there**), choose the project address for `VAPID_SUBJECT`, redeploy, check `GET /push/config` says `enabled: true`.
+1. A guide `docs/deployment/push-setup.md` in simple English: make the keys with one command, put the three settings in Render (**the private key only there**), use the address of the website for `VAPID_SUBJECT` (`https://commodity-marketplace-web.onrender.com`; it must start with `https://` or `mailto:`, and it is **not** a personal email), redeploy, check `GET /push/config` says `enabled: true`.
 2. **Neon:** the migration of S1 (backup if you want, then `npm run db:deploy`) **before** the push.
 3. A real test on an **Android phone with Chrome closed** on the live website: turn on, send an enquiry from another account, the alert comes, a tap opens the enquiry; a reply gives an alert to the sender; Off and logout stop it. Note the result and the phone model.
 4. `docs/IMPLEMENTATION_PLAN.md` shows the status. The beta feedback decides if broadcast or iPhone support come next.

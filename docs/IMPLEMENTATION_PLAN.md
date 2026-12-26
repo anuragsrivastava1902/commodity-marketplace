@@ -413,7 +413,7 @@ Each step has: **what we do** and **how we know it is done**.
 | 3B-S2 | The two events: a new enquiry and a new reply send an alert (the text in Hindi and English, the four sentences of Home), in the background, a failure never breaks anything      | Done                           |
 | 3B-S3 | The website: `sw.js`, turning alerts on and off in the browser, removing the device at logout, the language, what the browser supports                                           | Done                           |
 | 3B-S4 | The screens: the slim banner on Home, the My account switch with the test link and the blocked help                                                                              | Done in code, phone check open |
-| 3B-S5 | Wrap-up: a click-by-click guide to make the keys and set them in Render, the migration on Neon, a real test on an Android phone with Chrome closed, the plan status              | To Do                          |
+| 3B-S5 | Wrap-up: a click-by-click guide to make the keys and set them in Render, the migration on Neon, a real test on an Android phone with Chrome closed, the plan status              | In progress (guide written)    |
 
 **Done when:** a person turns alerts on from the Home banner or My account, an enquiry sent to their business makes their phone show "City Sweets wants 20 Litre Milk" with Chrome closed, tapping it opens that enquiry, a reply makes the sender's phone show the reply alert, turning alerts off or logging out stops them on that device, a dead device is removed by itself, a push failure never breaks an enquiry, and the tests pass.
 
