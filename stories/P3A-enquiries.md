@@ -212,3 +212,36 @@ The items marked ★ were proposed by me. **The owner has said OK to all three**
 **Done when:** tests pass for: no banner for a visitor, for 0 and when the request fails; the four sentences (including **"can supply"**, never "wants", for an offer on my requirement); the small line and the time; the number badge and "+N more"; one item opens that enquiry, several open the list (Received when something waits, else Sent); no list, no heading, no "See all" in the banner; no phone number; the banner is under the buttons and above the active row; a long name wraps; Hindi in both directions; the theme contrast tests (including primary-700 on accent-soft); the old strip is gone. The owner has looked at it on a phone (English and Hindi) and says it is easy to notice and not too big.
 
 **What changed after the first try on a phone:** the first version was a bigger card with a title, a number, up to 3 white rows and a "See all" link. The owner found it (1) **too tall**: it pushed the categories and the deals down, and (2) **sometimes unclear**: it said "wants 23 Quintal" when the seller was in fact offering to supply. Fixes: one slim banner about the newest item, and the sentence follows who is asking.
+
+---
+
+## P3A-S10 — The enquiry page: a lighter, clearer design
+
+**Status:** Done in code, NOT checked on a phone  
+**Depends on:** P3A-S6, `docs/UI_GUIDE.md`. Added after the owner showed the page on a phone and brought a redesign brief from the product manager. The brief was **reviewed against the guide**: what fits was taken, the rest was left out (see the end of this story).
+
+**Story:** As a person with an enquiry, I want a short, clear page where I see what it is about, who it is from, the message, and my one reply, with few boxes and no menu in the way.
+
+**What the page shows (decisions made with the owner):**
+
+1. **Header:** `← My enquiries` on the left and the language pill on the right (the same as the listing and requirement pages). The **bottom menu and the footer are hidden** on this page. The back link goes to the tab the person came from (Received or Sent).
+2. **Summary card:** the commodity icon (round, the milk bottle for milk, else the grain) and the name on the left, the **status badge at the top right** (soft amber `Waiting`, soft green `Replied`, grey `Closed`). A small line says **what kind it is, in the right direction** (the same care as the Home banner): _Enquiry about your stock_, _Offer on your requirement_, _Your enquiry about their stock_, _Your offer on their requirement_. Then the amount (`23 Quintal`, full unit name) and **one short price line with a clear label**: _Listed price ₹52.5 / Litre_ (stock) or _Expected price ₹40 / Quintal_ (requirement), only when there is a price. (The old words "Price then" are gone, but the label stays, because this price belongs to the listing or the requirement and not to the offer.) Then a pin icon and the place. When the listing or requirement is not open any more, the small note stays.
+3. **One card for the other side and the message:** a round icon (a store for a business, a person for a person), the **business name** in bold (the person's name when there is no business), and one muted line **`Pooja Sri · +91 7897942629`** (the person who sent it, and the phone). On the right a **Call** button (soft green, at least 44 px, a `tel:` link). A thin line. Then the message in a **soft grey bubble** with the time at the bottom right (`26 Dec, 6:22 pm`). With no message, only the time line.
+4. **The reply of the other side** (when there is one) is a second small card, with the same bubble look and its time.
+5. **"Your reply" card** (only for the receiver of a Pending enquiry; one reply only): **quick-reply chips** above a 3-line box, the placeholder `Write your reply...`, one muted line with the **(i) icon and `You can reply only once.` on the left and `0 / 500` on the right**, and a full-width **Send reply** button (the one solid green button of the page).
+   - The chips depend on the direction: about **my stock** (a buyer asked): _Available today_, _Call me_, _Sold out_. About **my requirement** (a seller offers): _Yes, please send it_, _Call me_, _Not needed now_. English and Hindi, each at least 44 px, they wrap. A tap **puts the text in the box** (it is added after what is already there, within 500 letters); it **never sends**. The saved reply is in the language that was chosen when the chip was tapped.
+6. **Close:** a **quiet text button** (muted, underlined, centered, 44 px) under the reply card, with the same "are you sure?" popup as now. It shows for a Pending or Replied enquiry (also for the sender), and not for a Closed one.
+7. **The "not an order" line** is the last thing, small and muted, with the (i) icon.
+
+**Tasks:**
+
+1. `AppLayout`: the enquiry page has the back header (`← My enquiries`, to the Received or Sent tab) and no bottom menu and no footer. The cards in the lists and the Home banner pass the tab in the link state.
+2. The snapshot of a new enquiry also saves the commodity **code** (so the milk icon is right). Old enquiries have no code and get the grain icon. No migration (the snapshot is JSON).
+3. Rewrite `EnquiryDetail` as above. No new library and no new colour: `IconCircle`, `Pill`, the `line` border, the 12 px card, the icons of `icons.tsx`.
+4. The texts in English and Hindi. `docs/UI_GUIDE.md` gets a part **Enquiry page**.
+
+**Done when:** tests pass for: the header and no menu or footer; the back link to the right tab; the summary card (icon, status badge, kind line in all four directions, amount, labelled price, no price when there is none, place); the other side and the message in one card, with the `Call` link and the time; the person line only when there is a business; the reply card with chips for each direction, a chip filling and adding to the box (and never sending), the 500 limit, the (i) line and the counter, a single Send; no reply card for the sender or after a reply; the reply bubble; Close as a quiet button with the popup, also for the sender; the not-open note; Closed; a 404; Hindi; and the old words "Price then", "From" and "Sent by" are gone. The owner has looked at it on a phone (English and Hindi) and says it is lighter and clear.
+
+**Taken from the product manager's brief:** the minimal header, no bottom menu and footer, the summary card with the badge at the top right, one card for the sender and the message with a Call button, the soft message bubble, the quick-reply chips, the 3-line box, the (i) info row, the quiet Close button, and the (i) disclaimer at the bottom.
+
+**Left out on purpose:** `lucide-react` (we have our own icons, no download), `rounded-2xl`, slate colour names and hex colours (the guide has one set of colours and a test keeps pages from writing their own), the colour `#B45309` (ours is `accent-ink`, tested), and writing a new component outside the existing page. **Changed:** "Sent by" was not removed, because the business and the person are two different names; the price keeps a short label (see item 2); the kind of the enquiry (stock or requirement) stays visible; the chips follow the direction.

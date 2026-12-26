@@ -846,19 +846,12 @@
     "pageInfo_other": "पेज {{page}} / {{pages}} · {{count}} पूछताछ",
     "notFound": "यह पूछताछ नहीं मिली।",
     "backToList": "मेरी पूछताछ",
-    "priceThen": "तब का भाव: ₹{{price}} / {{unit}}",
-    "expectedPriceThen": "तब का अपेक्षित भाव: ₹{{price}} / {{unit}}",
-    "sentOn": "भेजी गई: {{date}}",
     "listingClosed": "यह माल अब खुला नहीं है। पूछताछ यहीं रहेगी।",
     "requirementClosed": "यह ज़रूरत अब खुली नहीं है। पूछताछ यहीं रहेगी।",
-    "from": "किसकी तरफ़ से",
-    "to": "किसे",
-    "sentBy": "भेजने वाले: {{name}}",
     "message": "संदेश",
-    "reply": "जवाब",
     "yourReply": "आपका जवाब",
     "replyRequired": "कृपया अपना जवाब लिखें।",
-    "replyOnce": "आप सिर्फ़ एक बार जवाब दे सकते हैं। उसके बाद पूछताछ बंद कर सकते हैं।",
+    "replyOnce": "आप सिर्फ़ एक बार जवाब दे सकते हैं।",
     "sendReply": "जवाब भेजें",
     "close": "यह पूछताछ बंद करें",
     "closedOn": "बंद की गई: {{date}}",
@@ -900,6 +893,36 @@
         "OWN_SOURCE": "आप अपनी ही पोस्ट पर पूछताछ नहीं कर सकते।",
         "SOURCE_NOT_OPEN": "यह अब खुला नहीं है।",
         "ENQUIRY_ALREADY_PENDING": "आप यहाँ पहले ही पूछताछ भेज चुके हैं। वह जवाब के इंतज़ार में है।"
+      }
+    },
+    "call": "कॉल",
+    "replyPlaceholder": "अपना जवाब लिखें...",
+    "quickReplies": "जल्दी जवाब",
+    "replyYours": "आपका जवाब",
+    "replyTheirs": "उनका जवाब",
+    "sentAt": "भेजी गई: {{date}}",
+    "listedPrice": "लगा हुआ भाव ₹{{price}} / {{unit}}",
+    "expectedPrice": "अपेक्षित भाव ₹{{price}} / {{unit}}",
+    "kind": {
+      "RECEIVER": {
+        "SUPPLY": "आपके माल के बारे में पूछताछ",
+        "REQUIREMENT": "आपकी ज़रूरत पर पेशकश"
+      },
+      "SENDER": {
+        "SUPPLY": "उनके माल के बारे में आपकी पूछताछ",
+        "REQUIREMENT": "उनकी ज़रूरत पर आपकी पेशकश"
+      }
+    },
+    "chips": {
+      "SUPPLY": {
+        "availableToday": "आज उपलब्ध है",
+        "callMe": "मुझे कॉल करें",
+        "soldOut": "बिक चुका है"
+      },
+      "REQUIREMENT": {
+        "yesSend": "हाँ, भेज दीजिए",
+        "callMe": "मुझे कॉल करें",
+        "notNeeded": "अभी ज़रूरत नहीं"
       }
     }
   }

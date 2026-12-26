@@ -43,7 +43,7 @@ export function toEnquiry(row: EnquiryRow, role: EnquiryRole) {
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     snapshot: {
-      commodity: snap.commodity,
+      commodity: { ...snap.commodity, code: snap.commodity.code ?? null },
       unit: snap.unit,
       pricePerUnit: snap.pricePerUnit,
       place: snap.place,

@@ -1,29 +1,62 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { closeEnquiry, getEnquiry, respondToEnquiry, type Enquiry } from '../api/enquiries';
 import { getErrorMessage } from '../api/errorMessage';
-import { NotAnOrderLine, StatusPill, useEnquiryText } from '../components/enquiries/enquiryText';
+import { StatusPill, useEnquiryText } from '../components/enquiries/enquiryText';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
-import { PhoneIcon } from '../components/ui/icons';
-import { Pill } from '../components/ui/Pill';
+import {
+  CommodityIcon,
+  IconCircle,
+  InfoIcon,
+  PhoneIcon,
+  PinIcon,
+  StoreIcon,
+  UserIcon,
+} from '../components/ui/icons';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const REPLY_MAX = 500;
+
+// The quick replies. They depend on who asks: about MY STOCK (a buyer asked) or about MY
+// REQUIREMENT (a seller offers). A tap puts the words in the box; it never sends.
+const CHIPS = {
+  SUPPLY: ['availableToday', 'callMe', 'soldOut'],
+  REQUIREMENT: ['yesSend', 'callMe', 'notNeeded'],
+} as const;
 
 type Result =
   | { key: string; status: 'ok'; enquiry: Enquiry }
   | { key: string; status: 'error'; error: unknown };
 
-// One enquiry: what it was about (as it was when sent), both sides, the message and the reply.
-// The receiver can reply once; either side can close it.
+// A message in a soft grey bubble, with the time at the bottom right.
+function Bubble({
+  text,
+  time,
+  tone = 'grey',
+}: {
+  text: string;
+  time: string;
+  tone?: 'grey' | 'green';
+}) {
+  return (
+    <div className={`rounded-lg p-3 ${tone === 'green' ? 'bg-primary-50' : 'bg-page'}`}>
+      <p className="break-words whitespace-pre-line">{text}</p>
+      <p className="mt-1 text-right text-xs text-muted">{time}</p>
+    </div>
+  );
+}
+
+// One enquiry: what it is about, the other side with the message, and my one reply. The receiver
+// can reply once (with quick replies); either side can close it.
 export function EnquiryDetail() {
   const { t, i18n } = useTranslation();
   const { id = '' } = useParams();
   const text = useEnquiryText();
+  const replyId = useId();
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const [reply, setReply] = useState('');
@@ -63,19 +96,13 @@ export function EnquiryDetail() {
         <p className="font-semibold">
           {notFound ? t('enquiries.notFound') : getErrorMessage(t, current.error)}
         </p>
-        <div className="mt-3 flex gap-3">
-          {!notFound && (
+        {!notFound && (
+          <div className="mt-3">
             <Button variant="secondary" onClick={() => setAttempt((n) => n + 1)}>
               {t('common.tryAgain')}
             </Button>
-          )}
-          <Link
-            to="/enquiries"
-            className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
-          >
-            {t('enquiries.backToList')}
-          </Link>
-        </div>
+          </div>
+        )}
       </Card>
     );
   }
@@ -83,16 +110,27 @@ export function EnquiryDetail() {
   const e = current.enquiry;
   const locale = i18n.language === 'hi' ? 'hi-IN' : 'en-IN';
   const when = (value: string) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(
-      new Date(value),
-    );
+    new Intl.DateTimeFormat(locale, {
+      day: 'numeric',
+      month: 'short',
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(new Date(value));
   const iAmReceiver = e.myRole === 'RECEIVER';
   const other = iAmReceiver ? e.sender : e.receiver;
   const canReply = iAmReceiver && e.status === 'PENDING';
   const canClose = e.status !== 'CLOSED';
+  const kind = e.sourceType === 'SUPPLY' ? 'SUPPLY' : 'REQUIREMENT';
 
   function apply(next: Enquiry) {
     setResult({ key, status: 'ok', enquiry: next });
+  }
+
+  // A quick reply adds its words after what is already in the box (at most 500 letters).
+  function addChip(chip: string) {
+    const words = t(`enquiries.chips.${kind}.${chip}` as never);
+    setReply((old) => `${old.trim() ? `${old.trim()} ` : ''}${words}`.slice(0, REPLY_MAX));
+    setReplyCode(null);
   }
 
   async function sendReply(event: FormEvent) {
@@ -133,35 +171,38 @@ export function EnquiryDetail() {
           .find((c) => c && ['ALREADY_RESPONDED', 'ENQUIRY_CLOSED', 'ALREADY_CLOSED'].includes(c))
       : undefined;
 
+  // The price belongs to the listing or the requirement, so it has its own label.
+  const price = e.snapshot.pricePerUnit;
+  const priceLine =
+    price === null
+      ? null
+      : t(e.sourceType === 'SUPPLY' ? 'enquiries.listedPrice' : 'enquiries.expectedPrice', {
+          price,
+          unit: text.unit(e),
+        });
+  const personLine = [
+    other.businessName ? other.personName : null,
+    `${t('auth.countryCode')} ${other.phone}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   return (
     <>
-      <Link
-        to={iAmReceiver ? '/enquiries?box=received' : '/enquiries'}
-        className="inline-flex min-h-11 items-center font-semibold text-primary-700"
-      >
-        ← {t('enquiries.backToList')}
-      </Link>
-
-      <Card className="mt-1">
-        <div className="flex flex-wrap items-center gap-2">
+      <Card>
+        <div className="flex items-center gap-3">
+          <CommodityIcon code={e.snapshot.commodity.code ?? ''} />
+          <h1 className="min-w-0 flex-1 text-2xl font-bold break-words">{text.commodity(e)}</h1>
           <StatusPill status={e.status} />
-          <Pill>{t(`enquiries.source.${e.sourceType}`)}</Pill>
         </div>
-        <h1 className="mt-2 text-2xl font-bold break-words">{text.commodity(e)}</h1>
-        <p className="text-lg">
+        <p className="mt-2 text-sm text-muted">{t(`enquiries.kind.${e.myRole}.${e.sourceType}`)}</p>
+        <p className="mt-1 text-xl font-bold">
           {e.quantity} {text.unit(e)}
         </p>
-        {e.snapshot.pricePerUnit !== null && (
-          <p className="text-muted">
-            {t(e.sourceType === 'SUPPLY' ? 'enquiries.priceThen' : 'enquiries.expectedPriceThen', {
-              price: e.snapshot.pricePerUnit,
-              unit: text.unit(e),
-            })}
-          </p>
-        )}
-        <p className="mt-1 text-sm text-muted">{text.place(e)}</p>
-        <p className="mt-1 text-sm text-muted">
-          {t('enquiries.sentOn', { date: when(e.createdAt) })}
+        {priceLine && <p className="text-muted">{priceLine}</p>}
+        <p className="mt-2 flex items-start gap-1.5 text-sm text-muted">
+          <PinIcon size={16} className="mt-0.5 shrink-0" />
+          <span>{text.place(e)}</span>
         </p>
         {!e.sourceOpen && (
           <p role="note" className="mt-3 rounded-lg bg-page p-2 text-sm">
@@ -173,36 +214,41 @@ export function EnquiryDetail() {
       </Card>
 
       <Card className="mt-3">
-        <p className="text-sm text-muted">
-          {iAmReceiver ? t('enquiries.from') : t('enquiries.to')}
-        </p>
-        <p className="text-lg font-bold break-words">{other.businessName ?? other.personName}</p>
-        {other.businessName && other.personName && (
-          <p className="text-sm text-muted">{t('enquiries.sentBy', { name: other.personName })}</p>
-        )}
-        <a
-          href={`tel:${t('auth.countryCode')}${other.phone}`}
-          className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg border border-edge px-3 font-semibold"
-        >
-          <PhoneIcon size={18} />
-          {t('auth.countryCode')} {other.phone}
-        </a>
+        <div className="flex items-center gap-3">
+          <IconCircle>
+            {other.businessName ? <StoreIcon size={26} /> : <UserIcon size={26} />}
+          </IconCircle>
+          <div className="min-w-0 flex-1">
+            <p className="text-lg font-bold break-words">
+              {other.businessName ?? other.personName}
+            </p>
+            <p className="text-sm break-words text-muted">{personLine}</p>
+          </div>
+          <a
+            href={`tel:${t('auth.countryCode')}${other.phone}`}
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-primary-100 px-4 font-semibold text-primary-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+          >
+            <PhoneIcon size={18} />
+            {t('enquiries.call')}
+          </a>
+        </div>
+        <div className="mt-3 border-t border-line pt-3">
+          {e.message ? (
+            <Bubble text={e.message} time={when(e.createdAt)} />
+          ) : (
+            <p className="text-sm text-muted">
+              {t('enquiries.sentAt', { date: when(e.createdAt) })}
+            </p>
+          )}
+        </div>
       </Card>
-
-      {e.message && (
-        <Card className="mt-3">
-          <p className="text-sm text-muted">{t('enquiries.message')}</p>
-          <p className="break-words whitespace-pre-line">{e.message}</p>
-        </Card>
-      )}
 
       {e.response && (
         <Card className="mt-3">
-          <p className="text-sm text-muted">
-            {t('enquiries.reply')}
-            {e.respondedAt ? ` · ${when(e.respondedAt)}` : ''}
+          <p className="mb-2 text-sm font-semibold text-muted">
+            {iAmReceiver ? t('enquiries.replyYours') : t('enquiries.replyTheirs')}
           </p>
-          <p className="break-words whitespace-pre-line">{e.response}</p>
+          <Bubble tone="green" text={e.response} time={when(e.respondedAt ?? e.updatedAt)} />
         </Card>
       )}
 
@@ -220,25 +266,50 @@ export function EnquiryDetail() {
       {canReply && (
         <form onSubmit={sendReply} noValidate className="mt-3">
           <Card>
-            <label htmlFor="enquiry-reply" className="block font-semibold">
+            <h2 className="text-lg font-bold">{t('enquiries.yourReply')}</h2>
+            <div
+              role="group"
+              aria-label={t('enquiries.quickReplies')}
+              className="mt-3 flex flex-wrap gap-2"
+            >
+              {CHIPS[kind].map((chip) => (
+                <button
+                  key={chip}
+                  type="button"
+                  onClick={() => addChip(chip)}
+                  className="min-h-11 rounded-full border border-edge bg-surface px-4 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+                >
+                  {t(`enquiries.chips.${kind}.${chip}` as never)}
+                </button>
+              ))}
+            </div>
+            <label htmlFor={replyId} className="sr-only">
               {t('enquiries.yourReply')}
             </label>
             <textarea
-              id="enquiry-reply"
-              rows={4}
+              id={replyId}
+              rows={3}
               maxLength={REPLY_MAX}
               value={reply}
+              placeholder={t('enquiries.replyPlaceholder')}
               onChange={(event) => setReply(event.target.value)}
               aria-invalid={replyCode ? true : undefined}
-              className="mt-1 w-full rounded-lg border border-edge bg-surface p-3 text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+              className="mt-3 w-full rounded-lg border border-edge bg-surface p-3 text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
             />
-            <p className="mt-1 text-right text-sm text-muted">
-              {reply.length} / {REPLY_MAX}
-            </p>
+            <div className="mt-1 flex items-start justify-between gap-3 text-sm text-muted">
+              <p className="flex items-start gap-1.5">
+                <InfoIcon size={16} className="mt-0.5 shrink-0" />
+                <span>{t('enquiries.replyOnce')}</span>
+              </p>
+              <p className="shrink-0">
+                {reply.length} / {REPLY_MAX}
+              </p>
+            </div>
             {replyCode && (
-              <p className="text-sm font-semibold text-danger">{t('enquiries.replyRequired')}</p>
+              <p className="mt-1 text-sm font-semibold text-danger">
+                {t('enquiries.replyRequired')}
+              </p>
             )}
-            <p className="mt-1 text-sm text-muted">{t('enquiries.replyOnce')}</p>
             <Button type="submit" disabled={busy} className="mt-3 w-full">
               {busy ? t('auth.pleaseWait') : t('enquiries.sendReply')}
             </Button>
@@ -247,24 +318,27 @@ export function EnquiryDetail() {
       )}
 
       {canClose && (
-        <div className="mt-3">
-          <Button
-            variant="secondary"
+        <div className="mt-2 text-center">
+          <button
+            type="button"
             disabled={busy}
             onClick={() => setAsking(true)}
-            className="w-full"
+            className="min-h-11 px-4 font-semibold text-muted underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
           >
             {t('enquiries.close')}
-          </Button>
+          </button>
         </div>
       )}
       {e.status === 'CLOSED' && e.closedAt && (
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-3 text-center text-sm text-muted">
           {t('enquiries.closedOn', { date: when(e.closedAt) })}
         </p>
       )}
 
-      <NotAnOrderLine className="mt-4" />
+      <p className="mt-4 flex items-start gap-2 text-sm text-muted">
+        <InfoIcon size={16} className="mt-0.5 shrink-0" />
+        <span>{t('enquiries.notAnOrder')}</span>
+      </p>
 
       {asking && (
         <ConfirmDialog

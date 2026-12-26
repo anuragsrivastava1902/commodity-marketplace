@@ -846,19 +846,12 @@
     "pageInfo_other": "Page {{page}} of {{pages}} · {{count}} enquiries",
     "notFound": "We could not find this enquiry.",
     "backToList": "My enquiries",
-    "priceThen": "Price then: ₹{{price}} / {{unit}}",
-    "expectedPriceThen": "Expected price then: ₹{{price}} / {{unit}}",
-    "sentOn": "Sent on {{date}}",
     "listingClosed": "This stock is not open any more. The enquiry stays here.",
     "requirementClosed": "This requirement is not open any more. The enquiry stays here.",
-    "from": "From",
-    "to": "To",
-    "sentBy": "Sent by {{name}}",
     "message": "Message",
-    "reply": "Reply",
     "yourReply": "Your reply",
     "replyRequired": "Please write your reply.",
-    "replyOnce": "You can reply only once. You can close the enquiry after that.",
+    "replyOnce": "You can reply only once.",
     "sendReply": "Send reply",
     "close": "Close this enquiry",
     "closedOn": "Closed on {{date}}",
@@ -900,6 +893,36 @@
         "OWN_SOURCE": "You cannot enquire on your own post.",
         "SOURCE_NOT_OPEN": "This is not open any more.",
         "ENQUIRY_ALREADY_PENDING": "You already sent an enquiry here. It is waiting for a reply."
+      }
+    },
+    "call": "Call",
+    "replyPlaceholder": "Write your reply...",
+    "quickReplies": "Quick replies",
+    "replyYours": "Your reply",
+    "replyTheirs": "Their reply",
+    "sentAt": "Sent {{date}}",
+    "listedPrice": "Listed price ₹{{price}} / {{unit}}",
+    "expectedPrice": "Expected price ₹{{price}} / {{unit}}",
+    "kind": {
+      "RECEIVER": {
+        "SUPPLY": "Enquiry about your stock",
+        "REQUIREMENT": "Offer on your requirement"
+      },
+      "SENDER": {
+        "SUPPLY": "Your enquiry about their stock",
+        "REQUIREMENT": "Your offer on their requirement"
+      }
+    },
+    "chips": {
+      "SUPPLY": {
+        "availableToday": "Available today",
+        "callMe": "Call me",
+        "soldOut": "Sold out"
+      },
+      "REQUIREMENT": {
+        "yesSend": "Yes, please send it",
+        "callMe": "Call me",
+        "notNeeded": "Not needed now"
       }
     }
   }

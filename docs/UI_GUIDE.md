@@ -132,3 +132,11 @@ A long form is split into **small cards** (for example What are you selling? / W
 ## Filters sheet: Place
 
 - One tap for the area: My village | My block | My district | All areas (the first three only when the place of my business is known). The sheet opens on All areas. The four boxes open with "Choose another place", or at once when the chosen place is not one of the pills.
+
+## Enquiry page (one enquiry)
+
+- Like the other detail pages: **← My enquiries** in the header (to the tab the person came from), the language pill, **no bottom menu and no footer**.
+- Summary card: round commodity icon and name, the status badge at the top right (soft amber Waiting, soft green Replied, grey Closed), a small line that says the direction (_Enquiry about your stock_, _Offer on your requirement_, _Your enquiry about their stock_, _Your offer on their requirement_), the amount with the full unit name, one price line **with its label** (_Listed price_ or _Expected price_), and the place with a pin.
+- One card for the other side and the message: a round icon (store or person), the business name in bold, one muted line with the person and the phone, a soft green **Call** button on the right, a thin line, and the message in a soft grey bubble with the time at the bottom right. The other side's reply is a second small card with the same bubble.
+- **Your reply** (only the receiver of a Pending enquiry, once): quick-reply chips (44px, they wrap; they fill the box and never send), a 3-line box, a line with (i) _You can reply only once._ and the counter, and one full-width solid green **Send reply**.
+- **Close this enquiry** is a quiet muted text button (44px) under the reply card, with an "are you sure?" popup. "An enquiry is not an order" is the last line, small, with the (i) icon.

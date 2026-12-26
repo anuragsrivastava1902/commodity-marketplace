@@ -58,6 +58,8 @@ const items = (loggedIn: boolean) =>
 // requirement, for buyers (/marketplace/...) and for the owner (/listings/:id, /requirements/:id).
 const BUYER_DETAIL = /^\/marketplace\/(requirements\/)?[^/]+$/;
 const OWNER_DETAIL = /^\/(listings|requirements)\/[^/]+$/;
+// One enquiry (from either side). Back goes to the tab the person came from.
+const ENQUIRY_DETAIL = /^\/enquiries\/[^/]+$/;
 
 interface Back {
   to: string;
@@ -70,6 +72,14 @@ function useBack(pathname: string, state: unknown, formPage: boolean): Back | nu
   // My business has a bar of its own only while its form is open.
   if (pathname === '/business' && formPage) {
     return { to: '/account', label: t('nav.account'), describe: t('business.back') };
+  }
+  if (ENQUIRY_DETAIL.test(pathname)) {
+    const search = (state as { search?: unknown } | null)?.search;
+    return {
+      to: `/enquiries${typeof search === 'string' && search.startsWith('?') ? search : ''}`,
+      label: t('enquiries.backToList'),
+      describe: t('enquiries.backToList'),
+    };
   }
   if (OWNER_DETAIL.test(pathname)) {
     return pathname.startsWith('/listings/')

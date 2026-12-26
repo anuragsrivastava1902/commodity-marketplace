@@ -65,7 +65,7 @@ describe('POST /enquiries: a buyer enquires on a supply listing', () => {
       sourceOpen: true,
     });
     expect(e.snapshot).toMatchObject({
-      commodity: { name: 'Milk' },
+      commodity: { name: 'Milk', code: 'MILK' },
       pricePerUnit: 52.5,
     });
     expect(e.snapshot.place.map((p: { type: string }) => p.type)).toEqual([
@@ -694,6 +694,25 @@ describe('the history stays', () => {
         'updatedAt',
       ].sort(),
     );
+  });
+});
+
+describe('the commodity code in the snapshot', () => {
+  it('is saved for the icon, and is null for an old enquiry that has none', async () => {
+    const { listing, seller } = await setup();
+    const me = await person(false);
+    const made = await post(me.auth, supply(listing.id));
+    const id = made.body.data.enquiry.id;
+    expect(made.body.data.enquiry.snapshot.commodity.code).toBe('MILK');
+
+    // An enquiry saved before the code existed: remove it from the snapshot.
+    const row = await prisma.enquiry.findUniqueOrThrow({ where: { id } });
+    const snapshot = row.snapshot as { commodity: Record<string, unknown> };
+    delete snapshot.commodity.code;
+    await prisma.enquiry.update({ where: { id }, data: { snapshot: snapshot as object } });
+
+    const res = await send('get', `/enquiries/${id}`, seller.auth);
+    expect(res.body.data.enquiry.snapshot.commodity.code).toBeNull();
   });
 });
 

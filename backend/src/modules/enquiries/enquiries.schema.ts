@@ -106,7 +106,15 @@ export const enquirySchema = z
     updatedAt: z.string().datetime(),
     snapshot: z
       .object({
-        commodity: z.object({ id: idSchema, name: z.string(), nameHi: z.string().nullable() }),
+        commodity: z.object({
+          id: idSchema,
+          code: z.string().nullable().openapi({
+            example: 'MILK',
+            description: 'For the icon. null for an enquiry sent before it was saved.',
+          }),
+          name: z.string(),
+          nameHi: z.string().nullable(),
+        }),
         unit: z.object({ name: z.string(), nameHi: z.string().nullable(), symbol: z.string() }),
         pricePerUnit: z.number().nullable(),
         place: z.array(

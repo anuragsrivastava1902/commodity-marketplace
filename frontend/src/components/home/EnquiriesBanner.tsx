@@ -59,6 +59,7 @@ export function EnquiriesBanner() {
   return (
     <Link
       to={to}
+      state={{ search: first.reason === 'NEEDS_REPLY' ? '?box=received' : '' }}
       className="mt-4 flex min-h-16 items-center gap-3 rounded-card border border-line bg-accent-soft p-3 shadow-card active:bg-accent focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
     >
       <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-accent-ink">

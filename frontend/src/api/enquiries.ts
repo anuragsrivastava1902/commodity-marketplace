@@ -27,7 +27,8 @@ export interface Enquiry {
   createdAt: string;
   updatedAt: string;
   snapshot: {
-    commodity: { id: string; name: string; nameHi: string | null };
+    // `code` (MILK...) is for the icon; null for an enquiry sent before it was saved.
+    commodity: { id: string; code: string | null; name: string; nameHi: string | null };
     unit: { name: string; nameHi: string | null; symbol: string };
     pricePerUnit: number | null;
     place: Array<{ name: string; nameHi: string | null; type: string }>;

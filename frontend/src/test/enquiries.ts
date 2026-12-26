@@ -16,7 +16,7 @@ export function makeEnquiry(id: string, over: Partial<Enquiry> = {}): Enquiry {
     createdAt: '2026-12-26T10:00:00.000Z',
     updatedAt: '2026-12-26T10:00:00.000Z',
     snapshot: {
-      commodity: { id: 'milk', name: 'Milk', nameHi: 'दूध' },
+      commodity: { id: 'milk', code: 'MILK', name: 'Milk', nameHi: 'दूध' },
       unit: { name: 'Litre', nameHi: 'लीटर', symbol: 'L' },
       pricePerUnit: 52.5,
       place: [

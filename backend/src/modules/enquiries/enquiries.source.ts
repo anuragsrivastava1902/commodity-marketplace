@@ -8,7 +8,8 @@ export type SourceType = 'SUPPLY' | 'REQUIREMENT';
 
 // What an enquiry remembers about its source, at the time it is sent. It never changes after that.
 export interface Snapshot {
-  commodity: { id: string; name: string; nameHi: string | null };
+  // `code` (for example MILK) is for the icon. Enquiries sent before it was saved have none.
+  commodity: { id: string; code?: string; name: string; nameHi: string | null };
   unit: { name: string; nameHi: string | null; symbol: string };
   // Price per unit of the listing, or the expected price of the requirement (may be empty).
   pricePerUnit: number | null;
@@ -47,7 +48,12 @@ export async function loadOpenSource(type: SourceType, id: string): Promise<Open
       ownerOrganisationId: row.organisationId,
       availableQuantity: row.quantityAvailable.toNumber(),
       snapshot: {
-        commodity: { id: row.commodity.id, name: row.commodity.name, nameHi: row.commodity.nameHi },
+        commodity: {
+          id: row.commodity.id,
+          code: row.commodity.code,
+          name: row.commodity.name,
+          nameHi: row.commodity.nameHi,
+        },
         unit: {
           name: row.commodity.unit.name,
           nameHi: row.commodity.unit.nameHi,
@@ -74,7 +80,12 @@ export async function loadOpenSource(type: SourceType, id: string): Promise<Open
     ownerOrganisationId: row.organisationId,
     availableQuantity: null,
     snapshot: {
-      commodity: { id: row.commodity.id, name: row.commodity.name, nameHi: row.commodity.nameHi },
+      commodity: {
+        id: row.commodity.id,
+        code: row.commodity.code,
+        name: row.commodity.name,
+        nameHi: row.commodity.nameHi,
+      },
       unit: {
         name: row.commodity.unit.name,
         nameHi: row.commodity.unit.nameHi,

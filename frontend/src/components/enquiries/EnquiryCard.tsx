@@ -18,6 +18,7 @@ export function EnquiryCard({ enquiry }: { enquiry: Enquiry }) {
     <li>
       <Link
         to={`/enquiries/${enquiry.id}`}
+        state={{ search: enquiry.myRole === 'RECEIVER' ? '?box=received' : '' }}
         className="flex items-center gap-3 rounded-card border border-line bg-surface p-3 shadow-card active:bg-primary-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
       >
         <span className="min-w-0 flex-1">
