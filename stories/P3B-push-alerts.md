@@ -37,7 +37,7 @@
 
 ## P3B-S1 — The data and the API
 
-**Status:** To Do  
+**Status:** Done  
 **Depends on:** P3A (done)
 
 **Story:** As a developer, I want a table of devices and a safe sender, so the two events can send alerts without any risk for the rest of the app.

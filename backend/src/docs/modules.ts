@@ -11,3 +11,4 @@ import '../modules/requirements/requirements.openapi';
 import '../modules/feedback/feedback.openapi';
 import '../modules/contactTaps/contactTaps.openapi';
 import '../modules/enquiries/enquiries.openapi';
+import '../modules/push/push.openapi';

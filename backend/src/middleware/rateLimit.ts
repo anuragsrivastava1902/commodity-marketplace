@@ -90,3 +90,17 @@ export const enquiryDayLimiter = createLimiter({
   limit: 20,
   keyGenerator: (req) => (req.user ? `user:${req.user.id}` : ipOf(req)),
 });
+
+// Push alerts: turning alerts on is limited to 20 per hour and a test alert to 3 per hour for the
+// same person (used after the login check).
+export const pushSubscribeLimiter = createLimiter({
+  windowMs: 60 * 60 * 1000,
+  limit: 20,
+  keyGenerator: (req) => (req.user ? `user:${req.user.id}` : ipOf(req)),
+});
+
+export const pushTestLimiter = createLimiter({
+  windowMs: 60 * 60 * 1000,
+  limit: 3,
+  keyGenerator: (req) => (req.user ? `user:${req.user.id}` : ipOf(req)),
+});

@@ -37,6 +37,8 @@ model User {
   // Enquiries this person sent, and enquiries they closed (Step 3A).
   enquiriesSent           Enquiry[]             @relation("EnquirySender")
   enquiriesClosed         Enquiry[]             @relation("EnquiryClosedBy")
+  // Devices of this person that get browser push alerts (Step 3B).
+  pushSubscriptions       PushSubscription[]
 
   @@map("users")
 }
@@ -542,4 +544,31 @@ model Enquiry {
   @@index([listingId])
   @@index([requirementId])
   @@map("enquiries")
+}
+
+// ---- Browser push alerts (Step 3B) ----
+// One row per DEVICE (browser) that a person turned alerts on for. `endpoint` is the address the
+// browser's push service gave to this device; it is unique, so the same device turned on by another
+// person MOVES to that person (a shared phone). The row is DELETED when the person turns alerts off,
+// when they log out of that device, and when the push service says the device is gone (404 or 410).
+
+model PushSubscription {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  userId        String    @db.Uuid
+  endpoint      String    @unique
+  // The two keys of the browser, needed to encrypt the alert for this device.
+  p256dh        String
+  auth          String
+  // The language of the alert text: "en" or "hi" (the server does not know the person's choice).
+  language      String
+  userAgent     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  lastSuccessAt DateTime?
+  lastFailureAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+  @@map("push_subscriptions")
 }

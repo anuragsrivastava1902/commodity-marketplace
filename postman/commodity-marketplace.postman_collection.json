@@ -2349,6 +2349,140 @@
           }
         }
       ]
+    },
+    {
+      "name": "Push alerts",
+      "item": [
+        {
+          "name": "Is push on?",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Has enabled and publicKey, and no secret', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data).to.have.keys('enabled', 'publicKey');",
+                  "  pm.expect(JSON.stringify(body)).to.not.include('mailto');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "An alert is a help, not a promise. No login needed. enabled is false when the server has no VAPID keys. publicKey is empty then.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/push/config",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "push", "config"]
+            }
+          }
+        },
+        {
+          "name": "Turn alerts on for a device",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 (push on) or 409 PUSH_OFF', function () { pm.expect(pm.response.code).to.be.oneOf([200, 409]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "An alert is a help, not a promise. Needs a login and push on. The endpoint and keys normally come from the browser (a test value here). At most 5 devices per person.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/push/subscriptions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "push", "subscriptions"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"endpoint\": \"https://push.example.com/postman-device\",\n  \"keys\": {\n    \"p256dh\": \"abc\",\n    \"auth\": \"abc\"\n  },\n  \"language\": \"en\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Turn alerts off for a device",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Removes only MY device with this endpoint.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/push/subscriptions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "push", "subscriptions"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"endpoint\": \"https://push.example.com/postman-device\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Send me a test alert",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200, or 409 when off or no device', function () { pm.expect(pm.response.code).to.be.oneOf([200, 409]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "An alert is a help, not a promise. Sends a test alert to my devices. At most 3 per hour. 409 PUSH_OFF or NO_DEVICE when it cannot.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/push/test",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "push", "test"]
+            }
+          }
+        }
+      ]
     }
   ],
   "auth": {

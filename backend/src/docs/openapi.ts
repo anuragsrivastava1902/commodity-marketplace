@@ -26,6 +26,10 @@ const tags = [
     name: 'Enquiries',
     description: 'I am interested, this much, please reply (not an order, no price)',
   },
+  {
+    name: 'Push alerts',
+    description: 'Browser alerts on a phone or computer (a help, not a promise)',
+  },
   { name: 'Contact taps', description: 'Taps on phone numbers (the list is for admins)' },
   { name: 'Feedback', description: 'Beta feedback from logged-in people (the list is for admins)' },
 ];
