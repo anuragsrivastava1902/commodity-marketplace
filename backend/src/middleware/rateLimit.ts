@@ -70,3 +70,10 @@ export const feedbackLimiter = createLimiter({
   limit: 10,
   keyGenerator: (req) => (req.user ? `user:${req.user.id}` : ipOf(req)),
 });
+
+// Phone taps: 60 per hour for the same person (used after the login check).
+export const contactTapLimiter = createLimiter({
+  windowMs: 60 * 60 * 1000,
+  limit: 60,
+  keyGenerator: (req) => (req.user ? `user:${req.user.id}` : ipOf(req)),
+});

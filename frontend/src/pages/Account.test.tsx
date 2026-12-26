@@ -85,6 +85,20 @@ describe('My account: profile', () => {
     expect(await within(row).findByText('3 new messages')).toBeInTheDocument();
   });
 
+  it('shows the admin a Phone taps row', async () => {
+    saveToken('saved-token');
+    mockFetch(
+      okResponse({ user: { ...USER, systemRole: 'ADMIN' } }),
+      okResponse([], { page: 1, pageSize: 1, total: 0 }),
+    );
+    renderApp('/account');
+
+    expect(await screen.findByRole('link', { name: /^Phone taps/ })).toHaveAttribute(
+      'href',
+      '/admin/taps',
+    );
+  });
+
   it('Cancel closes the box and forgets what was typed', async () => {
     const { nameBox } = await openAccount();
     await userEvent.type(nameBox, 'xyz');

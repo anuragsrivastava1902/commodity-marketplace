@@ -6,6 +6,7 @@ import { Account } from './pages/Account';
 import { AdminCommodities } from './pages/AdminCommodities';
 import { AdminLocations } from './pages/AdminLocations';
 import { AdminUsers } from './pages/AdminUsers';
+import { AdminTaps } from './pages/AdminTaps';
 import { AdminFeedback } from './pages/AdminFeedback';
 import { Feedback } from './pages/Feedback';
 import { Home } from './pages/Home';
@@ -51,6 +52,7 @@ export function AppRoutes() {
           <Route element={<AdminRoute />}>
             <Route path="admin/users" element={<AdminUsers />} />
             <Route path="admin/feedback" element={<AdminFeedback />} />
+            <Route path="admin/taps" element={<AdminTaps />} />
             <Route path="admin/locations" element={<AdminLocations />} />
             <Route path="admin/commodities" element={<AdminCommodities />} />
           </Route>

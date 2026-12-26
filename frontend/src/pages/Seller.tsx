@@ -177,7 +177,7 @@ export function Seller() {
             </div>
           </div>
         ) : (
-          <PhoneBlock phone={data.phone} />
+          <PhoneBlock phone={data.phone} source={{ type: 'SELLER', id: data.id }} />
         )}
       </Card>
 

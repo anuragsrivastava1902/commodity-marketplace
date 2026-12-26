@@ -1,3 +1,4 @@
+import { sendTap, type TapTarget } from '../../api/contactTaps';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
@@ -111,7 +112,16 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
 // The bar that stays at the bottom of a detail page. A logged-in person gets one big Call button
 // (with the number on it). A visitor gets a Log in button, and after the login comes back here.
 // There is no WhatsApp for now (decision of the owner).
-export function ContactBar({ phone, who }: { phone: string | null; who: 'buyer' | 'seller' }) {
+export function ContactBar({
+  phone,
+  who,
+  source,
+}: {
+  phone: string | null;
+  who: 'buyer' | 'seller';
+  // What the phone belongs to. A tap on Call is counted for it (in the background).
+  source: TapTarget;
+}) {
   const { t } = useTranslation();
   const location = useLocation();
   const shown = phone === null ? '' : `${t('auth.countryCode')} ${phone}`;
@@ -119,18 +129,22 @@ export function ContactBar({ phone, who }: { phone: string | null; who: 'buyer' 
   return (
     <BottomBar>
       {phone !== null ? (
-        <a
-          href={`tel:${t('auth.countryCode')}${phone}`}
-          className="flex min-h-14 w-full items-center justify-center gap-3 rounded-lg bg-primary-600 px-4 text-white hover:bg-primary-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
-        >
-          <PhoneIcon size={24} />
-          <span className="flex flex-col items-start leading-tight">
-            <span className="text-lg font-bold">
-              {who === 'buyer' ? t('contact.callBuyer') : t('contact.callSeller')}
-            </span>{' '}
-            <span className="text-sm">{shown}</span>
-          </span>
-        </a>
+        <>
+          <a
+            href={`tel:${t('auth.countryCode')}${phone}`}
+            onClick={() => sendTap(source)}
+            className="flex min-h-14 w-full items-center justify-center gap-3 rounded-lg bg-primary-600 px-4 text-white hover:bg-primary-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+          >
+            <PhoneIcon size={24} />
+            <span className="flex flex-col items-start leading-tight">
+              <span className="text-lg font-bold">
+                {who === 'buyer' ? t('contact.callBuyer') : t('contact.callSeller')}
+              </span>{' '}
+              <span className="text-sm">{shown}</span>
+            </span>
+          </a>
+          <p className="mt-1 text-center text-xs text-muted">{t('taps.note')}</p>
+        </>
       ) : (
         <>
           <p className="mb-2 text-center text-sm">{t('marketplace.detail.loginToSee')}</p>

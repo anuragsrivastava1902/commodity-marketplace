@@ -190,7 +190,13 @@ export function MarketplaceListing() {
         </>
       )}
 
-      {!item.isMine && <ContactBar phone={item.seller.phone} who="seller" />}
+      {!item.isMine && (
+        <ContactBar
+          phone={item.seller.phone}
+          who="seller"
+          source={{ type: 'LISTING', id: item.id }}
+        />
+      )}
     </div>
   );
 }

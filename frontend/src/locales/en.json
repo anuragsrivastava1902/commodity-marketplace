@@ -202,7 +202,8 @@
     "feedbackText": "Tell us about a problem or an idea.",
     "manageFeedback": "Feedback from users",
     "newFeedback_one": "{{count}} new message",
-    "newFeedback_other": "{{count}} new messages"
+    "newFeedback_other": "{{count}} new messages",
+    "manageTaps": "Phone taps"
   },
   "admin": {
     "notAllowedTitle": "Not allowed",
@@ -788,5 +789,27 @@
     "listLabel": "Feedback",
     "pageInfo_one": "Page {{page}} of {{pages}} · {{count}} message",
     "pageInfo_other": "Page {{page}} of {{pages}} · {{count}} messages"
+  },
+  "taps": {
+    "note": "We count taps on phone numbers to improve the app.",
+    "count_one": "Phone tapped {{count}} time",
+    "count_other": "Phone tapped {{count}} times",
+    "countHelp": "Only the number is shown, not who tapped. A tap does not always mean a call was made."
+  },
+  "adminTaps": {
+    "title": "Phone taps",
+    "filter": "Show",
+    "all": "All",
+    "type": {
+      "LISTING": "Stock",
+      "REQUIREMENT": "Requirement",
+      "SELLER": "Business page"
+    },
+    "loading": "Loading...",
+    "empty": "No taps yet",
+    "listLabel": "Phone taps",
+    "note": "A tap does not always mean a call was made.",
+    "pageInfo_one": "Page {{page}} of {{pages}} · {{count}} tap",
+    "pageInfo_other": "Page {{page}} of {{pages}} · {{count}} taps"
   }
 }

@@ -24,6 +24,10 @@
     {
       "key": "feedbackId",
       "value": ""
+    },
+    {
+      "key": "listingId",
+      "value": ""
     }
   ],
   "item": [
@@ -2011,6 +2015,111 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contact taps",
+      "item": [
+        {
+          "name": "Count a phone tap",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Says if it was counted', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data.counted).to.be.a('boolean');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Logged-in person (Auth > Login first). Replace the id with the id of an open listing (type LISTING), requirement (REQUIREMENT) or business (SELLER). The same person and source count once in 10 minutes. Not the owner's own number.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contact-taps",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "contact-taps"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"LISTING\",\n  \"id\": \"{{listingId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "How many taps (owner)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 (owner token)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Has only a count', function () {",
+                  "  pm.expect(pm.response.json().data).to.have.keys('count');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Only the owner of the listing, requirement or business. A number only, never names.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contact-taps/count?type=LISTING&id={{listingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "contact-taps", "count"]
+            }
+          }
+        },
+        {
+          "name": "List phone taps (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 (admin token)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Has a list and the page information', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data).to.be.an('array');",
+                  "  pm.expect(body.meta).to.have.keys('page', 'pageSize', 'total');",
+                  "  pm.expect(JSON.stringify(body)).to.not.include('passwordHash');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Admin only. Newest first. Filters: type, from, to (YYYY-MM-DD, India time).",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contact-taps?page=1&pageSize=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "contact-taps"]
             }
           }
         }

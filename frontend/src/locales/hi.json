@@ -202,7 +202,8 @@
     "feedbackText": "कोई समस्या या सुझाव हमें बताएँ।",
     "manageFeedback": "उपयोगकर्ताओं के सुझाव",
     "newFeedback_one": "{{count}} नया संदेश",
-    "newFeedback_other": "{{count}} नए संदेश"
+    "newFeedback_other": "{{count}} नए संदेश",
+    "manageTaps": "फ़ोन टैप"
   },
   "admin": {
     "notAllowedTitle": "अनुमति नहीं है",
@@ -788,5 +789,27 @@
     "listLabel": "सुझाव",
     "pageInfo_one": "पेज {{page}} / {{pages}} · {{count}} संदेश",
     "pageInfo_other": "पेज {{page}} / {{pages}} · {{count}} संदेश"
+  },
+  "taps": {
+    "note": "ऐप को बेहतर बनाने के लिए हम फ़ोन नंबर पर टैप गिनते हैं।",
+    "count_one": "फ़ोन {{count}} बार टैप हुआ",
+    "count_other": "फ़ोन {{count}} बार टैप हुआ",
+    "countHelp": "सिर्फ़ गिनती दिखती है, टैप करने वाले का नाम नहीं। टैप का मतलब हमेशा यह नहीं कि कॉल हुई।"
+  },
+  "adminTaps": {
+    "title": "फ़ोन टैप",
+    "filter": "दिखाएँ",
+    "all": "सभी",
+    "type": {
+      "LISTING": "माल",
+      "REQUIREMENT": "ज़रूरत",
+      "SELLER": "व्यवसाय का पेज"
+    },
+    "loading": "लोड हो रहा है...",
+    "empty": "अभी कोई टैप नहीं",
+    "listLabel": "फ़ोन टैप",
+    "note": "टैप का मतलब हमेशा यह नहीं कि कॉल हुई।",
+    "pageInfo_one": "पेज {{page}} / {{pages}} · {{count}} टैप",
+    "pageInfo_other": "पेज {{page}} / {{pages}} · {{count}} टैप"
   }
 }

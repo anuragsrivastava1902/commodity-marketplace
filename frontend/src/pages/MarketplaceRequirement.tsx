@@ -189,7 +189,9 @@ export function MarketplaceRequirement() {
 
       <NotAnOrder withIcon className="mt-4" />
 
-      {!r.isMine && <ContactBar phone={r.buyer.phone} who="buyer" />}
+      {!r.isMine && (
+        <ContactBar phone={r.buyer.phone} who="buyer" source={{ type: 'REQUIREMENT', id: r.id }} />
+      )}
     </div>
   );
 }

@@ -21,6 +21,7 @@ import { StatusBadge } from '../components/listings/StatusBadge';
 import { problemCode, useListingText } from '../components/listings/problems';
 import { TextField } from '../components/form/TextField';
 import { BottomBar, Fact, Timeline, useUnitName } from '../components/market/DetailParts';
+import { TapCount } from '../components/market/TapCount';
 import { useTimeline } from '../components/market/historyText';
 import { Button } from '../components/ui/Button';
 import { CalendarIcon, CommodityIcon, PinIcon, RupeeIcon, ScaleIcon } from '../components/ui/icons';
@@ -314,6 +315,8 @@ export function ListingDetail() {
               </form>
             )}
           </Card>
+
+          <TapCount type="LISTING" id={item.id} />
 
           <Card className="mt-4">
             <h2 className="text-lg font-bold">{t('listings.detail.history')}</h2>

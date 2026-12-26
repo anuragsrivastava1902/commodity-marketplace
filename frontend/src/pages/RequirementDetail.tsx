@@ -24,6 +24,7 @@ import {
   useRequirementText,
 } from '../components/requirements/requirementText';
 import { BottomBar, Fact, Timeline, useUnitName } from '../components/market/DetailParts';
+import { TapCount } from '../components/market/TapCount';
 import { useTimeline } from '../components/market/historyText';
 import { Button } from '../components/ui/Button';
 import { CalendarIcon, CommodityIcon, PinIcon, RupeeIcon, ScaleIcon } from '../components/ui/icons';
@@ -308,6 +309,8 @@ export function RequirementDetail() {
               </form>
             )}
           </Card>
+
+          <TapCount type="REQUIREMENT" id={r.id} />
 
           <Card className="mt-4">
             <h2 className="text-lg font-bold">{t('listings.detail.history')}</h2>

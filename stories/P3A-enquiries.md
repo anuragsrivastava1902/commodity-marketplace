@@ -12,7 +12,7 @@
 
 ## Decisions for this step
 
-The items marked ★ were proposed by me and **need the owner's OK before S2 starts**.
+The items marked ★ were proposed by me. **The owner has said OK to all three** (decisions 2, 10 and 16).
 
 | #   | Decision                | Choice                                                                                                                                                                                                                                                                                                                                                                                                        |
 | --- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -39,7 +39,7 @@ The items marked ★ were proposed by me and **need the owner's OK before S2 sta
 
 ## P3A-S1 — Contact tracking: the data and the API
 
-**Status:** To Do  
+**Status:** Done  
 **Depends on:** P1.7, P2.2, P2.5
 
 **Story:** As the owner, I want to know when a logged-in person taps a phone number, so I can see what people are interested in; as a seller, I want to see how many times my number was tapped.
@@ -49,7 +49,7 @@ The items marked ★ were proposed by me and **need the owner's OK before S2 sta
 1. New table `contact_taps`: id, `userId`, source (`listingId` or `requirementId` or `organisationId` for a seller page, exactly one), `createdAt`. Indexes for "taps of one source" and "taps of one person". One migration.
 2. `POST /api/v1/contact-taps` (login needed): body = the source (`type` + `id`). Refuses a source the person cannot see (404). Counts **once per person and source in 10 minutes** (a second tap inside that time answers 200 and saves nothing). Answer is only `{ counted: true | false }`. Limit: 60 per person per hour (429).
 3. `GET /api/v1/contact-taps` (**admin only**): newest first, pages, filters `type`, `from`, `to`; each row has the person (name, phone) and the source (commodity, business, place).
-4. The seller side: the **count** only. Add `contactTaps` (a number) to "my listing" and "my requirement" (the owner's pages), never to the public pages and never with names.
+4. The owner side: the **count** only, from `GET /api/v1/contact-taps/count?type=&id=` (for the owner of the listing, the requirement or the business; anyone else gets 404). A separate endpoint was chosen on purpose: no existing answer changes, and the count can never leak into a public page. Never names.
 5. Swagger (tag Contact taps) and the Postman folder.
 
 **Done when:** tests pass for: no login (401); a source that is hidden or does not exist (404); the same person within 10 minutes counts once, and again after 10 minutes; two people count twice; the admin list needs the admin role (403 for others); the owner sees a count and no names; a visitor of the public page sees no count; the limit (429); the Swagger paths.
@@ -58,7 +58,7 @@ The items marked ★ were proposed by me and **need the owner's OK before S2 sta
 
 ## P3A-S2 — Contact tracking: the website
 
-**Status:** To Do  
+**Status:** Done in code, NOT checked on a phone  
 **Depends on:** P3A-S1
 
 **Story:** As a tester, I tap Call and the phone opens at once, as before; as the owner, I can read who tapped.
@@ -68,7 +68,8 @@ The items marked ★ were proposed by me and **need the owner's OK before S2 sta
 1. The Call bars of the listing page, the requirement page and the seller page (`DetailParts.tsx`, `PhoneBlock.tsx`) send the tap in the background (no waiting, errors ignored, no message to the person). The `tel:` link works exactly as before, also offline and also when the call to the server fails.
 2. A short line near the phone: "We count taps on phone numbers to improve the app." (English and Hindi.)
 3. Admin page `/admin/taps`: the list with the person, the source and the time, in pages, a row in the admin part of My account.
-4. The owner's pages for one listing and one requirement show "Phone tapped N times".
+4. The owner's pages for one listing and one requirement show "Phone tapped N times" (the business page count is available in the API; no screen yet).
+5. A row **Phone taps** in the admin part of My account.
 
 **Done when:** tests pass for: the tap request is sent once per tap; the link still has the right `tel:` address; a failing request changes nothing on screen; the admin page (list, empty, error, a normal user is refused); the owner count; Hindi; the owner has tried it on a phone.
 

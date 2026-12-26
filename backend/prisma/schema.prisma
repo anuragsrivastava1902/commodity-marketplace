@@ -32,6 +32,8 @@ model User {
   buyRequirementEvents    BuyRequirementEvent[]
   // Feedback this person sent. A person who sent feedback cannot be deleted.
   feedbacks               Feedback[]
+  // Phone taps of this person (Step 3A). A person with taps cannot be deleted.
+  contactTaps             ContactTap[]
 
   @@map("users")
 }
@@ -114,6 +116,7 @@ model Organisation {
   // A business that has listings cannot be deleted.
   listings        Listing[]
   buyRequirements BuyRequirement[]
+  contactTaps     ContactTap[]
 
   // A second safety. It does not see letter case ("Shree Dairy" and "SHREE DAIRY"): the
   // service checks that (Story P1.4-S2).
@@ -270,6 +273,7 @@ model Listing {
   location     Location           @relation(fields: [locationId], references: [id], onDelete: Restrict)
   attributes   ListingAttribute[]
   events       ListingEvent[]
+  contactTaps  ContactTap[]
 
   // "My listings" (newest first), the browse page by commodity, and by status.
   @@index([organisationId, createdAt])
@@ -358,6 +362,7 @@ model BuyRequirement {
   location     Location                  @relation(fields: [locationId], references: [id], onDelete: Restrict)
   attributes   BuyRequirementAttribute[]
   events       BuyRequirementEvent[]
+  contactTaps  ContactTap[]
 
   @@index([organisationId, createdAt])
   @@index([commodityId, status])
@@ -433,4 +438,39 @@ model Feedback {
   @@index([status, createdAt])
   @@index([userId])
   @@map("feedback")
+}
+
+// ---- Contact taps (Step 3A) ----
+// One row when a logged-in person taps Call on a listing, a requirement or a seller page. Nothing
+// else is tracked. A tap is NOT proof of a call. The same person and source count once in 10 minutes.
+// Database rule (written in the migration): exactly one of listingId, requirementId, organisationId
+// is filled, and it agrees with sourceType.
+
+enum ContactTapSource {
+  LISTING
+  REQUIREMENT
+  SELLER
+}
+
+model ContactTap {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  userId         String           @db.Uuid
+  sourceType     ContactTapSource
+  listingId      String?          @db.Uuid
+  requirementId  String?          @db.Uuid
+  // For a seller page: the business.
+  organisationId String?          @db.Uuid
+  createdAt      DateTime         @default(now())
+
+  user         User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  listing      Listing?        @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  requirement  BuyRequirement? @relation(fields: [requirementId], references: [id], onDelete: Restrict)
+  organisation Organisation?   @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+
+  @@index([listingId, createdAt])
+  @@index([requirementId, createdAt])
+  @@index([organisationId, createdAt])
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("contact_taps")
 }

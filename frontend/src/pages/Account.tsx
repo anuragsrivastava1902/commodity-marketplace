@@ -16,6 +16,7 @@ import {
   InfoIcon,
   LeafIcon,
   PencilIcon,
+  PhoneIcon,
   PinIcon,
   StoreIcon,
   UserIcon,
@@ -228,6 +229,11 @@ export function Account() {
                 icon={<InfoIcon size={26} />}
                 title={t('account.manageFeedback')}
                 help={newFeedback ? t('account.newFeedback', { count: newFeedback }) : undefined}
+              />
+              <MenuRow
+                to="/admin/taps"
+                icon={<PhoneIcon size={26} />}
+                title={t('account.manageTaps')}
               />
               <MenuRow
                 to="/admin/locations"
