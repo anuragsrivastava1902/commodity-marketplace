@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Attention, AttentionItem } from '../api/enquiries';
 import { saveToken } from '../auth/tokenStorage';
 import i18n from '../i18n';
+import { resetPushConfigCache } from '../push/pushApi';
+import { installFakeBrowserPush } from '../test/fakeBrowserPush';
 import { errorResponse, okResponse, renderApp } from '../test/helpers';
 
 const USER = { id: 'u1', name: 'Ramesh Kumar', phone: '9876543210', systemRole: 'USER' };
@@ -70,6 +72,8 @@ interface Options {
   myRequirements?: unknown[];
   failing?: string[];
   attention?: Attention;
+  // The server has push keys (the Alerts banner can show).
+  push?: boolean;
 }
 
 // A fake server for Home: every part of the page asks for its own data.
@@ -95,6 +99,9 @@ function fakeServer(options: Options = {}) {
             }
           : null,
       });
+    }
+    if (path === '/push/config') {
+      return okResponse({ enabled: options.push ?? false, publicKey: 'A'.repeat(87) });
     }
     if (path === '/enquiries/attention') {
       return okResponse(options.attention ?? { total: 0, needsReply: 0, newReplies: 0, items: [] });
@@ -323,6 +330,38 @@ describe('Home page (UI-S14)', () => {
     const buttons = screen.getByRole('link', { name: /Sell stock/ });
     expect(buttons.compareDocumentPosition(banner) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(banner.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('has the slim Alerts banner under the Enquiries banner and above the active row, only for a logged-in person', async () => {
+    const browser = installFakeBrowserPush({ permission: 'default' });
+    resetPushConfigCache();
+    fakeServer({
+      loggedIn: true,
+      business: true,
+      push: true,
+      myListings: [listing('mine1', { status: 'ACTIVE' })],
+      attention: attention([waitingItem('e1')]),
+    });
+    const first = renderApp('/');
+
+    const alerts = await screen.findByRole('region', { name: 'Alerts' });
+    const enquiries = await screen.findByRole('link', { name: /wants 20 Litre Milk/ });
+    const active = await screen.findByRole('link', { name: /Your active post|Milk · 10/ });
+    expect(
+      enquiries.compareDocumentPosition(alerts) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(alerts.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    first.unmount();
+    localStorage.clear();
+    resetPushConfigCache();
+
+    // A visitor sees no banner, and nothing is asked about push.
+    const fake = fakeServer({ push: true });
+    renderApp('/');
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByRole('region', { name: 'Alerts' })).not.toBeInTheDocument();
+    expect(fake.mock.calls.some(([u]) => String(u).includes('/push/'))).toBe(false);
+    browser.remove();
   });
 
   it('shows "yesterday" for an old one', async () => {

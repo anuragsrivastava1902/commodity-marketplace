@@ -85,6 +85,15 @@ describe('My account: profile', () => {
     expect(await within(row).findByText('3 new messages')).toBeInTheDocument();
   });
 
+  it('has an Alerts row (a browser without push says so, there is no switch)', async () => {
+    saveToken('saved-token');
+    mockFetch(okResponse({ user: USER }));
+    renderApp('/account');
+
+    expect(await screen.findByText('This browser cannot show alerts.')).toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+  });
+
   it('has a My enquiries row for everybody', async () => {
     saveToken('saved-token');
     mockFetch(okResponse({ user: USER }));

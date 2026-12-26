@@ -97,7 +97,7 @@
 
 ## P3B-S4 — The screens: the slim banner and the My account switch
 
-**Status:** To Do  
+**Status:** Done in code, NOT checked on a phone  
 **Depends on:** P3B-S3, `docs/UI_GUIDE.md`
 
 **Story:** As a person I want to be asked once, simply, and to be able to change my mind.

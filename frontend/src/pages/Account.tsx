@@ -21,6 +21,7 @@ import {
   StoreIcon,
   UserIcon,
 } from '../components/ui/icons';
+import { AlertsRow } from '../components/push/AlertsRow';
 import { LogoutButton } from '../components/layout/LogoutButton';
 import { Card } from '../components/ui/Card';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -215,6 +216,7 @@ export function Account() {
             title={t('account.manageEnquiries')}
             help={t('enquiries.accountText')}
           />
+          <AlertsRow />
           <MenuRow
             to="/feedback"
             state={{ from: '/account' }}

@@ -948,5 +948,28 @@
         }
       }
     }
+  },
+  "push": {
+    "banner": {
+      "label": "Alerts",
+      "text": "Get alerts for enquiries and replies",
+      "turnOn": "Turn on",
+      "notNow": "Not now",
+      "failed": "Could not turn on alerts. Please try again."
+    },
+    "row": {
+      "title": "Alerts",
+      "help": "Alerts for new enquiries and replies on this phone.",
+      "unsupported": "This browser cannot show alerts.",
+      "blocked": "Alerts are blocked in your browser. Tap the lock icon next to the address, allow notifications, then come back.",
+      "on": "On",
+      "off": "Off",
+      "testLink": "Send me a test alert",
+      "testSent_one": "Test alert sent to {{count}} device. It should arrive in a moment.",
+      "testSent_other": "Test alert sent to {{count}} devices. It should arrive in a moment.",
+      "testNoDevice": "This phone is not turned on for alerts.",
+      "testOff": "Alerts are not available right now.",
+      "failed": "Could not change the alerts. Please try again."
+    }
   }
 }

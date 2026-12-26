@@ -115,6 +115,8 @@ A long form is split into **small cards** (for example What are you selling? / W
 
 ## My account
 
+- The row **Alerts** (a bell in the soft circle, a help line, an **On/Off** switch like the one of My business) sits after My enquiries. When it is On, a link **Send me a test alert** shows the result in one line. When the browser blocked alerts the switch is off and cannot be used and the help line says how to allow them; when the browser cannot show alerts, there is no switch; when the server has no keys, the row is not shown.
+
 - The top card is a profile header (round avatar with the first letter, name, mobile number) with an **Edit** button. The name box, Save and Cancel open only after Edit.
 - The links are rows of one card (icon, name, one short help line, chevron). Admin rows are in the same card. Log out is a separate button below. The bottom menu stays.
 
@@ -127,6 +129,7 @@ A long form is split into **small cards** (for example What are you selling? / W
 
 - The greeting is the page title (`Namaste, Anurag`) with the business village in a small pill. Two buttons side by side: Sell stock (solid) and Post requirement (outlined).
 - Right under the two buttons, **only when something needs me**: the **Enquiries banner**. It is **one slim row** (64px or more), soft amber (`accent-soft`, the normal corner and shadow), and one link. At the left a **bell** in a white circle with a **round number badge** (solid `accent`, dark `ink` text) on it, like a notification bubble. Then the **real sentence** about the newest item, with the right direction: _Sita Devi wants 20 Litre Milk_ (a buyer asks about my stock), _RajuRampal Dairy can supply 23 Quintal Potato_ (a seller answers my requirement), _Shree Dairy replied to your enquiry about Milk_ or _... to your offer of Milk_. Under it one small line in dark brown: **Waiting for your reply** or **New reply**, the time ("10 minutes ago") and "+2 more" when there is more. One item opens that enquiry; several open My enquiries. No list, no title, no foot link, no phone number, no animation. It is hidden for a visitor, when nothing needs me and when it cannot load.
+- Under it, **only when alerts can be turned on here** (the browser can do push, the server has keys, this phone is off, the browser has not blocked us, and it was not hidden): the **Alerts banner**. It is **one slim row** (56px, white card with the thin border, no title and no list): a small green bell, one short line (_Get alerts for enquiries and replies_, two lines at most), a soft green **Turn on** button (44px) and a quiet **×** button (44px, named _Not now_) that hides the banner for 7 days. The browser's own Allow/Block question comes only after **Turn on**. A failure says so in the same row. It is calm (white, not amber), so the amber Enquiries banner stays the one that shouts.
 - Then, only when there is something: the active row, four round category icons, and the latest deals (stock with a green badge, requirement with an amber badge). A part that cannot load is hidden. There is no technical status on Home.
 
 ## Filters sheet: Place

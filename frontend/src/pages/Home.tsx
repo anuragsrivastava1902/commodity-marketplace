@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext';
 import { ActivityStrip } from '../components/home/ActivityStrip';
 import { Categories } from '../components/home/Categories';
 import { EnquiriesBanner } from '../components/home/EnquiriesBanner';
+import { PushBanner } from '../components/home/PushBanner';
 import { LatestDeals } from '../components/home/LatestDeals';
 import { usePlaceLine } from '../components/form/FormParts';
 import { ButtonLink } from '../components/ui/ButtonLink';
@@ -64,6 +65,7 @@ export function Home() {
       </div>
 
       {loggedIn && <EnquiriesBanner />}
+      {loggedIn && <PushBanner />}
       {loggedIn && <ActivityStrip />}
       <Categories />
       <LatestDeals />
