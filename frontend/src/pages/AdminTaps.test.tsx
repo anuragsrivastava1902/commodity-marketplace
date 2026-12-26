@@ -15,7 +15,7 @@ const tap = (n: number, over: Record<string, unknown> = {}) => ({
   user: { id: 'u9', name: 'Sita Devi', phone: '9123456789' },
   sourceId: 'l1',
   commodity: { name: 'Milk', nameHi: 'दूध' },
-  business: { id: 'b1', name: 'Shree Dairy' },
+  business: { id: 'b1', name: 'Shree Dairy', phone: '9988776655' },
   ...over,
 });
 
@@ -43,11 +43,16 @@ describe('Admin phone taps page', () => {
 
     const list = await screen.findByRole('list', { name: 'Phone taps' });
 
+    expect(within(list).getByText('Who tapped')).toBeInTheDocument();
+    expect(within(list).getByText('Whose number was tapped')).toBeInTheDocument();
+    // The person who tapped and the business whose number was tapped are on separate lines.
+    expect(within(list).getByText('Sita Devi')).toBeInTheDocument();
     expect(within(list).getByText('Shree Dairy')).toBeInTheDocument();
+    // Both phone numbers are shown: the person who tapped and the number that was tapped.
+    expect(within(list).getByText('+91 9123456789')).toBeInTheDocument();
+    expect(within(list).getByText('+91 9988776655')).toBeInTheDocument();
     expect(within(list).getByText('Milk')).toBeInTheDocument();
     expect(within(list).getByText('Stock')).toBeInTheDocument();
-    expect(within(list).getByText(/Sita Devi/)).toBeInTheDocument();
-    expect(within(list).getByText(/9123456789/)).toBeInTheDocument();
   });
 
   it('shows no commodity for a business page tap', async () => {

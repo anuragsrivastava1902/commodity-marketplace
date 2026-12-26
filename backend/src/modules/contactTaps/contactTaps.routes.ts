@@ -2,12 +2,8 @@ import { Router } from 'express';
 import { requireAuth, requireRole } from '../../middleware/auth';
 import { contactTapLimiter } from '../../middleware/rateLimit';
 import { validate } from '../../middleware/validate';
-import { countTaps, createTap, listTaps } from './contactTaps.controller';
-import {
-  createTapBodySchema,
-  listTapsQuerySchema,
-  tapCountQuerySchema,
-} from './contactTaps.schema';
+import { createTap, listTaps } from './contactTaps.controller';
+import { createTapBodySchema, listTapsQuerySchema } from './contactTaps.schema';
 
 const router = Router();
 
@@ -19,9 +15,6 @@ router.post(
   validate({ body: createTapBodySchema }),
   createTap,
 );
-
-// The owner of a listing, a requirement or a business reads only the NUMBER of taps.
-router.get('/count', requireAuth, validate({ query: tapCountQuerySchema }), countTaps);
 
 // Only an admin reads who tapped. Login first, then the role, then the query.
 router.get(

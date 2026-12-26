@@ -55,10 +55,6 @@ export function saveTapOnce(
   });
 }
 
-export function countTaps(type: ContactTapSource, id: string) {
-  return prisma.contactTap.count({ where: whereSource(type, id) });
-}
-
 export async function findTapsPage(options: {
   type?: ContactTapSource;
   from?: Date;

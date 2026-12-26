@@ -13,13 +13,6 @@ export function sendTap(target: TapTarget): void {
   api.post('/contact-taps', target).catch(() => {});
 }
 
-// The owner of a listing, a requirement or a business: how many times the phone was tapped.
-export async function getTapCount(target: TapTarget, signal?: AbortSignal) {
-  const query = new URLSearchParams({ type: target.type, id: target.id });
-  const data = await api.get<{ count: number }>(`/contact-taps/count?${query.toString()}`, signal);
-  return data.count;
-}
-
 // One tap in the admin list.
 export interface AdminTap {
   id: string;
@@ -28,7 +21,7 @@ export interface AdminTap {
   user: { id: string; name: string; phone: string };
   sourceId: string;
   commodity: { name: string; nameHi: string | null } | null;
-  business: { id: string; name: string };
+  business: { id: string; name: string; phone: string };
 }
 
 export interface TapsPage {

@@ -26,8 +26,6 @@ async function setup() {
 
 const tap = (auth: string | null, type: string, id: string) =>
   send('post', '/contact-taps', auth, { type, id });
-const count = (auth: string | null, type: string, id: string) =>
-  send('get', `/contact-taps/count?type=${type}&id=${id}`, auth);
 const admin = async () => authFor((await createTestUser({ systemRole: 'ADMIN' })).id);
 
 describe('POST /contact-taps', () => {
@@ -225,48 +223,6 @@ describe('the database rule on contact taps', () => {
   });
 });
 
-describe('GET /contact-taps/count (the owner)', () => {
-  it('gives the owner a number for a listing, a requirement and the business', async () => {
-    const { seller, buyer, listing, requirement } = await setup();
-    const a = await person(false);
-    const b = await person(false);
-    await tap(a.auth, 'LISTING', listing.id);
-    await tap(b.auth, 'LISTING', listing.id);
-    await tap(a.auth, 'REQUIREMENT', requirement.id);
-    await tap(a.auth, 'SELLER', seller.organisation!.id);
-
-    const l = await count(seller.auth, 'LISTING', listing.id);
-    const r = await count(buyer.auth, 'REQUIREMENT', requirement.id);
-    const s = await count(seller.auth, 'SELLER', seller.organisation!.id);
-
-    expect(l.body.data).toEqual({ count: 2 });
-    expect(r.body.data).toEqual({ count: 1 });
-    expect(s.body.data).toEqual({ count: 1 });
-    // Only a number: no names, no ids of people.
-    expect(JSON.stringify(l.body)).not.toContain(a.user.id);
-    expect(JSON.stringify(l.body)).not.toContain(a.user.name);
-  });
-
-  it('counts the taps of a listing that is not open any more', async () => {
-    const { seller, listing } = await setup();
-    const a = await person(false);
-    await tap(a.auth, 'LISTING', listing.id);
-    await prisma.listing.update({ where: { id: listing.id }, data: { status: 'SOLD' } });
-
-    expect((await count(seller.auth, 'LISTING', listing.id)).body.data).toEqual({ count: 1 });
-  });
-
-  it('gives 404 to anyone who is not the owner, and 401 to a visitor', async () => {
-    const { buyer, listing } = await setup();
-    const nobody = await person(false);
-
-    expect((await count(buyer.auth, 'LISTING', listing.id)).status).toBe(404);
-    expect((await count(nobody.auth, 'LISTING', listing.id)).status).toBe(404);
-    expect((await count(null, 'LISTING', listing.id)).status).toBe(401);
-    expect((await count(buyer.auth, 'LISTING', NO_ID)).status).toBe(404);
-  });
-});
-
 describe('GET /contact-taps (admin)', () => {
   const list = (auth: string | null, query = '') => send('get', `/contact-taps${query}`, auth);
 
@@ -306,6 +262,7 @@ describe('GET /contact-taps (admin)', () => {
     expect(first.business).toEqual({
       id: seller.organisation!.id,
       name: seller.organisation!.name,
+      phone: seller.organisation!.phone,
     });
     expect(res.body.data[0].commodity).toBeNull();
     expect(res.body.meta).toMatchObject({ page: 1, total: 3 });
@@ -346,11 +303,36 @@ describe('GET /contact-taps (admin)', () => {
 });
 
 describe('the documentation', () => {
-  it('lists the three contact tap endpoints', () => {
+  it('lists the two contact tap endpoints and no count endpoint for owners', () => {
     const paths = buildOpenApiDocument().paths ?? {};
 
     expect(paths['/api/v1/contact-taps']).toHaveProperty('post');
     expect(paths['/api/v1/contact-taps']).toHaveProperty('get');
-    expect(paths['/api/v1/contact-taps/count']).toHaveProperty('get');
+    expect(paths['/api/v1/contact-taps/count']).toBeUndefined();
+  });
+});
+
+describe('taps are for the admin only', () => {
+  it('has no count endpoint for an owner (404, like any unknown address)', async () => {
+    const { seller, listing } = await setup();
+
+    const res = await send('get', `/contact-taps/count?type=LISTING&id=${listing.id}`, seller.auth);
+
+    expect(res.status).toBe(404);
+  });
+
+  it('does not put any tap information in the answer for a listing, a requirement or a seller', async () => {
+    const { seller, buyer, listing, requirement } = await setup();
+    const a = await person(false);
+    await tap(a.auth, 'LISTING', listing.id);
+
+    for (const [url, auth] of [
+      [`/listings/${listing.id}`, seller.auth],
+      [`/requirements/${requirement.id}`, buyer.auth],
+      [`/sellers/${seller.organisation!.id}`, seller.auth],
+    ] as const) {
+      const res = await send('get', url, auth);
+      expect(JSON.stringify(res.body).toLowerCase(), url).not.toContain('tap');
+    }
   });
 });

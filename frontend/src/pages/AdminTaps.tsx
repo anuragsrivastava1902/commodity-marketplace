@@ -16,9 +16,12 @@ type Result =
 
 function TapCard({ tap, locale }: { tap: AdminTap; locale: string }) {
   const { t, i18n } = useTranslation();
-  const when = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(
-    new Date(tap.createdAt),
-  );
+  const when = new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(new Date(tap.createdAt));
   const commodity = tap.commodity
     ? i18n.language === 'hi' && tap.commodity.nameHi
       ? tap.commodity.nameHi
@@ -27,16 +30,30 @@ function TapCard({ tap, locale }: { tap: AdminTap; locale: string }) {
 
   return (
     <li>
-      <Card>
-        <div className="flex flex-wrap items-center gap-2">
-          <Pill tone="green">{t(`adminTaps.type.${tap.type}`)}</Pill>
-          {commodity && <Pill>{commodity}</Pill>}
+      <Card className="p-3">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <Pill tone="green" className="px-2 py-0.5 text-xs">
+            {t(`adminTaps.type.${tap.type}`)}
+          </Pill>
+          {commodity && <Pill className="px-2 py-0.5 text-xs">{commodity}</Pill>}
+          <span className="ml-auto text-xs text-muted">{when}</span>
         </div>
-        <p className="mt-2 font-semibold break-words">{tap.business.name}</p>
-        <p className="mt-1 text-sm text-muted">
-          {tap.user.name} · {t('auth.countryCode')} {tap.user.phone}
-        </p>
-        <p className="text-sm text-muted">{when}</p>
+        <div className="mt-2 grid grid-cols-2 gap-3 text-sm leading-snug">
+          <div className="min-w-0">
+            <p className="text-xs text-muted">{t('adminTaps.whoTapped')}</p>
+            <p className="font-semibold break-words">{tap.user.name}</p>
+            <p className="text-xs text-muted">
+              {t('auth.countryCode')} {tap.user.phone}
+            </p>
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs text-muted">{t('adminTaps.whoseNumber')}</p>
+            <p className="font-semibold break-words">{tap.business.name}</p>
+            <p className="text-xs text-muted">
+              {t('auth.countryCode')} {tap.business.phone}
+            </p>
+          </div>
+        </div>
       </Card>
     </li>
   );

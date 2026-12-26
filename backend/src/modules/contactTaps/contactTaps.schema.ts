@@ -40,15 +40,6 @@ export const tapCreatedResponseSchema = successResponseSchema(
   }),
 );
 
-// Query of GET /contact-taps/count (the owner of the source only).
-export const tapCountQuerySchema = z.object({ type: typeSchema, id: sourceIdSchema });
-export type TapCountQuery = z.infer<typeof tapCountQuerySchema>;
-
-export const tapCountResponseSchema = successResponseSchema(
-  'ContactTapCountResponse',
-  z.object({ count: z.number().int().openapi({ example: 12 }) }),
-);
-
 const daySchema = z
   .string({ error: 'INVALID' })
   .refine(isRealDay, 'INVALID')
@@ -78,7 +69,13 @@ export const adminTapSchema = z
       .object({ name: z.string(), nameHi: z.string().nullable() })
       .nullable()
       .openapi({ description: 'The commodity. null for a seller page.' }),
-    business: z.object({ id: idSchema, name: z.string().openapi({ example: 'Shree Dairy' }) }),
+    business: z.object({
+      id: idSchema,
+      name: z.string().openapi({ example: 'Shree Dairy' }),
+      phone: z
+        .string()
+        .openapi({ example: '9876500000', description: 'The business phone that was tapped.' }),
+    }),
   })
   .openapi('AdminContactTap');
 

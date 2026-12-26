@@ -790,12 +790,6 @@
     "pageInfo_one": "Page {{page}} of {{pages}} · {{count}} message",
     "pageInfo_other": "Page {{page}} of {{pages}} · {{count}} messages"
   },
-  "taps": {
-    "note": "We count taps on phone numbers to improve the app.",
-    "count_one": "Phone tapped {{count}} time",
-    "count_other": "Phone tapped {{count}} times",
-    "countHelp": "Only the number is shown, not who tapped. A tap does not always mean a call was made."
-  },
   "adminTaps": {
     "title": "Phone taps",
     "filter": "Show",
@@ -810,6 +804,8 @@
     "listLabel": "Phone taps",
     "note": "A tap does not always mean a call was made.",
     "pageInfo_one": "Page {{page}} of {{pages}} · {{count}} tap",
-    "pageInfo_other": "Page {{page}} of {{pages}} · {{count}} taps"
+    "pageInfo_other": "Page {{page}} of {{pages}} · {{count}} taps",
+    "whoTapped": "Who tapped",
+    "whoseNumber": "Whose number was tapped"
   }
 }

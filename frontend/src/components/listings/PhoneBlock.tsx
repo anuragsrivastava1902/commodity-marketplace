@@ -25,7 +25,6 @@ export function PhoneBlock({ phone, source }: { phone: string | null; source: Ta
         >
           {t('marketplace.detail.call', { phone: shown })}
         </a>
-        <p className="mt-1 text-center text-xs text-muted">{t('taps.note')}</p>
       </div>
     );
   }

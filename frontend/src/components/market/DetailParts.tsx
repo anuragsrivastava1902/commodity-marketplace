@@ -143,7 +143,6 @@ export function ContactBar({
               <span className="text-sm">{shown}</span>
             </span>
           </a>
-          <p className="mt-1 text-center text-xs text-muted">{t('taps.note')}</p>
         </>
       ) : (
         <>

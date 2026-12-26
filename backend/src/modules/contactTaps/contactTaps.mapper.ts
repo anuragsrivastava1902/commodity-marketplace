@@ -24,6 +24,6 @@ export function toAdminTap(row: Row) {
     user: { id: row.user.id, name: row.user.name, phone: row.user.phone },
     sourceId: (row.listingId ?? row.requirementId ?? row.organisationId) as string,
     commodity: source ? { name: source.commodity.name, nameHi: source.commodity.nameHi } : null,
-    business: { id: business!.id, name: business!.name },
+    business: { id: business!.id, name: business!.name, phone: business!.phone },
   };
 }
