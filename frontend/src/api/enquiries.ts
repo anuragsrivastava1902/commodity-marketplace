@@ -92,6 +92,9 @@ export interface AttentionItem {
   // NEEDS_REPLY: sent to my business and still Pending. HAS_REPLY: a reply to my enquiry that I
   // have not opened yet.
   reason: 'NEEDS_REPLY' | 'HAS_REPLY';
+  // SUPPLY: about a supply listing (the buyer asked). REQUIREMENT: about a buyer requirement (the
+  // seller offers). The sentence on Home needs it: "wants" or "can supply".
+  sourceType: EnquirySourceType;
   // When it happened: sent (NEEDS_REPLY) or answered (HAS_REPLY).
   at: string;
   quantity: number;

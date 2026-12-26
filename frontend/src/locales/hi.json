@@ -27,15 +27,15 @@
     "activeMany": "आपकी {{count}} चालू पोस्ट हैं",
     "feedbackLink": "सुझाव भेजें",
     "enquiries": {
-      "title": "पूछताछ",
       "badge_one": "{{count}} पूछताछ को आपकी ज़रूरत है",
       "badge_other": "{{count}} पूछताछ को आपकी ज़रूरत है",
-      "needsReply": "{{name}} को {{quantity}} {{unit}} {{commodity}} चाहिए",
-      "hasReply": "{{name}} ने {{commodity}} के बारे में जवाब दिया",
+      "wants": "{{name}} को {{quantity}} {{unit}} {{commodity}} चाहिए",
+      "canSupply": "{{name}} {{quantity}} {{unit}} {{commodity}} दे सकते हैं",
+      "repliedToEnquiry": "{{name}} ने {{commodity}} की आपकी पूछताछ का जवाब दिया",
+      "repliedToOffer": "{{name}} ने {{commodity}} की आपकी पेशकश का जवाब दिया",
       "waitingBadge": "आपके जवाब का इंतज़ार",
       "newReplyBadge": "नया जवाब",
-      "seeAll": "सारी पूछताछ देखें",
-      "seeAllN": "सभी {{count}} देखें"
+      "more": "+{{count}} और"
     }
   },
   "errors": {

@@ -27,15 +27,15 @@
     "activeMany": "You have {{count}} active posts",
     "feedbackLink": "Send feedback",
     "enquiries": {
-      "title": "Enquiries",
       "badge_one": "{{count}} enquiry needs you",
       "badge_other": "{{count}} enquiries need you",
-      "needsReply": "{{name}} wants {{quantity}} {{unit}} {{commodity}}",
-      "hasReply": "{{name}} replied about {{commodity}}",
+      "wants": "{{name}} wants {{quantity}} {{unit}} {{commodity}}",
+      "canSupply": "{{name}} can supply {{quantity}} {{unit}} {{commodity}}",
+      "repliedToEnquiry": "{{name}} replied to your enquiry about {{commodity}}",
+      "repliedToOffer": "{{name}} replied to your offer of {{commodity}}",
       "waitingBadge": "Waiting for your reply",
       "newReplyBadge": "New reply",
-      "seeAll": "See all enquiries",
-      "seeAllN": "See all {{count}}"
+      "more": "+{{count}} more"
     }
   },
   "errors": {

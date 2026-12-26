@@ -140,6 +140,11 @@ export const attentionItemSchema = z
       description:
         'NEEDS_REPLY: an enquiry sent to my business that waits for my reply. HAS_REPLY: a reply to my enquiry that I have not opened yet.',
     }),
+    sourceType: z.enum(SOURCE_TYPES).openapi({
+      example: 'SUPPLY',
+      description:
+        'SUPPLY: about a supply listing (the buyer asked). REQUIREMENT: about a buyer requirement (the seller offers).',
+    }),
     at: z.string().datetime().openapi({
       description:
         'When it happened: when it was sent (NEEDS_REPLY) or when it was answered (HAS_REPLY).',

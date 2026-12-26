@@ -116,6 +116,7 @@ const ago = (seconds: number) => new Date(Date.now() - seconds * 1000).toISOStri
 const waitingItem = (id: string, extra: Partial<AttentionItem> = {}): AttentionItem => ({
   id,
   reason: 'NEEDS_REPLY',
+  sourceType: 'SUPPLY',
   at: ago(600),
   quantity: 20,
   commodity: { name: 'Milk', nameHi: 'दूध' },
@@ -168,62 +169,122 @@ describe('Home page (UI-S14)', () => {
     );
   });
 
-  it('shows the Enquiries card with what waits for me, a number badge and rows that open the enquiry', async () => {
-    fakeServer({
-      loggedIn: true,
-      business: true,
-      attention: attention(
-        [waitingItem('e1'), replyItem('e2', { otherName: 'Shree Dairy' })],
-        2,
-        1,
-        1,
-      ),
-    });
+  it('says "wants" when a buyer asked about my stock, with what is needed from me and how long ago', async () => {
+    fakeServer({ loggedIn: true, business: true, attention: attention([waitingItem('e1')]) });
     renderApp('/');
 
-    const card = await screen.findByRole('region', { name: 'Enquiries' });
-    const rows = within(card).getAllByRole('link', { name: /Milk|replied/ });
-    expect(within(card).getByRole('heading', { name: 'Enquiries' })).toBeInTheDocument();
-    expect(within(card).getByRole('img', { name: '2 enquiries need you' })).toHaveTextContent('2');
-    expect(within(card).getByText('Sita Devi wants 20 Litre Milk')).toBeInTheDocument();
-    expect(within(card).getByText('Waiting for your reply')).toBeInTheDocument();
-    expect(within(card).getByText('Shree Dairy replied about Milk')).toBeInTheDocument();
-    expect(within(card).getByText('New reply')).toBeInTheDocument();
-    expect(rows[0]).toHaveAttribute('href', '/enquiries/e1');
-    expect(rows[1]).toHaveAttribute('href', '/enquiries/e2');
+    const banner = await screen.findByRole('link', { name: /Sita Devi wants 20 Litre Milk/ });
+
+    expect(banner).toHaveAttribute('href', '/enquiries/e1');
+    expect(within(banner).getByText('Waiting for your reply · 10 minutes ago')).toBeInTheDocument();
+    expect(within(banner).getByRole('img', { name: '1 enquiry needs you' })).toHaveTextContent('1');
   });
 
-  it('uses the look of the guide: a soft amber card, a bell, a round amber badge, rows of at least 44 px', async () => {
+  it('says "can supply" (not "wants") when a seller answered my requirement', async () => {
     fakeServer({
       loggedIn: true,
       business: true,
-      attention: attention([waitingItem('e1')], 1, 1, 0),
+      attention: attention([
+        waitingItem('e1', {
+          sourceType: 'REQUIREMENT',
+          otherName: 'RajuRampal Dairy',
+          quantity: 23,
+          commodity: { name: 'Potato', nameHi: null },
+          unit: { name: 'Quintal', nameHi: null, symbol: 'q' },
+        }),
+      ]),
     });
     renderApp('/');
 
-    const card = await screen.findByRole('region', { name: 'Enquiries' });
-    expect(card).toHaveClass('bg-accent-soft');
-    expect(within(card).getByRole('heading')).toHaveClass('text-accent-ink');
-    const badge = within(card).getByRole('img', { name: '1 enquiry needs you' });
+    const banner = await screen.findByRole('link', {
+      name: /RajuRampal Dairy can supply 23 Quintal Potato/,
+    });
+
+    expect(banner.textContent).not.toMatch(/wants/);
+  });
+
+  it('says what the reply is about, for both directions', async () => {
+    fakeServer({
+      loggedIn: true,
+      business: true,
+      attention: attention([replyItem('e1', { sourceType: 'SUPPLY' })]),
+    });
+    const first = renderApp('/');
+    const banner = await screen.findByRole('link', {
+      name: /Shree Dairy replied to your enquiry about Milk/,
+    });
+    expect(within(banner).getByText(/New reply · 10 minutes ago/)).toBeInTheDocument();
+    first.unmount();
+
+    fakeServer({
+      loggedIn: true,
+      business: true,
+      attention: attention([replyItem('e2', { sourceType: 'REQUIREMENT' })]),
+    });
+    renderApp('/');
+    expect(
+      await screen.findByRole('link', { name: /Shree Dairy replied to your offer of Milk/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('is ONE slim banner about the newest thing, with the number and "+N more", not a list', async () => {
+    fakeServer({
+      loggedIn: true,
+      business: true,
+      attention: attention([waitingItem('e1'), waitingItem('e2'), replyItem('e3')], 5, 4, 1),
+    });
+    renderApp('/');
+
+    const banner = await screen.findByRole('link', { name: /Sita Devi wants 20 Litre Milk/ });
+
+    expect(within(banner).getByRole('img', { name: '5 enquiries need you' })).toHaveTextContent(
+      '5',
+    );
+    expect(within(banner).getByText(/\+4 more/)).toBeInTheDocument();
+    // Only the newest sentence is there. There is no heading, no inner list and no "See all" link.
+    expect(screen.getAllByText(/wants 20 Litre Milk/)).toHaveLength(1);
+    expect(screen.queryByText(/replied to your/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Enquiries' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/See all/)).not.toBeInTheDocument();
+    // It opens the list (Received tab), because there is more than one.
+    expect(banner).toHaveAttribute('href', '/enquiries?box=received');
+  });
+
+  it('opens the Sent tab when only replies are waiting and there are several', async () => {
+    fakeServer({
+      loggedIn: true,
+      business: false,
+      attention: attention([replyItem('e1'), replyItem('e2')], 2, 0, 2),
+    });
+    renderApp('/');
+
+    const banner = await screen.findByRole('link', { name: /replied to your/ });
+
+    expect(banner).toHaveAttribute('href', '/enquiries');
+    expect(within(banner).getByText(/\+1 more/)).toBeInTheDocument();
+  });
+
+  it('uses the look of the guide: soft amber, a bell, a round amber number, at least 64 px, no animation', async () => {
+    fakeServer({ loggedIn: true, business: true, attention: attention([waitingItem('e1')]) });
+    renderApp('/');
+
+    const banner = await screen.findByRole('link', { name: /wants 20 Litre Milk/ });
+
+    expect(banner).toHaveClass('bg-accent-soft', 'min-h-16');
+    const badge = within(banner).getByRole('img', { name: '1 enquiry needs you' });
     expect(badge).toHaveClass('bg-accent', 'rounded-full', 'text-ink');
-    expect(card.querySelector('svg')).not.toBeNull();
-    const row = within(card).getByRole('link', { name: /wants 20 Litre Milk/ });
-    expect(row).toHaveClass('min-h-14', 'bg-surface');
-    // No animation and no colour of its own.
-    expect(card.outerHTML).not.toMatch(/animate-|bg-\[#|text-\[#/);
+    expect(banner.querySelector('svg')).not.toBeNull();
+    expect(banner.outerHTML).not.toMatch(/animate-|bg-\[#|text-\[#/);
   });
 
-  it('never shows a phone number on the card', async () => {
-    fakeServer({
-      loggedIn: true,
-      business: true,
-      attention: attention([waitingItem('e1')], 1, 1, 0),
-    });
+  it('never shows a phone number on the banner', async () => {
+    fakeServer({ loggedIn: true, business: true, attention: attention([waitingItem('e1')]) });
     renderApp('/');
 
-    const card = await screen.findByRole('region', { name: 'Enquiries' });
-    expect(card.textContent).not.toMatch(/\d{10}/);
-    expect(card.querySelector('a[href^="tel:"]')).toBeNull();
+    const banner = await screen.findByRole('link', { name: /wants 20 Litre Milk/ });
+
+    expect(banner.textContent).not.toMatch(/\d{10}/);
+    expect(banner.querySelector('a[href^="tel:"]')).toBeNull();
   });
 
   it('is above the active row and under the two buttons', async () => {
@@ -231,78 +292,26 @@ describe('Home page (UI-S14)', () => {
       loggedIn: true,
       business: true,
       myListings: [listing('mine1', { status: 'ACTIVE' })],
-      attention: attention([waitingItem('e1')], 1, 1, 0),
+      attention: attention([waitingItem('e1')]),
     });
     renderApp('/');
 
-    const card = await screen.findByRole('region', { name: 'Enquiries' });
+    const banner = await screen.findByRole('link', { name: /wants 20 Litre Milk/ });
     const active = await screen.findByRole('link', { name: /Your active post|Milk · 10/ });
     const buttons = screen.getByRole('link', { name: /Sell stock/ });
-    expect(buttons.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(card.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(buttons.compareDocumentPosition(banner) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(banner.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('shows the time of each row', async () => {
+  it('shows "yesterday" for an old one', async () => {
     fakeServer({
       loggedIn: true,
       business: true,
-      attention: attention(
-        [waitingItem('e1', { at: ago(2 * 3600) }), replyItem('e2', { at: ago(30 * 3600) })],
-        2,
-        1,
-        1,
-      ),
+      attention: attention([waitingItem('e1', { at: ago(30 * 3600) })]),
     });
     renderApp('/');
 
-    const card = await screen.findByRole('region', { name: 'Enquiries' });
-    expect(within(card).getByText('2 hours ago')).toBeInTheDocument();
-    expect(within(card).getByText('yesterday')).toBeInTheDocument();
-  });
-
-  it('says "See all enquiries" for up to 3, and "See all N" when there are more', async () => {
-    fakeServer({
-      loggedIn: true,
-      business: true,
-      attention: attention([waitingItem('e1')], 1, 1, 0),
-    });
-    const first = renderApp('/');
-    expect(await screen.findByRole('link', { name: 'See all enquiries' })).toBeInTheDocument();
-    first.unmount();
-
-    fakeServer({
-      loggedIn: true,
-      business: true,
-      attention: attention([waitingItem('e1'), waitingItem('e2'), waitingItem('e3')], 7, 7, 0),
-    });
-    renderApp('/');
-    expect(await screen.findByRole('link', { name: 'See all 7' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: '7 enquiries need you' })).toHaveTextContent('7');
-  });
-
-  it('sends the foot link to the Received tab when something waits for my reply, else to Sent', async () => {
-    fakeServer({
-      loggedIn: true,
-      business: true,
-      attention: attention([waitingItem('e1')], 1, 1, 0),
-    });
-    const first = renderApp('/');
-    expect(await screen.findByRole('link', { name: 'See all enquiries' })).toHaveAttribute(
-      'href',
-      '/enquiries?box=received',
-    );
-    first.unmount();
-
-    fakeServer({
-      loggedIn: true,
-      business: false,
-      attention: attention([replyItem('e2')], 1, 0, 1),
-    });
-    renderApp('/');
-    expect(await screen.findByRole('link', { name: 'See all enquiries' })).toHaveAttribute(
-      'href',
-      '/enquiries',
-    );
+    expect(await screen.findByText('Waiting for your reply · yesterday')).toBeInTheDocument();
   });
 
   it('wraps a very long name instead of scrolling sideways', async () => {
@@ -310,48 +319,50 @@ describe('Home page (UI-S14)', () => {
     fakeServer({
       loggedIn: true,
       business: true,
-      attention: attention([waitingItem('e1', { otherName: long })], 1, 1, 0),
+      attention: attention([waitingItem('e1', { otherName: long })]),
     });
     renderApp('/');
 
-    const card = await screen.findByRole('region', { name: 'Enquiries' });
-    expect(within(card).getByText(new RegExp(long))).toHaveClass('break-words');
+    const banner = await screen.findByRole('link', { name: new RegExp(long) });
+
+    expect(within(banner).getByText(new RegExp(long))).toHaveClass('break-words');
   });
 
-  it('shows no card for 0, for a visitor, or when it cannot be loaded', async () => {
+  it('shows nothing for 0, for a visitor, or when it cannot be loaded', async () => {
     fakeServer({ loggedIn: true, business: true });
     const { unmount } = renderApp('/');
     await screen.findByRole('heading', { level: 1 });
-    expect(screen.queryByRole('region', { name: 'Enquiries' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /need you/ })).not.toBeInTheDocument();
     unmount();
 
     fakeServer({ loggedIn: true, business: true, failing: ['/enquiries/attention'] });
     const second = renderApp('/');
     await screen.findByRole('heading', { level: 1 });
-    expect(screen.queryByRole('region', { name: 'Enquiries' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /need you/ })).not.toBeInTheDocument();
     second.unmount();
 
-    const fake = fakeServer({ attention: attention([waitingItem('e1')], 1, 1, 0) });
+    const fake = fakeServer({ attention: attention([waitingItem('e1')]) });
     renderApp('/');
     await screen.findByRole('heading', { level: 1 });
-    expect(screen.queryByRole('region', { name: 'Enquiries' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /need you/ })).not.toBeInTheDocument();
     expect(fake.mock.calls.some(([u]) => String(u).includes('/enquiries/attention'))).toBe(false);
   });
 
-  it('is shown in Hindi', async () => {
+  it('is shown in Hindi, with the right direction in both sentences', async () => {
     await i18n.changeLanguage('hi');
     fakeServer({
       loggedIn: true,
       business: true,
-      attention: attention([waitingItem('e1'), replyItem('e2')], 2, 1, 1),
+      attention: attention([waitingItem('e1', { sourceType: 'REQUIREMENT' })]),
     });
-    renderApp('/');
+    const first = renderApp('/');
+    const banner = await screen.findByRole('link', { name: /20 लीटर दूध दे सकते हैं/ });
+    expect(within(banner).getByText(/आपके जवाब का इंतज़ार/)).toBeInTheDocument();
+    first.unmount();
 
-    const card = await screen.findByRole('region', { name: 'पूछताछ' });
-    expect(within(card).getByText('Sita Devi को 20 लीटर दूध चाहिए')).toBeInTheDocument();
-    expect(within(card).getByText('आपके जवाब का इंतज़ार')).toBeInTheDocument();
-    expect(within(card).getByText('नया जवाब')).toBeInTheDocument();
-    expect(within(card).getByRole('link', { name: 'सारी पूछताछ देखें' })).toBeInTheDocument();
+    fakeServer({ loggedIn: true, business: true, attention: attention([waitingItem('e1')]) });
+    renderApp('/');
+    expect(await screen.findByRole('link', { name: /20 लीटर दूध चाहिए/ })).toBeInTheDocument();
     await i18n.changeLanguage('en');
   });
 

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { ActivityStrip } from '../components/home/ActivityStrip';
 import { Categories } from '../components/home/Categories';
-import { EnquiriesCard } from '../components/home/EnquiriesCard';
+import { EnquiriesBanner } from '../components/home/EnquiriesBanner';
 import { LatestDeals } from '../components/home/LatestDeals';
 import { usePlaceLine } from '../components/form/FormParts';
 import { ButtonLink } from '../components/ui/ButtonLink';
@@ -63,7 +63,7 @@ export function Home() {
         </ButtonLink>
       </div>
 
-      {loggedIn && <EnquiriesCard />}
+      {loggedIn && <EnquiriesBanner />}
       {loggedIn && <ActivityStrip />}
       <Categories />
       <LatestDeals />

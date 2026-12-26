@@ -55,6 +55,7 @@ describe('GET /enquiries/attention', () => {
     expect(mine.body.data.items).toHaveLength(1);
     expect(mine.body.data.items[0]).toMatchObject({
       reason: 'NEEDS_REPLY',
+      sourceType: 'SUPPLY',
       quantity: 20,
       commodity: { name: 'Milk' },
       unit: { symbol: 'L' },
@@ -65,6 +66,41 @@ describe('GET /enquiries/attention', () => {
     for (const who of [buyer, stranger, asker]) {
       expect((await attention(who.auth)).body.data.total).toBe(0);
     }
+  });
+
+  it('says what the enquiry is about: SUPPLY (a buyer asked) or REQUIREMENT (a seller offers), for both reasons', async () => {
+    const { seller, buyer, listing, requirement } = await setup();
+    // A seller offers on the buyer's requirement: the buyer must reply.
+    const offerId = (await ask(seller.auth, requirement.id, 'REQUIREMENT', 23)).body.data.enquiry
+      .id;
+    // A buyer asks on the seller's listing: the seller must reply.
+    const askId = (await ask(buyer.auth, listing.id)).body.data.enquiry.id;
+
+    const forBuyer = (await attention(buyer.auth)).body.data.items;
+    const forSeller = (await attention(seller.auth)).body.data.items;
+
+    expect(forBuyer).toHaveLength(1);
+    expect(forBuyer[0]).toMatchObject({
+      id: offerId,
+      reason: 'NEEDS_REPLY',
+      sourceType: 'REQUIREMENT',
+      quantity: 23,
+      otherName: 'Shree Dairy',
+    });
+    expect(forSeller).toHaveLength(1);
+    expect(forSeller[0]).toMatchObject({ id: askId, reason: 'NEEDS_REPLY', sourceType: 'SUPPLY' });
+
+    // The replies come back with the same kind.
+    await respond(buyer.auth, offerId);
+    await respond(seller.auth, askId);
+    const sellerBack = (await attention(seller.auth)).body.data.items;
+    const buyerBack = (await attention(buyer.auth)).body.data.items;
+    expect(sellerBack[0]).toMatchObject({
+      id: offerId,
+      reason: 'HAS_REPLY',
+      sourceType: 'REQUIREMENT',
+    });
+    expect(buyerBack[0]).toMatchObject({ id: askId, reason: 'HAS_REPLY', sourceType: 'SUPPLY' });
   });
 
   it('uses the person name when the sender has no business', async () => {
@@ -235,7 +271,7 @@ describe('GET /enquiries/attention', () => {
     expect(text).not.toContain(buyer.user.phone);
     expect(text).not.toContain('secret words here');
     expect(Object.keys(JSON.parse(text).data.items[0]).sort()).toEqual(
-      ['at', 'commodity', 'id', 'otherName', 'quantity', 'reason', 'unit'].sort(),
+      ['at', 'commodity', 'id', 'otherName', 'quantity', 'reason', 'sourceType', 'unit'].sort(),
     );
   });
 

@@ -71,6 +71,9 @@ export function toAttentionItem(row: EnquiryRow, reason: 'NEEDS_REPLY' | 'HAS_RE
   return {
     id: row.id,
     reason,
+    // SUPPLY: it is about a supply listing (the buyer asked). REQUIREMENT: it is about a buyer
+    // requirement (the seller offers). The Home text needs it: "wants" or "can supply".
+    sourceType: row.sourceType,
     at: reason === 'NEEDS_REPLY' ? row.createdAt : (row.respondedAt ?? row.updatedAt),
     quantity: row.quantity.toNumber(),
     commodity: { name: snap.commodity.name, nameHi: snap.commodity.nameHi },
