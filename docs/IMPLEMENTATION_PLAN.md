@@ -79,6 +79,7 @@ Commodity-marketplace-project/
 │   │   │   ├── offers/        (Phase 3)
 │   │   │   ├── orders/        (Phase 3)
 │   │   │   ├── payments/      (Phase 4)
+│   │   │   ├── push/          (Phase 3B)
 │   │   │   └── notifications/ (Phase 4)
 │   │   ├── app.ts         ← builds the Express app
 │   │   └── server.ts      ← starts the server
@@ -124,6 +125,7 @@ A module should only talk to another module through that module's **service**, n
 | `Order`, `OrderItem`     | A confirmed trade (Phase 3)                                            |
 | `Transaction`, `Payment` | Record of money and delivery (Phase 3–4)                               |
 | `Notification`           | Messages to users (Phase 4)                                            |
+| `PushSubscription`       | A device that gets browser push alerts (Phase 3B)                      |
 
 ### 5.2 How we avoid milk-only design
 
@@ -333,7 +335,7 @@ Each step has: **what we do** and **how we know it is done**.
 7. **Duplicates:** (a) the button is off while sending; (b) the server allows **only one Pending enquiry** from the same person on the same source. A second one is refused with a clear message "you already sent an enquiry, it is waiting" (it does not create a copy). (c) After it is **Responded or Closed**, the person **may send a new one** (a genuine repeat). (d) Two clicks at the same moment are safe: the rule is enforced by the database, not only by the code.
 8. **Status and response (simple, no chat):** `PENDING` → the receiver writes **one reply** (at most 500 letters) → `RESPONDED`. Either side can **Close** an enquiry. A closed one cannot be changed. The reply is the only message back; no thread.
 9. ★ **Phone numbers:** the receiver sees the **sender's phone** (the business phone when there is a business, like on listings) in the enquiry (that is the point: to call back), and the form says so before sending. The sender sees the receiver's phone as today (logged in only). Nobody else sees an enquiry: the API gives **404** (not 403) for someone else's enquiry, so its existence is not leaked.
-10. **No alerts yet.** There is no SMS, email or push. So a receiver finds enquiries only inside the app. To avoid missed ones: an **Enquiries banner on the Home page** (S8 and S9, decision 14 below), so nobody has to open My account to find out. SMS or WhatsApp alerts come later only if the beta shows they are needed (Phase 4 notifications).
+10. **No alerts yet.** There is no SMS, email or push. So a receiver finds enquiries only inside the app. To avoid missed ones: an **Enquiries banner on the Home page** (S8 and S9, decision 14 below), so nobody has to open My account to find out. A free **browser push alert** comes in **Phase 3B**. SMS or WhatsApp alerts come later only if the beta shows they are needed (Phase 4).
 11. **Where the button is:** on the **detail pages** (listing and requirement) next to the Call bar. **Not on the cards**: a card is one tap target for the detail page, and a second button on a 360 px phone is crowded and easy to mis-tap. (The PM document asked for cards too; we keep the card as one link.)
 12. **Limits:** at most 20 enquiries per person per day and 10 per hour (against spam); every list is in pages.
 13. **Work rules as always:** English and Hindi texts, Swagger and Postman, tests with the code. It adds a **database migration**, so before merging to `main`: take a backup of Neon, then run `npm run db:deploy` on Neon (see `docs/deployment/`).
@@ -369,6 +371,54 @@ Each step has: **what we do** and **how we know it is done**.
 
 **Open points for later (not in 3A):** several people in one business (staff) reading the same Received tab (waits for the staff step before Phase 3); blocking or reporting a sender; SMS or WhatsApp alerts; a thread of messages.
 
+### Phase 3B — Browser push alerts — To Do (planned, not started)
+
+> Comes after Phase 3A and **before** Phase 3. The product manager's PRD "Browser Push Notifications" was reviewed. It was first planned in **Phase 4** (the line "Notifications (in-app first; SMS/WhatsApp later only if justified)"). It is moved here because Phase 3A made the gap real: a business only finds a new enquiry when it opens the website. Phase 3 is **not changed**. In Phase 4 only the in-app list (if ever needed) and SMS or WhatsApp (only if justified) stay.
+
+**Goal:** a free alert on the phone (even when Chrome is closed) when **(a) my business gets a new enquiry** and **(b) my enquiry gets a reply**, that opens the right page when tapped. No app to download, no paid service.
+
+**How:** the standard **Web Push** of the browser with free **VAPID keys**. The website installs a very small **service worker** (`sw.js`) when the person turns alerts on. The API saves the device address in a table `push_subscriptions` and sends the alert with the `web-push` library (free, no third party sees our data except the browser's own push service, which carries the encrypted message).
+
+**What the owner decided (answers of 26 Dec 2026):**
+
+1. **Only two events in v1:** a new enquiry (to the business that owns the stock or requirement) and a new reply (to the person who sent the enquiry). Nothing else. A bad or too frequent alert makes people press **Block** once, and the browser then never asks again.
+2. **No admin broadcast in v1** (the PRD's "send to all subscribed users"). The sending code is written so that it can be added later, after the beta shows a need.
+3. **The "Turn on alerts" banner is on the Home page, but slim** (one row, about 56 px high, not a card). Plus an **On/Off switch in My account** at any time.
+4. **The alert text has the full information** (the person or business, the commodity and the amount), the same sentences as the Home banner, in Hindi or English.
+
+**The PRD, point by point:**
+
+| PRD says                                                                    | Decision                                                                                                                                                                                                                                                                                                                                                                      |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web Push with VAPID keys, no paid service, no app                           | **Kept.** It fits our users (budget Android phones, Chrome, little storage).                                                                                                                                                                                                                                                                                                  |
+| A friendly banner first, the browser prompt only after a tap                | **Kept**, as a slim Home row (decision 3). "Not now" hides it for **7 days**. It is not shown when the browser cannot do push, when the person already said yes, or when the browser has **blocked** us (nothing can be asked then; the My account switch explains how to unblock).                                                                                           |
+| A Notifications On/Off switch in My account                                 | **Kept.** It is **per device**: On means "this phone or computer gets alerts"; Off removes this device. A small link **"Send me a test alert"** next to it proves that it works (3 per hour).                                                                                                                                                                                 |
+| Table `push_subscriptions` linked to the user                               | **Kept**, with one safety addition for **shared phones** (very common in villages): the device is linked to the person who turned alerts on, and it is **removed when that person logs out**. The next person on that phone does not get the first person's alerts. A device that is turned on by another account moves to that account. A person may have at most 5 devices. |
+| Send to one user or to all subscribed users, from the admin panel           | **One user only, from the server code** (new enquiry, new reply). No admin form and no broadcast now (decision 2).                                                                                                                                                                                                                                                            |
+| Title, message, link, **optional image**                                    | **Title, message and link.** **No image**: our design has no pictures (UI guide), it costs mobile data and one more thing to break.                                                                                                                                                                                                                                           |
+| A service worker `sw.js` that works in the background, a tap opens the page | **Kept.** The worker only shows the alert and opens the link (the same website address only). It keeps **no cache** and does not touch any request, so it cannot break the website. It is installed only when alerts are turned on.                                                                                                                                           |
+| A dead device (404 or 410) is cleaned up automatically                      | **Kept.** The subscription is **deleted** (not just marked), so no old addresses stay in the database.                                                                                                                                                                                                                                                                        |
+| HTTPS only; iPhone needs the Home Screen                                    | **Kept as a limit.** v1 is for **Android Chrome and desktop browsers**. An iPhone is not offered the banner (Safari without Home Screen cannot do push). iPhone support needs a web app manifest and install help; it is a later step if iPhone users appear.                                                                                                                 |
+| (not in the PRD) language                                                   | The server does not know the chosen language, so the device saves `en` or `hi` (sent when alerts are turned on, and again when the language is changed).                                                                                                                                                                                                                      |
+| (not in the PRD) a failed push must not hurt                                | The alert is sent **after** the enquiry or reply is saved, in the background, with a short timeout. If it fails, the enquiry still works and nothing is shown to the person. The answer of the API never waits for the push service.                                                                                                                                          |
+| (not in the PRD) keys                                                       | The VAPID **private key** is a secret: it lives only in the Render settings (like `JWT_SECRET`), never in Git or in chat. With no keys set, push is simply **off** (local work and tests need nothing).                                                                                                                                                                       |
+
+**Honest limits (written so nobody expects a promise):** push is a **help, not a guarantee**. Some Android phones (battery savers on Xiaomi, Oppo, Vivo and others) delay or kill background work; a person who never opens Chrome or taps **Block** gets nothing; a phone with no Google services gets nothing. So the Home banner and the phone call stay as they are. Push can only be tested on **HTTPS** (the live website, or `localhost` on a computer), not on the local Wi-Fi address of `dev:lan`.
+
+**Stories (written in `stories/P3B-push-alerts.md`):**
+
+| Story | What                                                                                                                                                                             | Status |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 3B-S1 | The data and the API: `push_subscriptions` (one migration), the optional VAPID settings, `GET /push/config`, subscribe, unsubscribe and test, the sender with cleanup and limits | To Do  |
+| 3B-S2 | The two events: a new enquiry and a new reply send an alert (the text in Hindi and English, the four sentences of Home), in the background, a failure never breaks anything      | To Do  |
+| 3B-S3 | The website: `sw.js`, turning alerts on and off in the browser, removing the device at logout, the language, what the browser supports                                           | To Do  |
+| 3B-S4 | The screens: the slim banner on Home, the My account switch with the test link and the blocked help                                                                              | To Do  |
+| 3B-S5 | Wrap-up: a click-by-click guide to make the keys and set them in Render, the migration on Neon, a real test on an Android phone with Chrome closed, the plan status              | To Do  |
+
+**Done when:** a person turns alerts on from the Home banner or My account, an enquiry sent to their business makes their phone show "City Sweets wants 20 Litre Milk" with Chrome closed, tapping it opens that enquiry, a reply makes the sender's phone show the reply alert, turning alerts off or logging out stops them on that device, a dead device is removed by itself, a push failure never breaks an enquiry, and the tests pass.
+
+**Open points for later (not in 3B):** an admin message to all users; alerts for new matching stock or requirements; iPhone support (manifest and Home Screen help); a list of past alerts inside the app.
+
 ### Phase 3 — Trading workflow
 
 > Planning note: the enquiry feature of this phase must work for **both** supply listings and buyer requirements (Steps 2.5 and 2.6), as one module.
@@ -384,7 +434,7 @@ Each step has: **what we do** and **how we know it is done**.
 ### Phase 4 — Trust and payment tracking
 
 - Record payments made _outside_ the app (amount, date, method, reference). Partial payments allowed.
-- Notifications (in-app first; SMS/WhatsApp later only if justified).
+- Notifications: **browser push moved to Phase 3B**. Here only an in-app list of alerts (if it is ever needed) and SMS or WhatsApp (only if justified, they cost money).
 - Business verification (admin marks an organisation verified).
 - Ratings for buyers and sellers; dispute records.
 
@@ -438,6 +488,7 @@ Git: `main` is always working. Work on short branches like `feature/listings-cre
 | 1     | Core platform            | 2–3 weeks                                        |
 | 2     | Marketplace improvements | 1 week                                           |
 | 3A    | Unified enquiries        | 1–2 weeks                                        |
+| 3B    | Browser push alerts      | 1 week                                           |
 | 3     | Trading workflow         | 2–3 weeks                                        |
 | 4     | Trust and payments       | 2 weeks                                          |
 
