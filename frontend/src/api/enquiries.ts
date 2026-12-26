@@ -19,7 +19,8 @@ export interface Enquiry {
   listingId: string | null;
   requirementId: string | null;
   status: EnquiryStatus;
-  quantity: number;
+  // null when the person did not say how much.
+  quantity: number | null;
   message: string | null;
   response: string | null;
   respondedAt: string | null;
@@ -46,7 +47,13 @@ export interface EnquiriesPage {
 }
 
 export async function createEnquiry(
-  input: { sourceType: EnquirySourceType; sourceId: string; quantity: number; message?: string },
+  input: {
+    sourceType: EnquirySourceType;
+    sourceId: string;
+    // Optional: the person may just ask, or offer without an amount.
+    quantity?: number;
+    message?: string;
+  },
   signal?: AbortSignal,
 ) {
   const data = await api.post<{ enquiry: Enquiry }>('/enquiries', input, signal);
@@ -98,7 +105,8 @@ export interface AttentionItem {
   sourceType: EnquirySourceType;
   // When it happened: sent (NEEDS_REPLY) or answered (HAS_REPLY).
   at: string;
-  quantity: number;
+  // null when the person did not say how much.
+  quantity: number | null;
   commodity: { name: string; nameHi: string | null };
   unit: { name: string; nameHi: string | null; symbol: string };
   otherName: string;

@@ -40,10 +40,10 @@ export const createEnquiryBodySchema = z
     sourceId: z
       .uuid({ error: (issue) => (issue.input === undefined ? 'REQUIRED' : 'INVALID') })
       .openapi({ description: 'The id of the listing or the requirement.' }),
-    quantity: quantitySchema.openapi({
+    quantity: quantitySchema.optional().openapi({
       example: 50,
       description:
-        'How much, in the unit of the commodity (more than 0, at most 3 decimals). On a supply listing it cannot be more than the quantity available now.',
+        'Optional. How much, in the unit of the commodity (more than 0, at most 3 decimals). When it is given on a supply listing, it cannot be more than the quantity available now. Leave it out to just ask ("is it available?") or to offer without an amount.',
     }),
     message: textSchema(false).optional().openapi({
       example: 'Can you deliver on Monday?',
@@ -97,7 +97,10 @@ export const enquirySchema = z
     listingId: idSchema.nullable(),
     requirementId: idSchema.nullable(),
     status: z.enum(ENQUIRY_STATUSES).openapi({ example: 'PENDING' }),
-    quantity: z.number().openapi({ example: 50 }),
+    quantity: z.number().nullable().openapi({
+      example: 50,
+      description: 'null when the person did not say how much.',
+    }),
     message: z.string().nullable(),
     response: z.string().nullable(),
     respondedAt: z.string().datetime().nullable(),
@@ -157,7 +160,7 @@ export const attentionItemSchema = z
       description:
         'When it happened: when it was sent (NEEDS_REPLY) or when it was answered (HAS_REPLY).',
     }),
-    quantity: z.number().openapi({ example: 20 }),
+    quantity: z.number().nullable().openapi({ example: 20, description: 'null when not said.' }),
     commodity: z.object({ name: z.string(), nameHi: z.string().nullable() }),
     unit: z.object({ name: z.string(), nameHi: z.string().nullable(), symbol: z.string() }),
     otherName: z.string().openapi({

@@ -88,7 +88,7 @@ describe('The enquiry page: header and layout', () => {
 });
 
 describe('The enquiry page: the summary card', () => {
-  it('shows the icon, the name, the status badge, the amount, the labelled price and the place', async () => {
+  it('shows the icon, the name, the status badge, whose post it is, the labelled price and the place (no amount)', async () => {
     fakeServer({ enquiry: makeEnquiry('e1') });
     renderApp('/enquiries/e1');
 
@@ -96,20 +96,22 @@ describe('The enquiry page: the summary card', () => {
     const card = title.closest('div')!.parentElement as HTMLElement;
 
     expect(within(card).getByText('Waiting')).toBeInTheDocument();
-    expect(within(card).getByText('20 Litre')).toBeInTheDocument();
+    expect(within(card).getByText('Your stock')).toBeInTheDocument();
     expect(within(card).getByText('Listed price ₹52.5 / Litre')).toBeInTheDocument();
     expect(within(card).getByText('Amhata, Rudauli, Ayodhya')).toBeInTheDocument();
     expect(card.querySelector('svg')).not.toBeNull();
+    // The amount is NOT here: it belongs to the first message (it is what was asked or offered).
+    expect(card.textContent).not.toMatch(/20 Litre/);
     // The old confusing words are gone.
-    expect(document.body.textContent).not.toMatch(/Price then|Sent by|Sent on/);
+    expect(document.body.textContent).not.toMatch(/Price then|Sent by|Sent on|Offer on their/);
   });
 
-  it('says the right kind in all four directions', async () => {
+  it('says whose post it is, in all four directions', async () => {
     const cases: Array<[Partial<Enquiry>, string]> = [
-      [{ myRole: 'RECEIVER', sourceType: 'SUPPLY' }, 'Enquiry about your stock'],
-      [{ myRole: 'RECEIVER', sourceType: 'REQUIREMENT' }, 'Offer on your requirement'],
-      [{ myRole: 'SENDER', sourceType: 'SUPPLY' }, 'Your enquiry about their stock'],
-      [{ myRole: 'SENDER', sourceType: 'REQUIREMENT' }, 'Your offer on their requirement'],
+      [{ myRole: 'RECEIVER', sourceType: 'SUPPLY' }, 'Your stock'],
+      [{ myRole: 'RECEIVER', sourceType: 'REQUIREMENT' }, 'Your requirement'],
+      [{ myRole: 'SENDER', sourceType: 'SUPPLY' }, "Shree Dairy's stock"],
+      [{ myRole: 'SENDER', sourceType: 'REQUIREMENT' }, "Shree Dairy's requirement"],
     ];
     for (const [over, words] of cases) {
       fakeServer({ enquiry: makeEnquiry('e1', over) });
@@ -171,26 +173,67 @@ describe('The enquiry page: the summary card', () => {
 });
 
 describe('The enquiry page: the other side and the message in one card', () => {
-  it('shows the business in bold, the person and the phone in one line, a Call link and the message with its time', async () => {
+  it('shows the business in bold, the person and the phone in one line, and a Call link, in the header of the chat', async () => {
     fakeServer({ enquiry: makeEnquiry('e1') });
     renderApp('/enquiries/e1');
 
-    const name = await screen.findByText('City Sweets');
-    const card = name.closest('div[class*="rounded-card"]') as HTMLElement;
+    const name = await screen.findByText('City Sweets', { selector: 'p.text-lg' });
+    const header = name.closest('div[class*="rounded-card"]') as HTMLElement;
 
     expect(name).toHaveClass('font-bold');
-    expect(within(card).getByText('Sita Devi · +91 9123456789')).toBeInTheDocument();
-    expect(within(card).getByRole('link', { name: 'Call' })).toHaveAttribute(
+    expect(within(header).getByText('Sita Devi · +91 9123456789')).toBeInTheDocument();
+    expect(within(header).getByRole('link', { name: 'Call' })).toHaveAttribute(
       'href',
       'tel:+919123456789',
     );
-    const bubble = within(card).getByText('Can you deliver on Monday?')
-      .parentElement as HTMLElement;
-    expect(bubble).toHaveClass('bg-page');
-    expect(within(bubble).getByText(/26 Dec/)).toHaveClass('text-right');
-    // The message is in the same card as the other side (one card, not two boxes).
-    expect(screen.queryAllByText('Message')).toHaveLength(0);
   });
+
+  it('puts the enquiry on the LEFT for the receiver, with the name, what was said, the message and the time', async () => {
+    fakeServer({ enquiry: makeEnquiry('e1') });
+    renderApp('/enquiries/e1');
+
+    const lead = await screen.findByText('City Sweets wants 20 Litre');
+    const bubble = lead.parentElement as HTMLElement;
+
+    expect(bubble).toHaveAttribute('data-side', 'left');
+    expect(bubble).toHaveClass('mr-auto', 'bg-page');
+    expect(within(bubble).getByText('City Sweets')).toBeInTheDocument();
+    expect(within(bubble).getByText('Can you deliver on Monday?')).toBeInTheDocument();
+    expect(within(bubble).getByText(/26 Dec/)).toHaveClass('text-right');
+  });
+
+  it('puts MY enquiry on the RIGHT, marked "You", for the sender', async () => {
+    fakeServer({ enquiry: asSender() });
+    renderApp('/enquiries/e1');
+
+    const lead = await screen.findByText('You asked about 20 Litre');
+    const bubble = lead.parentElement as HTMLElement;
+
+    expect(bubble).toHaveAttribute('data-side', 'right');
+    expect(bubble).toHaveClass('ml-auto', 'bg-primary-100');
+    expect(within(bubble).getByText('You')).toBeInTheDocument();
+    expect(within(bubble).getByText('Can you deliver on Monday?')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['SENDER', 'SUPPLY', 'You asked about 20 Litre', 'You asked about this stock'],
+    ['SENDER', 'REQUIREMENT', 'You can supply 20 Litre', 'You can supply this'],
+    ['RECEIVER', 'SUPPLY', 'City Sweets wants 20 Litre', 'City Sweets asked about your stock'],
+    ['RECEIVER', 'REQUIREMENT', 'City Sweets can supply 20 Litre', 'City Sweets can supply this'],
+  ] as const)(
+    'says the right thing as %s on a %s enquiry, with and without an amount',
+    async (role, source, withAmount, noAmount) => {
+      const base = { myRole: role, sourceType: source };
+      fakeServer({ enquiry: makeEnquiry('e1', base) });
+      const first = renderApp('/enquiries/e1');
+      expect(await screen.findByText(withAmount)).toBeInTheDocument();
+      first.unmount();
+
+      fakeServer({ enquiry: makeEnquiry('e1', { ...base, quantity: null }) });
+      renderApp('/enquiries/e1');
+      expect(await screen.findByText(noAmount)).toBeInTheDocument();
+    },
+  );
 
   it('shows only the person (and the phone) when the sender has no business', async () => {
     fakeServer({
@@ -200,7 +243,7 @@ describe('The enquiry page: the other side and the message in one card', () => {
     });
     renderApp('/enquiries/e1');
 
-    expect(await screen.findByText('Sita Devi')).toBeInTheDocument();
+    expect(await screen.findByText('Sita Devi wants 20 Litre')).toBeInTheDocument();
     expect(screen.getByText('+91 9123456789')).toBeInTheDocument();
     expect(screen.queryByText(/Sita Devi ·/)).not.toBeInTheDocument();
   });
@@ -215,14 +258,18 @@ describe('The enquiry page: the other side and the message in one card', () => {
     expect(screen.queryByLabelText('Your reply')).not.toBeInTheDocument();
   });
 
-  it('shows just the time when there is no message', async () => {
+  it('shows only the first line and the time when there is no message', async () => {
     fakeServer({ enquiry: makeEnquiry('e1', { message: null }) });
     renderApp('/enquiries/e1');
 
-    expect(await screen.findByText(/^Sent 26 Dec/)).toBeInTheDocument();
+    const bubble = (await screen.findByText('City Sweets wants 20 Litre'))
+      .parentElement as HTMLElement;
+
+    expect(bubble.querySelectorAll('p')).toHaveLength(3);
+    expect(within(bubble).getByText(/26 Dec/)).toBeInTheDocument();
   });
 
-  it('shows the reply of the other side in a second card, named for each side', async () => {
+  it('puts MY reply on the right (the receiver) and THEIR reply on the left (the sender), and suggests a call', async () => {
     const replied = {
       status: 'RESPONDED' as const,
       response: 'Yes, Monday.',
@@ -230,15 +277,32 @@ describe('The enquiry page: the other side and the message in one card', () => {
     };
     fakeServer({ enquiry: makeEnquiry('e1', replied) });
     const first = renderApp('/enquiries/e1');
-    expect(await screen.findByText('Yes, Monday.')).toBeInTheDocument();
-    expect(screen.getByText('Your reply')).toBeInTheDocument();
+    const mine = (await screen.findByText('Yes, Monday.')).parentElement as HTMLElement;
+    expect(mine).toHaveAttribute('data-side', 'right');
+    expect(within(mine).getByText('You')).toBeInTheDocument();
+    expect(screen.getByText('To talk more, please call.')).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Quick replies' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Send reply' })).not.toBeInTheDocument();
     first.unmount();
 
     fakeServer({ enquiry: asSender(replied) });
     renderApp('/enquiries/e1');
-    expect(await screen.findByText('Their reply')).toBeInTheDocument();
+    const theirs = (await screen.findByText('Yes, Monday.')).parentElement as HTMLElement;
+    expect(theirs).toHaveAttribute('data-side', 'left');
+    expect(within(theirs).getByText('Shree Dairy')).toBeInTheDocument();
+  });
+
+  it('suggests a call to a sender who waits, and not to the receiver who has the reply form', async () => {
+    fakeServer({ enquiry: asSender() });
+    const first = renderApp('/enquiries/e1');
+    expect(await screen.findByText('Waiting for a reply. You can also call.')).toBeInTheDocument();
+    first.unmount();
+
+    fakeServer({ enquiry: makeEnquiry('e1') });
+    renderApp('/enquiries/e1');
+    await screen.findByLabelText('Your reply');
+    expect(screen.queryByText('Waiting for a reply. You can also call.')).not.toBeInTheDocument();
+    expect(screen.queryByText('To talk more, please call.')).not.toBeInTheDocument();
   });
 });
 
@@ -450,17 +514,13 @@ describe('The enquiry page: Close, the note and the states', () => {
     expect(screen.queryByLabelText('Your reply')).not.toBeInTheDocument();
   });
 
-  it('puts the "not an order" line last, small, with the (i) icon', async () => {
+  it('has no "not an order" line on this page (it is on the form where the enquiry is sent)', async () => {
     fakeServer({ enquiry: makeEnquiry('e1') });
     renderApp('/enquiries/e1');
 
-    const line = (await screen.findByText(/An enquiry is not an order/))
-      .parentElement as HTMLElement;
-    const main = screen.getByRole('main');
+    await screen.findByRole('heading', { name: 'Milk', level: 1 });
 
-    expect(line).toHaveClass('text-sm', 'text-muted');
-    expect(line.querySelector('svg')).not.toBeNull();
-    expect(main.lastElementChild).toBe(line);
+    expect(screen.queryByText(/An enquiry is not an order/)).not.toBeInTheDocument();
   });
 
   it('says it was not found for an enquiry of other people (404)', async () => {
@@ -477,9 +537,9 @@ describe('The enquiry page: Close, the note and the states', () => {
     renderApp('/enquiries/e1');
 
     expect(await screen.findByRole('heading', { name: 'दूध', level: 1 })).toBeInTheDocument();
-    expect(screen.getByText('20 लीटर')).toBeInTheDocument();
+    expect(screen.getByText('City Sweets को 20 लीटर चाहिए')).toBeInTheDocument();
     expect(screen.getByText('लगा हुआ भाव ₹52.5 / लीटर')).toBeInTheDocument();
-    expect(screen.getByText('आपके माल के बारे में पूछताछ')).toBeInTheDocument();
+    expect(screen.getByText('आपका माल')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'आज उपलब्ध है' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'कॉल' })).toBeInTheDocument();
     expect(screen.getByPlaceholderText('अपना जवाब लिखें...')).toBeInTheDocument();

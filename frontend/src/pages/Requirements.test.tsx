@@ -689,7 +689,9 @@ describe('the public requirement page (P2.6-S1)', () => {
     await user.click(screen.getByRole('button', { name: 'I can supply' }));
 
     const dialog = screen.getByRole('dialog', { name: 'Enquire about Milk' });
-    expect(within(dialog).getByText('How much you can supply.')).toBeInTheDocument();
+    expect(
+      within(dialog).getByText('How much you can supply. You can leave it empty.'),
+    ).toBeInTheDocument();
   });
 
   it('gives a visitor no "I can supply" button', async () => {

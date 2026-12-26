@@ -91,6 +91,16 @@ describe('My enquiries page', () => {
     expect(screen.getByText(/An enquiry is not an order/)).toBeInTheDocument();
   });
 
+  it('shows only the commodity on a card when no amount was said', async () => {
+    fakeServer({ sent: [{ ...sentOne, quantity: null }] });
+    renderApp('/enquiries');
+
+    const card = within(await screen.findByRole('list', { name: 'Sent' })).getByRole('link');
+
+    expect(within(card).getByText('Milk')).toBeInTheDocument();
+    expect(card.textContent).not.toMatch(/null|Litre/);
+  });
+
   it('shows the Received tab with the sender business first, and keeps the tab in the address', async () => {
     const { asked } = fakeServer({
       sent: [sentOne],

@@ -32,19 +32,30 @@ type Result =
   | { key: string; status: 'ok'; enquiry: Enquiry }
   | { key: string; status: 'error'; error: unknown };
 
-// A message in a soft grey bubble, with the time at the bottom right.
+// A message in a bubble, like in WhatsApp: mine on the RIGHT (soft green), theirs on the LEFT (grey).
+// A small name on top says who wrote it ("You" or the name). `lead` is a bold first line.
 function Bubble({
+  side,
+  who,
+  lead,
   text,
   time,
-  tone = 'grey',
 }: {
-  text: string;
+  side: 'left' | 'right';
+  who: string;
+  lead?: string;
+  text?: string | null;
   time: string;
-  tone?: 'grey' | 'green';
 }) {
+  const mine = side === 'right';
   return (
-    <div className={`rounded-lg p-3 ${tone === 'green' ? 'bg-primary-50' : 'bg-page'}`}>
-      <p className="break-words whitespace-pre-line">{text}</p>
+    <div
+      data-side={side}
+      className={`max-w-[85%] rounded-lg p-3 ${mine ? 'ml-auto bg-primary-100' : 'mr-auto bg-page'}`}
+    >
+      <p className="text-xs font-semibold text-muted">{who}</p>
+      {lead && <p className="mt-0.5 font-bold break-words">{lead}</p>}
+      {text && <p className="mt-0.5 break-words whitespace-pre-line">{text}</p>}
       <p className="mt-1 text-right text-xs text-muted">{time}</p>
     </div>
   );
@@ -120,7 +131,7 @@ export function EnquiryDetail() {
   const other = iAmReceiver ? e.sender : e.receiver;
   const canReply = iAmReceiver && e.status === 'PENDING';
   const canClose = e.status !== 'CLOSED';
-  const kind = e.sourceType === 'SUPPLY' ? 'SUPPLY' : 'REQUIREMENT';
+  const kind = e.sourceType;
 
   function apply(next: Enquiry) {
     setResult({ key, status: 'ok', enquiry: next });
@@ -180,12 +191,27 @@ export function EnquiryDetail() {
           price,
           unit: text.unit(e),
         });
+  const otherName = other.businessName ?? other.personName ?? '';
   const personLine = [
     other.businessName ? other.personName : null,
     `${t('auth.countryCode')} ${other.phone}`,
   ]
     .filter(Boolean)
     .join(' · ');
+  // Whose post it is: "Your requirement" for the owner, "Anurag's requirement" for the other side.
+  const postLabel =
+    e.myRole === 'RECEIVER'
+      ? t(`enquiries.post.RECEIVER.${e.sourceType}`)
+      : t(`enquiries.post.SENDER.${e.sourceType}`, { name: e.receiver.businessName ?? '' });
+  // The first bubble says what the enquiry is: who, what and how much (when it was said).
+  const say = t(
+    `enquiries.say.${e.myRole}.${e.sourceType}.${e.quantity === null ? 'noAmount' : 'withAmount'}` as never,
+    { name: otherName, quantity: e.quantity, unit: text.unit(e) },
+  );
+  // Mine is on the right. The enquiry is mine when I sent it; the reply is mine when I received it.
+  const enquirySide = iAmReceiver ? 'left' : 'right';
+  const replySide = iAmReceiver ? 'right' : 'left';
+  const youLabel = t('enquiries.you');
 
   return (
     <>
@@ -195,12 +221,9 @@ export function EnquiryDetail() {
           <h1 className="min-w-0 flex-1 text-2xl font-bold break-words">{text.commodity(e)}</h1>
           <StatusPill status={e.status} />
         </div>
-        <p className="mt-2 text-sm text-muted">{t(`enquiries.kind.${e.myRole}.${e.sourceType}`)}</p>
-        <p className="mt-1 text-xl font-bold">
-          {e.quantity} {text.unit(e)}
-        </p>
+        <p className="mt-2 font-semibold break-words">{postLabel}</p>
         {priceLine && <p className="text-muted">{priceLine}</p>}
-        <p className="mt-2 flex items-start gap-1.5 text-sm text-muted">
+        <p className="mt-1 flex items-start gap-1.5 text-sm text-muted">
           <PinIcon size={16} className="mt-0.5 shrink-0" />
           <span>{text.place(e)}</span>
         </p>
@@ -219,9 +242,7 @@ export function EnquiryDetail() {
             {other.businessName ? <StoreIcon size={26} /> : <UserIcon size={26} />}
           </IconCircle>
           <div className="min-w-0 flex-1">
-            <p className="text-lg font-bold break-words">
-              {other.businessName ?? other.personName}
-            </p>
+            <p className="text-lg font-bold break-words">{otherName}</p>
             <p className="text-sm break-words text-muted">{personLine}</p>
           </div>
           <a
@@ -232,25 +253,31 @@ export function EnquiryDetail() {
             {t('enquiries.call')}
           </a>
         </div>
-        <div className="mt-3 border-t border-line pt-3">
-          {e.message ? (
-            <Bubble text={e.message} time={when(e.createdAt)} />
-          ) : (
-            <p className="text-sm text-muted">
-              {t('enquiries.sentAt', { date: when(e.createdAt) })}
-            </p>
+
+        <div className="mt-3 space-y-2 border-t border-line pt-3">
+          <Bubble
+            side={enquirySide}
+            who={iAmReceiver ? otherName : youLabel}
+            lead={say}
+            text={e.message}
+            time={when(e.createdAt)}
+          />
+          {e.response && (
+            <Bubble
+              side={replySide}
+              who={iAmReceiver ? youLabel : otherName}
+              text={e.response}
+              time={when(e.respondedAt ?? e.updatedAt)}
+            />
+          )}
+          {e.status === 'RESPONDED' && (
+            <p className="pt-1 text-center text-sm text-muted">{t('enquiries.talkMore')}</p>
+          )}
+          {e.status === 'PENDING' && !iAmReceiver && (
+            <p className="pt-1 text-center text-sm text-muted">{t('enquiries.waitingCall')}</p>
           )}
         </div>
       </Card>
-
-      {e.response && (
-        <Card className="mt-3">
-          <p className="mb-2 text-sm font-semibold text-muted">
-            {iAmReceiver ? t('enquiries.replyYours') : t('enquiries.replyTheirs')}
-          </p>
-          <Bubble tone="green" text={e.response} time={when(e.respondedAt ?? e.updatedAt)} />
-        </Card>
-      )}
 
       {problem != null && (
         <p
@@ -334,11 +361,6 @@ export function EnquiryDetail() {
           {t('enquiries.closedOn', { date: when(e.closedAt) })}
         </p>
       )}
-
-      <p className="mt-4 flex items-start gap-2 text-sm text-muted">
-        <InfoIcon size={16} className="mt-0.5 shrink-0" />
-        <span>{t('enquiries.notAnOrder')}</span>
-      </p>
 
       {asking && (
         <ConfirmDialog

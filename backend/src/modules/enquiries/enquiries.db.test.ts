@@ -62,6 +62,16 @@ describe('the database rules of enquiries', () => {
     expect(await prisma.enquiry.count()).toBe(0);
   });
 
+  it('accepts an empty quantity (the person did not say how much)', async () => {
+    const { listing, base } = await setup();
+
+    await prisma.enquiry.create({
+      data: { ...base, quantity: null, sourceType: 'SUPPLY', listingId: listing.id },
+    });
+
+    expect(await prisma.enquiry.count()).toBe(1);
+  });
+
   it('refuses a quantity of 0 or less', async () => {
     const { listing, base } = await setup();
 

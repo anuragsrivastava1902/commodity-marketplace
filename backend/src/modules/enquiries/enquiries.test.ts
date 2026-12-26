@@ -213,7 +213,6 @@ describe('POST /enquiries: checks', () => {
   });
 
   it.each([
-    ['no quantity', { sourceType: 'SUPPLY' }, 'REQUIRED'],
     ['a quantity of 0', { quantity: 0 }, 'TOO_LOW'],
     ['a negative quantity', { quantity: -4 }, 'TOO_LOW'],
     ['4 decimals', { quantity: 1.2345 }, 'TOO_MANY_DECIMALS'],
@@ -223,7 +222,6 @@ describe('POST /enquiries: checks', () => {
     const { listing } = await setup();
     const me = await person(false);
     const body: Record<string, unknown> = { ...supply(listing.id), ...change };
-    if (_name === 'no quantity') delete body.quantity;
 
     const res = await post(me.auth, body);
 
@@ -326,6 +324,60 @@ describe('POST /enquiries: checks', () => {
     });
 
     expect(codes(await post(me.auth, supply(listing.id)))).toContain('SOURCE_NOT_OPEN');
+  });
+});
+
+describe('POST /enquiries: the quantity is optional', () => {
+  it('lets a buyer just ask about a supply listing, with no quantity', async () => {
+    const { listing } = await setup();
+    const me = await person(false);
+
+    const res = await post(me.auth, { sourceType: 'SUPPLY', sourceId: listing.id });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.enquiry.quantity).toBeNull();
+    const row = await prisma.enquiry.findUniqueOrThrow({ where: { id: res.body.data.enquiry.id } });
+    expect(row.quantity).toBeNull();
+    // The stock is not touched, as always.
+    expect(
+      (
+        await prisma.listing.findUniqueOrThrow({ where: { id: listing.id } })
+      ).quantityAvailable.toNumber(),
+    ).toBe(80);
+  });
+
+  it('lets a seller offer on a requirement with no quantity', async () => {
+    const { seller, requirement } = await setup();
+
+    const res = await post(seller.auth, { sourceType: 'REQUIREMENT', sourceId: requirement.id });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.enquiry.quantity).toBeNull();
+  });
+
+  it('still refuses a quantity that is given and wrong: 0, negative, text, null, too many decimals, more than available', async () => {
+    const { listing } = await setup();
+    const me = await person(false);
+
+    for (const quantity of [0, -1, 'ten', null, 1.2345]) {
+      const res = await post(me.auth, { sourceType: 'SUPPLY', sourceId: listing.id, quantity });
+      expect(res.status, JSON.stringify(quantity)).toBe(400);
+    }
+    const tooMuch = await post(me.auth, supply(listing.id, { quantity: 81 }));
+    expect(tooMuch.status).toBe(400);
+    expect(await prisma.enquiry.count()).toBe(0);
+  });
+
+  it('shows an enquiry with no quantity in the lists and in one enquiry', async () => {
+    const { seller, listing } = await setup();
+    const me = await person(false);
+    const made = await post(me.auth, { sourceType: 'SUPPLY', sourceId: listing.id });
+
+    const list = await inbox(seller.auth, 'received');
+    const one = await send('get', `/enquiries/${made.body.data.enquiry.id}`, seller.auth);
+
+    expect(list.body.data[0].quantity).toBeNull();
+    expect(one.body.data.enquiry.quantity).toBeNull();
   });
 });
 

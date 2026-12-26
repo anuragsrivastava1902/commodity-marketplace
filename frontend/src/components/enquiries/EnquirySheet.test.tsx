@@ -27,6 +27,7 @@ function open(props: Partial<React.ComponentProps<typeof EnquirySheet>> = {}) {
 
 const posts = (fake: ReturnType<typeof vi.fn>) =>
   fake.mock.calls.filter(([url]) => String(url).endsWith('/enquiries'));
+const quantityBox = () => screen.getByLabelText(/^How much \(Litre\)/);
 const sendButton = () => screen.getByRole('button', { name: 'Send enquiry' });
 const body = (fake: ReturnType<typeof vi.fn>) =>
   JSON.parse(String((posts(fake)[0][1] as RequestInit).body));
@@ -68,7 +69,7 @@ describe('Enquiry form (supply listing)', () => {
     open();
     const user = userEvent.setup();
 
-    await user.type(screen.getByLabelText('How much (Litre)'), '12.5');
+    await user.type(quantityBox(), '12.5');
     await user.type(screen.getByLabelText('Message (optional)'), '  Monday?  ');
     await user.click(sendButton());
 
@@ -85,13 +86,32 @@ describe('Enquiry form (supply listing)', () => {
     );
   });
 
+  it('says the quantity is optional, and sends an enquiry with no quantity at all', async () => {
+    const fake = vi.fn(async () => okResponse({ enquiry: makeEnquiry('e1', { quantity: null }) }));
+    vi.stubGlobal('fetch', fake);
+    open();
+    const user = userEvent.setup();
+
+    expect(screen.getByLabelText('How much (Litre) · optional')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Message (optional)'), 'Is it available?');
+    await user.click(sendButton());
+
+    await screen.findByText('Your enquiry is sent.');
+    expect(body(fake)).toEqual({
+      sourceType: 'SUPPLY',
+      sourceId: 'l1',
+      message: 'Is it available?',
+    });
+    expect(body(fake)).not.toHaveProperty('quantity');
+  });
+
   it('sends no message field when the message is empty', async () => {
     const fake = vi.fn(async () => okResponse({ enquiry: makeEnquiry('e1') }));
     vi.stubGlobal('fetch', fake);
     open();
     const user = userEvent.setup();
 
-    await user.type(screen.getByLabelText('How much (Litre)'), '5');
+    await user.type(quantityBox(), '5');
     await user.click(sendButton());
 
     await screen.findByText('Your enquiry is sent.');
@@ -99,7 +119,6 @@ describe('Enquiry form (supply listing)', () => {
   });
 
   it.each([
-    ['nothing', '', 'Please type how much.'],
     ['text', 'abc', 'Please type a correct number.'],
     ['0', '0', 'The quantity must be more than 0.'],
     ['4 decimals', '1.2345', 'At most 3 digits after the dot.'],
@@ -110,7 +129,7 @@ describe('Enquiry form (supply listing)', () => {
     open();
     const user = userEvent.setup();
 
-    if (typed) await user.type(screen.getByLabelText('How much (Litre)'), typed);
+    if (typed) await user.type(quantityBox(), typed);
     await user.click(sendButton());
 
     expect(await screen.findByText(message)).toBeInTheDocument();
@@ -123,7 +142,7 @@ describe('Enquiry form (supply listing)', () => {
     open();
     const user = userEvent.setup();
 
-    await user.type(screen.getByLabelText('How much (Litre)'), '20');
+    await user.type(quantityBox(), '20');
     await user.click(sendButton());
 
     await screen.findByText('Your enquiry is sent.');
@@ -141,7 +160,7 @@ describe('Enquiry form (supply listing)', () => {
     open();
     const user = userEvent.setup();
 
-    await user.type(screen.getByLabelText('How much (Litre)'), '5');
+    await user.type(quantityBox(), '5');
     await user.click(sendButton());
     const waiting = screen.getByRole('button', { name: 'Please wait...' });
     expect(waiting).toBeDisabled();
@@ -173,7 +192,7 @@ describe('Enquiry form (supply listing)', () => {
     open();
     const user = userEvent.setup();
 
-    await user.type(screen.getByLabelText('How much (Litre)'), '5');
+    await user.type(quantityBox(), '5');
     await user.click(sendButton());
 
     expect(await screen.findByText('Only 20 Litre is available now.')).toBeInTheDocument();
@@ -199,7 +218,7 @@ describe('Enquiry form (supply listing)', () => {
     open();
     const user = userEvent.setup();
 
-    await user.type(screen.getByLabelText('How much (Litre)'), '5');
+    await user.type(quantityBox(), '5');
     await user.click(sendButton());
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
@@ -226,7 +245,7 @@ describe('Enquiry form (supply listing)', () => {
     open();
     const user = userEvent.setup();
 
-    await user.type(screen.getByLabelText('How much (Litre)'), '5');
+    await user.type(quantityBox(), '5');
     await user.click(sendButton());
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -246,11 +265,11 @@ describe('Enquiry form (supply listing)', () => {
     open();
     const user = userEvent.setup();
 
-    await user.type(screen.getByLabelText('How much (Litre)'), '5');
+    await user.type(quantityBox(), '5');
     await user.click(sendButton());
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Too many tries');
-    expect(screen.getByLabelText('How much (Litre)')).toHaveValue('5');
+    expect(quantityBox()).toHaveValue('5');
     expect(screen.queryByText('Your enquiry is sent.')).not.toBeInTheDocument();
   });
 
@@ -283,8 +302,10 @@ describe('Enquiry form (buyer requirement)', () => {
     open({ sourceType: 'REQUIREMENT', sourceId: 'r1', available: undefined });
     const user = userEvent.setup();
 
-    expect(screen.getByText('How much you can supply.')).toBeInTheDocument();
-    await user.type(screen.getByLabelText('How much (Litre)'), '5000');
+    expect(
+      screen.getByText('How much you can supply. You can leave it empty.'),
+    ).toBeInTheDocument();
+    await user.type(quantityBox(), '5000');
     await user.click(sendButton());
 
     await waitFor(() => expect(posts(fake)).toHaveLength(1));

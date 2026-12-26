@@ -31,7 +31,9 @@ export function EnquiryCard({ enquiry }: { enquiry: Enquiry }) {
           </span>
           <span className="mt-1 block text-lg font-bold break-words">{text.other(enquiry)}</span>
           <span className="block">
-            {text.commodity(enquiry)} · {enquiry.quantity} {text.unit(enquiry)}
+            {enquiry.quantity === null
+              ? text.commodity(enquiry)
+              : `${text.commodity(enquiry)} · ${enquiry.quantity} ${text.unit(enquiry)}`}
           </span>
           {enquiry.message && (
             <span className="mt-0.5 block truncate text-sm text-muted">{enquiry.message}</span>

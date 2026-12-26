@@ -35,7 +35,9 @@
       "repliedToOffer": "{{name}} replied to your offer of {{commodity}}",
       "waitingBadge": "Waiting for your reply",
       "newReplyBadge": "New reply",
-      "more": "+{{count}} more"
+      "more": "+{{count}} more",
+      "askedAbout": "{{name}} asked about {{commodity}}",
+      "canSupplyNoAmount": "{{name}} can supply {{commodity}}"
     }
   },
   "errors": {
@@ -869,9 +871,9 @@
     "accountText": "Enquiries you sent and received.",
     "form": {
       "title": "Enquire about {{name}}",
-      "quantity": "How much ({{unit}})",
+      "quantity": "How much ({{unit}}) · optional",
       "available": "Available now: {{available}} {{unit}}",
-      "supplyHint": "How much you can supply.",
+      "supplyHint": "How much you can supply. You can leave it empty.",
       "message": "Message (optional)",
       "phoneShown": "Your phone number will be shown to them, so they can call you.",
       "send": "Send enquiry",
@@ -882,7 +884,6 @@
       "seeMine": "See my enquiries",
       "seeOld": "See the earlier enquiry",
       "errors": {
-        "REQUIRED": "Please type how much.",
         "INVALID": "Please type a correct number.",
         "TOO_LOW": "The quantity must be more than 0.",
         "TOO_HIGH": "This quantity is too big.",
@@ -898,21 +899,8 @@
     "call": "Call",
     "replyPlaceholder": "Write your reply...",
     "quickReplies": "Quick replies",
-    "replyYours": "Your reply",
-    "replyTheirs": "Their reply",
-    "sentAt": "Sent {{date}}",
     "listedPrice": "Listed price ₹{{price}} / {{unit}}",
     "expectedPrice": "Expected price ₹{{price}} / {{unit}}",
-    "kind": {
-      "RECEIVER": {
-        "SUPPLY": "Enquiry about your stock",
-        "REQUIREMENT": "Offer on your requirement"
-      },
-      "SENDER": {
-        "SUPPLY": "Your enquiry about their stock",
-        "REQUIREMENT": "Your offer on their requirement"
-      }
-    },
     "chips": {
       "SUPPLY": {
         "availableToday": "Available today",
@@ -923,6 +911,41 @@
         "yesSend": "Yes, please send it",
         "callMe": "Call me",
         "notNeeded": "Not needed now"
+      }
+    },
+    "you": "You",
+    "talkMore": "To talk more, please call.",
+    "waitingCall": "Waiting for a reply. You can also call.",
+    "post": {
+      "RECEIVER": {
+        "SUPPLY": "Your stock",
+        "REQUIREMENT": "Your requirement"
+      },
+      "SENDER": {
+        "SUPPLY": "{{name}}'s stock",
+        "REQUIREMENT": "{{name}}'s requirement"
+      }
+    },
+    "say": {
+      "SENDER": {
+        "SUPPLY": {
+          "withAmount": "You asked about {{quantity}} {{unit}}",
+          "noAmount": "You asked about this stock"
+        },
+        "REQUIREMENT": {
+          "withAmount": "You can supply {{quantity}} {{unit}}",
+          "noAmount": "You can supply this"
+        }
+      },
+      "RECEIVER": {
+        "SUPPLY": {
+          "withAmount": "{{name}} wants {{quantity}} {{unit}}",
+          "noAmount": "{{name}} asked about your stock"
+        },
+        "REQUIREMENT": {
+          "withAmount": "{{name}} can supply {{quantity}} {{unit}}",
+          "noAmount": "{{name}} can supply this"
+        }
       }
     }
   }

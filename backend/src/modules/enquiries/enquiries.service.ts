@@ -40,7 +40,11 @@ export async function createEnquiry(userId: string, input: CreateEnquiryBody) {
   }
 
   // A check only: nothing is reserved.
-  if (source.availableQuantity !== null && input.quantity > source.availableQuantity) {
+  if (
+    input.quantity !== undefined &&
+    source.availableQuantity !== null &&
+    input.quantity > source.availableQuantity
+  ) {
     throw new ValidationError('The quantity is more than what is available', [
       { field: 'quantity', code: 'MORE_THAN_AVAILABLE' },
     ]);
@@ -57,7 +61,7 @@ export async function createEnquiry(userId: string, input: CreateEnquiryBody) {
       senderUserId: userId,
       senderOrganisationId: viewer.organisationId,
       receiverOrganisationId: source.ownerOrganisationId,
-      quantity: input.quantity,
+      quantity: input.quantity ?? null,
       message: input.message ? input.message : null,
       pendingKey,
       snapshot: snapshot as unknown as object,

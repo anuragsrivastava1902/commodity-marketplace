@@ -59,7 +59,8 @@ export function EnquirySheet({
 
   function check(): string | null {
     const text = quantity.trim().replace(',', '.');
-    if (text === '') return 'REQUIRED';
+    // The quantity is optional: the person may just ask.
+    if (text === '') return null;
     if (!/^\d*\.?\d+$/.test(text)) return 'INVALID';
     const value = Number(text);
     if (value <= 0) return 'TOO_LOW';
@@ -82,7 +83,7 @@ export function EnquirySheet({
       await createEnquiry({
         sourceType,
         sourceId,
-        quantity: Number(quantity.trim().replace(',', '.')),
+        ...(quantity.trim() ? { quantity: Number(quantity.trim().replace(',', '.')) } : {}),
         ...(message.trim() ? { message: message.trim() } : {}),
       });
       setSent(true);

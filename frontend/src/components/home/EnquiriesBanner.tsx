@@ -21,6 +21,12 @@ function useSentence() {
       commodity: pick(item.commodity),
     };
     if (item.reason === 'NEEDS_REPLY') {
+      // With no amount: "asked about Milk" / "can supply Potato".
+      if (item.quantity === null) {
+        return item.sourceType === 'SUPPLY'
+          ? t('home.enquiries.askedAbout', values)
+          : t('home.enquiries.canSupplyNoAmount', values);
+      }
       return item.sourceType === 'SUPPLY'
         ? t('home.enquiries.wants', values)
         : t('home.enquiries.canSupply', values);

@@ -35,7 +35,7 @@ export function toEnquiry(row: EnquiryRow, role: EnquiryRole) {
     listingId: row.listingId,
     requirementId: row.requirementId,
     status: row.status,
-    quantity: row.quantity.toNumber(),
+    quantity: row.quantity ? row.quantity.toNumber() : null,
     message: row.message,
     response: row.response,
     respondedAt: row.respondedAt,
@@ -75,7 +75,7 @@ export function toAttentionItem(row: EnquiryRow, reason: 'NEEDS_REPLY' | 'HAS_RE
     // requirement (the seller offers). The Home text needs it: "wants" or "can supply".
     sourceType: row.sourceType,
     at: reason === 'NEEDS_REPLY' ? row.createdAt : (row.respondedAt ?? row.updatedAt),
-    quantity: row.quantity.toNumber(),
+    quantity: row.quantity ? row.quantity.toNumber() : null,
     commodity: { name: snap.commodity.name, nameHi: snap.commodity.nameHi },
     unit: { name: snap.unit.name, nameHi: snap.unit.nameHi, symbol: snap.unit.symbol },
     // Who is on the other side: the sender (business, or the person) when somebody waits for my

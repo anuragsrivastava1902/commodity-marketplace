@@ -20,7 +20,7 @@ registry.registerPath({
     `${NOT_AN_ORDER} The same endpoint serves both directions: a buyer on a supply listing ` +
     '(`sourceType` SUPPLY) and a seller on a buyer requirement (REQUIREMENT). The sender comes ' +
     'from the login. Rules: the source must be open (409 `SOURCE_NOT_OPEN`; a made-up id or a ' +
-    'draft gives 404); not your own post (409 `OWN_SOURCE`); on a supply listing the quantity ' +
+    'draft gives 404); the quantity is **optional** (just ask, or offer without an amount); not your own post (409 `OWN_SOURCE`); when it is given on a supply listing it ' +
     'cannot be more than the quantity available now (400 `MORE_THAN_AVAILABLE`, nothing is ' +
     'reserved); only ONE Pending enquiry per person and source (409 `ENQUIRY_ALREADY_PENDING`, ' +
     'with the id of the old one in the details); after it is Responded or Closed a new one is ' +

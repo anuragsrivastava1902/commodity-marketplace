@@ -512,8 +512,9 @@ model Enquiry {
   // The business of the sender at that time. Empty for a person with no business.
   senderOrganisationId   String?           @db.Uuid
   receiverOrganisationId String            @db.Uuid
-  // In the unit of the commodity. Exact decimals.
-  quantity               Decimal           @db.Decimal(14, 3)
+  // In the unit of the commodity. Exact decimals. Empty = the person did not say how much (the
+  // database rule still says: when it is given, it is above 0).
+  quantity               Decimal?          @db.Decimal(14, 3)
   message                String?
   status                 EnquiryStatus     @default(PENDING)
   response               String?

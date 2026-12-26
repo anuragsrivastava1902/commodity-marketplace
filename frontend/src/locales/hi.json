@@ -35,7 +35,9 @@
       "repliedToOffer": "{{name}} ने {{commodity}} की आपकी पेशकश का जवाब दिया",
       "waitingBadge": "आपके जवाब का इंतज़ार",
       "newReplyBadge": "नया जवाब",
-      "more": "+{{count}} और"
+      "more": "+{{count}} और",
+      "askedAbout": "{{name}} ने {{commodity}} के बारे में पूछा",
+      "canSupplyNoAmount": "{{name}} {{commodity}} दे सकते हैं"
     }
   },
   "errors": {
@@ -869,9 +871,9 @@
     "accountText": "आपकी भेजी और मिली पूछताछ।",
     "form": {
       "title": "{{name}} के बारे में पूछें",
-      "quantity": "कितना ({{unit}})",
+      "quantity": "कितना ({{unit}}) · चाहें तो",
       "available": "अभी उपलब्ध: {{available}} {{unit}}",
-      "supplyHint": "आप कितना दे सकते हैं।",
+      "supplyHint": "आप कितना दे सकते हैं। खाली भी छोड़ सकते हैं।",
       "message": "संदेश (चाहें तो)",
       "phoneShown": "आपका फ़ोन नंबर उन्हें दिखेगा, ताकि वे आपको कॉल कर सकें।",
       "send": "पूछताछ भेजें",
@@ -882,7 +884,6 @@
       "seeMine": "मेरी पूछताछ देखें",
       "seeOld": "पहले वाली पूछताछ देखें",
       "errors": {
-        "REQUIRED": "कृपया बताएँ कितना।",
         "INVALID": "कृपया सही संख्या लिखें।",
         "TOO_LOW": "मात्रा 0 से ज़्यादा होनी चाहिए।",
         "TOO_HIGH": "यह मात्रा बहुत बड़ी है।",
@@ -898,21 +899,8 @@
     "call": "कॉल",
     "replyPlaceholder": "अपना जवाब लिखें...",
     "quickReplies": "जल्दी जवाब",
-    "replyYours": "आपका जवाब",
-    "replyTheirs": "उनका जवाब",
-    "sentAt": "भेजी गई: {{date}}",
     "listedPrice": "लगा हुआ भाव ₹{{price}} / {{unit}}",
     "expectedPrice": "अपेक्षित भाव ₹{{price}} / {{unit}}",
-    "kind": {
-      "RECEIVER": {
-        "SUPPLY": "आपके माल के बारे में पूछताछ",
-        "REQUIREMENT": "आपकी ज़रूरत पर पेशकश"
-      },
-      "SENDER": {
-        "SUPPLY": "उनके माल के बारे में आपकी पूछताछ",
-        "REQUIREMENT": "उनकी ज़रूरत पर आपकी पेशकश"
-      }
-    },
     "chips": {
       "SUPPLY": {
         "availableToday": "आज उपलब्ध है",
@@ -923,6 +911,41 @@
         "yesSend": "हाँ, भेज दीजिए",
         "callMe": "मुझे कॉल करें",
         "notNeeded": "अभी ज़रूरत नहीं"
+      }
+    },
+    "you": "आप",
+    "talkMore": "और बात करने के लिए कृपया कॉल करें।",
+    "waitingCall": "जवाब का इंतज़ार है। आप कॉल भी कर सकते हैं।",
+    "post": {
+      "RECEIVER": {
+        "SUPPLY": "आपका माल",
+        "REQUIREMENT": "आपकी ज़रूरत"
+      },
+      "SENDER": {
+        "SUPPLY": "{{name}} का माल",
+        "REQUIREMENT": "{{name}} की ज़रूरत"
+      }
+    },
+    "say": {
+      "SENDER": {
+        "SUPPLY": {
+          "withAmount": "आपने {{quantity}} {{unit}} के बारे में पूछा",
+          "noAmount": "आपने इस माल के बारे में पूछा"
+        },
+        "REQUIREMENT": {
+          "withAmount": "आप {{quantity}} {{unit}} दे सकते हैं",
+          "noAmount": "आप यह दे सकते हैं"
+        }
+      },
+      "RECEIVER": {
+        "SUPPLY": {
+          "withAmount": "{{name}} को {{quantity}} {{unit}} चाहिए",
+          "noAmount": "{{name}} ने आपके माल के बारे में पूछा"
+        },
+        "REQUIREMENT": {
+          "withAmount": "{{name}} {{quantity}} {{unit}} दे सकते हैं",
+          "noAmount": "{{name}} यह दे सकते हैं"
+        }
       }
     }
   }

@@ -203,6 +203,28 @@ describe('Home page (UI-S14)', () => {
     expect(banner.textContent).not.toMatch(/wants/);
   });
 
+  it('has no amount in the sentence when the person did not say how much', async () => {
+    fakeServer({
+      loggedIn: true,
+      business: true,
+      attention: attention([waitingItem('e1', { quantity: null })]),
+    });
+    const first = renderApp('/');
+    const banner = await screen.findByRole('link', { name: /Sita Devi asked about Milk/ });
+    expect(banner.textContent).not.toMatch(/wants|null|Litre/);
+    first.unmount();
+
+    fakeServer({
+      loggedIn: true,
+      business: true,
+      attention: attention([waitingItem('e2', { sourceType: 'REQUIREMENT', quantity: null })]),
+    });
+    renderApp('/');
+    expect(
+      await screen.findByRole('link', { name: /Sita Devi can supply Milk/ }),
+    ).toBeInTheDocument();
+  });
+
   it('says what the reply is about, for both directions', async () => {
     fakeServer({
       loggedIn: true,

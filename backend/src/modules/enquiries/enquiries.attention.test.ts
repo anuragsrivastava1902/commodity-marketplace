@@ -103,6 +103,17 @@ describe('GET /enquiries/attention', () => {
     expect(buyerBack[0]).toMatchObject({ id: askId, reason: 'HAS_REPLY', sourceType: 'SUPPLY' });
   });
 
+  it('gives quantity null for an enquiry that did not say how much', async () => {
+    const { seller, listing } = await setup();
+    const asker = await person(false);
+    await send('post', '/enquiries', asker.auth, { sourceType: 'SUPPLY', sourceId: listing.id });
+
+    const res = await attention(seller.auth);
+
+    expect(res.body.data.items[0].quantity).toBeNull();
+    expect(attentionResponseSchema.safeParse(res.body).success).toBe(true);
+  });
+
   it('uses the person name when the sender has no business', async () => {
     const { seller, listing } = await setup();
     const asker = await person(false);
