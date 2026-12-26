@@ -206,6 +206,22 @@ Tell me the result. I will also write a small login test with the admin you made
 
 ---
 
+## Later changes to the tables (every new migration)
+
+Some changes add a table or a column (a folder in `backend/prisma/migrations`). Render does **not** run migrations. You run them from your PC. The rule is simple:
+
+1. **Migrate first, deploy second.** Run the new migrations on Neon **before** the new code goes live (before merging to `main`). The new code needs the new tables. Old code does not care about extra tables, so this order is always safe.
+2. **Take a backup first** when the change is more than adding a table (see `backup-and-recovery.md`). Until the first real backup is done, Neon's own 6 hours of history is the only safety.
+3. Do Parts C, D and E of this guide again (a new terminal window, the host check, then `npm run db:deploy` and `npm run db:check`). The list of applied names must match the new folders.
+4. Merge to `main`. Render deploys by itself (Auto-Deploy "On Commit"). Wait until both services say **Live**.
+5. Test the new feature on the live site.
+
+**What if the code goes live before the migration?** Only the new feature fails (for example "Send enquiry" gives an error). The rest of the app works. Run the migration, and the feature starts working. No restart is needed.
+
+**Not allowed during the beta without a separate plan:** a migration that **removes or renames** a column or a table, or changes the type of a column. It can break the code that is live at that moment. Such a change is done in two steps (first add the new thing and move the code, later remove the old thing), with a backup before each step.
+
+---
+
 ## When you are done
 
 1. Close this terminal window (it holds the secrets in memory).
