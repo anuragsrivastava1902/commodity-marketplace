@@ -109,8 +109,8 @@ export function Enquiries() {
             }}
             className={`min-h-11 rounded-full border px-4 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
               filter === item
-                ? 'border-primary-600 bg-primary-100 text-primary-700'
-                : 'border-edge bg-surface'
+                ? 'border-ink bg-ink text-white'
+                : 'border-edge bg-surface hover:bg-page'
             }`}
           >
             {item ? t(`enquiries.status.${item}`) : t('enquiries.all')}
@@ -156,7 +156,7 @@ export function Enquiries() {
             aria-label={t('enquiries.title')}
           >
             <Button
-              variant="secondary"
+              variant="neutral"
               disabled={current <= 1}
               onClick={() => {
                 setPage((n) => Math.max(1, n - 1));
@@ -169,7 +169,7 @@ export function Enquiries() {
               {t('enquiries.pageInfo', { page: current, pages, count: total })}
             </p>
             <Button
-              variant="secondary"
+              variant="neutral"
               disabled={current >= pages}
               onClick={() => {
                 setPage((n) => n + 1);

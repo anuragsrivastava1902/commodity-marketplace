@@ -25,7 +25,7 @@ export function useEnquiryText() {
 export function StatusPill({ status }: { status: EnquiryStatus }) {
   const { t } = useTranslation();
   return (
-    <Pill tone={status === 'RESPONDED' ? 'green' : 'neutral'}>
+    <Pill tone={status === 'RESPONDED' ? 'strong' : 'neutral'}>
       {t(`enquiries.status.${status}`)}
     </Pill>
   );

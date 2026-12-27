@@ -175,6 +175,26 @@ describe('My enquiries page', () => {
     expect(screen.getByRole('button', { name: 'Closed' })).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('uses neutral controls, so green and amber only mean for sale and wanted (UI-S17)', async () => {
+    fakeServer({
+      sent: [makeEnquiry('s1', { myRole: 'SENDER', status: 'RESPONDED' })],
+    });
+    renderApp('/enquiries');
+    const user = userEvent.setup();
+    await screen.findByRole('list', { name: 'Sent' });
+
+    // The chosen status chip is dark; the Replied label is grey, not green.
+    expect(screen.getByRole('button', { name: 'All' })).toHaveClass('bg-ink', 'text-white');
+    expect(screen.getByRole('button', { name: 'Replied' })).not.toHaveClass('bg-ink');
+    await user.click(screen.getByRole('button', { name: 'Replied' }));
+    expect(screen.getByRole('button', { name: 'Replied' })).toHaveClass('bg-ink');
+    const label = await screen.findByText('Replied', { selector: 'span' });
+    expect(label).toHaveClass('bg-line', 'text-ink');
+    expect(label).not.toHaveClass('bg-primary-100');
+    // Previous and Next are neutral too.
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveClass('border-edge', 'text-ink');
+  });
+
   it('has pages of 10', async () => {
     const many = Array.from({ length: 12 }, (_, i) => makeEnquiry(`s${i}`, { myRole: 'SENDER' }));
     fakeServer({ sent: many });

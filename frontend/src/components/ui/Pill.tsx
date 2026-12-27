@@ -2,6 +2,8 @@ import type { HTMLAttributes } from 'react';
 
 const tones = {
   neutral: 'bg-page text-ink border border-line',
+  // A filled grey for a status that must stand out a little (a reply has come).
+  strong: 'bg-line text-ink',
   green: 'bg-primary-100 text-primary-700',
   // Amber means a requirement (UI-S16). It is not used for a status or a warning.
   danger: 'bg-danger-soft text-danger',
