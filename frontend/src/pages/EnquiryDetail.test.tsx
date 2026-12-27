@@ -56,6 +56,49 @@ afterEach(async () => {
   await i18n.changeLanguage('en');
 });
 
+describe('green for sale, amber wanted (UI-S16)', () => {
+  const header = async () => {
+    const title = await screen.findByRole('heading', { level: 1 });
+    return title.closest('div')!.parentElement as HTMLElement;
+  };
+  const myBubble = () => document.querySelector('[data-side="right"]') as HTMLElement;
+
+  it('a stock enquiry has a green round icon, the words For sale and a green bubble of mine', async () => {
+    fakeServer({ enquiry: asSender({ sourceType: 'SUPPLY' }) });
+    renderApp('/enquiries/e1');
+    const card = await header();
+
+    expect(within(card).getByText('For sale')).toBeInTheDocument();
+    expect(card.querySelector('span')).toHaveClass('rounded-full', 'bg-primary-100');
+    expect(myBubble()).toHaveClass('bg-primary-100');
+  });
+
+  it('a requirement enquiry has an amber square icon, the word Wanted and an amber bubble of mine', async () => {
+    fakeServer({
+      enquiry: asSender({ sourceType: 'REQUIREMENT', status: 'RESPONDED', response: 'Yes, send' }),
+    });
+    renderApp('/enquiries/e1');
+    const card = await header();
+
+    expect(within(card).getByText('Wanted')).toBeInTheDocument();
+    expect(card.querySelector('span')).toHaveClass('rounded-lg', 'bg-accent-soft');
+    expect(myBubble()).toHaveClass('bg-accent-soft');
+    expect(myBubble()).not.toHaveClass('bg-primary-100');
+    // Their message stays grey, and Call stays green on both kinds.
+    const theirs = document.querySelector('[data-side="left"]') as HTMLElement;
+    expect(theirs).toHaveClass('bg-page');
+    expect(screen.getByRole('link', { name: 'Call' })).toHaveClass('bg-primary-100');
+  });
+
+  it('the status "Waiting" is grey, so amber always means a requirement', async () => {
+    fakeServer({ enquiry: asSender({ sourceType: 'SUPPLY', status: 'PENDING' }) });
+    renderApp('/enquiries/e1');
+    const card = await header();
+
+    expect(within(card).getByText('Waiting')).not.toHaveClass('bg-accent-soft');
+  });
+});
+
 describe('The enquiry page: header and layout', () => {
   it('has the back link in the header, no bottom menu and no footer', async () => {
     fakeServer({ enquiry: makeEnquiry('e1') });
@@ -93,10 +136,10 @@ describe('The enquiry page: the summary card', () => {
     renderApp('/enquiries/e1');
 
     const title = await screen.findByRole('heading', { name: 'Milk', level: 1 });
-    const card = title.closest('div')!.parentElement as HTMLElement;
+    const card = title.closest('div')!.parentElement!.parentElement as HTMLElement;
 
     expect(within(card).getByText('Waiting')).toBeInTheDocument();
-    expect(within(card).getByText('Your stock')).toBeInTheDocument();
+    expect(within(card).getByText('You are selling')).toBeInTheDocument();
     expect(within(card).getByText('Listed price ₹52.5 / Litre')).toBeInTheDocument();
     expect(within(card).getByText('Amhata, Rudauli, Ayodhya')).toBeInTheDocument();
     expect(card.querySelector('svg')).not.toBeNull();
@@ -108,10 +151,10 @@ describe('The enquiry page: the summary card', () => {
 
   it('says whose post it is, in all four directions', async () => {
     const cases: Array<[Partial<Enquiry>, string]> = [
-      [{ myRole: 'RECEIVER', sourceType: 'SUPPLY' }, 'Your stock'],
-      [{ myRole: 'RECEIVER', sourceType: 'REQUIREMENT' }, 'Your requirement'],
-      [{ myRole: 'SENDER', sourceType: 'SUPPLY' }, "Shree Dairy's stock"],
-      [{ myRole: 'SENDER', sourceType: 'REQUIREMENT' }, "Shree Dairy's requirement"],
+      [{ myRole: 'RECEIVER', sourceType: 'SUPPLY' }, 'You are selling'],
+      [{ myRole: 'RECEIVER', sourceType: 'REQUIREMENT' }, 'You want to buy'],
+      [{ myRole: 'SENDER', sourceType: 'SUPPLY' }, 'Shree Dairy is selling'],
+      [{ myRole: 'SENDER', sourceType: 'REQUIREMENT' }, 'Shree Dairy wants to buy'],
     ];
     for (const [over, words] of cases) {
       fakeServer({ enquiry: makeEnquiry('e1', over) });
@@ -539,7 +582,7 @@ describe('The enquiry page: Close, the note and the states', () => {
     expect(await screen.findByRole('heading', { name: 'दूध', level: 1 })).toBeInTheDocument();
     expect(screen.getByText('City Sweets को 20 लीटर चाहिए')).toBeInTheDocument();
     expect(screen.getByText('लगा हुआ भाव ₹52.5 / लीटर')).toBeInTheDocument();
-    expect(screen.getByText('आपका माल')).toBeInTheDocument();
+    expect(screen.getByText('आप बेच रहे हैं')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'आज उपलब्ध है' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'कॉल' })).toBeInTheDocument();
     expect(screen.getByPlaceholderText('अपना जवाब लिखें...')).toBeInTheDocument();

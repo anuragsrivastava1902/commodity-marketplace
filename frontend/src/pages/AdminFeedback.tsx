@@ -53,7 +53,7 @@ function FeedbackCard({
     <li>
       <Card>
         <div className="flex flex-wrap items-center gap-2">
-          <Pill tone={item.category === 'PROBLEM' ? 'amber' : 'neutral'}>
+          <Pill tone={item.category === 'PROBLEM' ? 'danger' : 'neutral'}>
             {t(`feedback.category.${item.category}`)}
           </Pill>
           <Pill tone={item.status === 'NEW' ? 'green' : 'neutral'}>

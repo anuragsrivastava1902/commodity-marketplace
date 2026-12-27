@@ -66,26 +66,26 @@ export function EnquiriesBanner() {
     <Link
       to={to}
       state={{ search: first.reason === 'NEEDS_REPLY' ? '?box=received' : '' }}
-      className="mt-4 flex min-h-16 items-center gap-3 rounded-card border border-line bg-accent-soft p-3 shadow-card active:bg-accent focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+      className="mt-4 flex min-h-16 items-center gap-3 rounded-card border border-line bg-primary-50 p-3 shadow-card active:bg-primary-100 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
     >
-      <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-accent-ink">
+      <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-primary-700">
         <BellIcon size={22} />
         <span
           role="img"
           aria-label={t('home.enquiries.badge', { count: attention.total })}
-          className="absolute -top-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full bg-accent text-sm font-bold text-ink"
+          className="absolute -top-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full bg-primary-600 text-sm font-bold text-white"
         >
           {attention.total}
         </span>
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-semibold break-words text-ink">{sentence(first)}</span>
-        <span className="mt-0.5 block text-sm font-semibold text-accent-ink">
+        <span className="mt-0.5 block text-sm font-semibold text-primary-700">
           {what} · {timeAgo(first.at, locale)}
           {more > 0 ? ` · ${t('home.enquiries.more', { count: more })}` : ''}
         </span>
       </span>
-      <ChevronRightIcon size={20} className="shrink-0 text-accent-ink" />
+      <ChevronRightIcon size={20} className="shrink-0 text-primary-700" />
     </Link>
   );
 }

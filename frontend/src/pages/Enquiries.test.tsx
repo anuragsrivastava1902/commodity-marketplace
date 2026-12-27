@@ -86,7 +86,7 @@ describe('My enquiries page', () => {
     expect(within(card).getByText('Other Farm')).toBeInTheDocument();
     expect(within(card).getByText(/Milk · 20 Litre/)).toBeInTheDocument();
     expect(within(card).getByText('Waiting')).toBeInTheDocument();
-    expect(within(card).getByText('Stock')).toBeInTheDocument();
+    expect(within(card).getByText('For sale')).toBeInTheDocument();
     expect(within(card).getByText('Can you deliver on Monday?')).toBeInTheDocument();
     expect(screen.getByText(/An enquiry is not an order/)).toBeInTheDocument();
   });

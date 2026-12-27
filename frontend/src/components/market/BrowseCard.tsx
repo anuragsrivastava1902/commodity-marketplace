@@ -3,11 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { CommodityIcon, PinIcon } from '../ui/icons';
 import { Pill } from '../ui/Pill';
+import { TypeTag, typeTheme, type PostType } from '../ui/typeTheme';
 
 // One row of the public lists (the marketplace, a seller page). The whole card is the link.
 // Top: icon, name, price. Then the amount as plain text, at most two quality chips, the place and
 // one date. The foot has the other side (seller or buyer, as plain text) and "View details".
 export function BrowseCard({
+  type,
   to,
   state,
   code,
@@ -19,6 +21,7 @@ export function BrowseCard({
   until,
   party,
 }: {
+  type: PostType;
   to: string;
   state?: unknown;
   code: string;
@@ -36,14 +39,17 @@ export function BrowseCard({
       <Link
         to={to}
         state={state}
-        className="block rounded-card border border-line bg-surface p-4 shadow-card active:bg-primary-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+        className={`block rounded-card border border-line bg-surface p-4 shadow-card ${typeTheme[type].press} focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600`}
       >
         <div className="flex gap-3">
-          <CommodityIcon code={code} />
+          <CommodityIcon code={code} type={type} />
           <div className="min-w-0 flex-1">
+            <TypeTag type={type} />
             <div className="flex items-start justify-between gap-2">
               <h2 className="text-lg font-bold">{name}</h2>
-              {price && <p className="shrink-0 text-lg font-bold text-primary-600">{price}</p>}
+              {price && (
+                <p className={`shrink-0 text-lg font-bold ${typeTheme[type].price}`}>{price}</p>
+              )}
             </div>
             <p className="mt-1">{info}</p>
             {chips.length > 0 && (
@@ -69,7 +75,7 @@ export function BrowseCard({
               </>
             )}
           </span>
-          <span className="shrink-0 font-semibold text-primary-700">
+          <span className={`shrink-0 font-semibold ${typeTheme[type].text}`}>
             {t('marketplace.viewDetails')} →
           </span>
         </span>

@@ -25,6 +25,7 @@ export function MarketCard({
 
   return (
     <BrowseCard
+      type="stock"
       to={`/marketplace/${listing.id}`}
       // The filters travel with the person, so "Back" returns to the same list.
       state={{ search: location.search }}

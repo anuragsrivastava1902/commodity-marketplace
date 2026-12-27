@@ -1,4 +1,5 @@
 import type { ReactNode, SVGProps } from 'react';
+import { typeTheme, type PostType } from './typeTheme';
 
 // Small line icons as inline SVG (no library, no download). They are DECORATION: hidden from
 // screen readers, and never the only way to understand something (a text is always beside them).
@@ -160,19 +161,20 @@ const GrainIcon = (p: IconProps) => (
 
 // The icon of a commodity, in a soft green circle. Any commodity without its own icon gets the
 // default one. Pass the commodity code (for example MILK).
-export function CommodityIcon({ code }: { code: string }) {
+export function CommodityIcon({ code, type = 'stock' }: { code: string; type?: PostType }) {
   const Glyph = code.toUpperCase() === 'MILK' ? MilkIcon : GrainIcon;
   return (
-    <IconCircle>
+    <IconCircle type={type}>
       <Glyph size={26} />
     </IconCircle>
   );
 }
 
-// A round soft green background for an icon (a commodity, a business).
-export function IconCircle({ children }: { children: ReactNode }) {
+// A soft background for an icon (a business, a commodity). Stock is a green circle. A
+// requirement is an amber rounded square, so the two differ by shape as well as colour.
+export function IconCircle({ children, type = 'stock' }: { children: ReactNode; type?: PostType }) {
   return (
-    <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-700">
+    <span className={`flex size-12 shrink-0 items-center justify-center ${typeTheme[type].icon}`}>
       {children}
     </span>
   );

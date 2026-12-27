@@ -3,6 +3,8 @@ import type { HTMLAttributes } from 'react';
 const tones = {
   neutral: 'bg-page text-ink border border-line',
   green: 'bg-primary-100 text-primary-700',
+  // Amber means a requirement (UI-S16). It is not used for a status or a warning.
+  danger: 'bg-danger-soft text-danger',
   amber: 'bg-accent-soft text-accent-ink',
 };
 

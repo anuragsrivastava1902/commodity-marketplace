@@ -9,6 +9,12 @@ const variants = {
   // A soft green button: for a card action such as "View details".
   soft: 'min-h-11 bg-primary-100 text-primary-700 hover:bg-primary-100/70',
   secondary: 'min-h-11 border border-primary-600 bg-surface text-primary-700 hover:bg-primary-50',
+  // The buttons that post a requirement are amber (the colour of a requirement). The text is
+  // the dark amber (accent-ink), which is readable on white and on the soft amber.
+  wanted: 'min-h-12 bg-accent-ink text-white hover:bg-accent-ink/90',
+  wantedSoft: 'min-h-11 bg-accent-soft text-accent-ink hover:bg-accent-soft/70',
+  wantedOutline:
+    'min-h-11 border border-accent-ink bg-surface text-accent-ink hover:bg-accent-soft',
 };
 
 export type ButtonVariant = keyof typeof variants;

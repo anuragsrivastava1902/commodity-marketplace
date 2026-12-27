@@ -17,6 +17,7 @@ import {
   StoreIcon,
   UserIcon,
 } from '../components/ui/icons';
+import { TypeTag, postTypeOf, typeTheme, type PostType } from '../components/ui/typeTheme';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 const REPLY_MAX = 500;
@@ -32,15 +33,18 @@ type Result =
   | { key: string; status: 'ok'; enquiry: Enquiry }
   | { key: string; status: 'error'; error: unknown };
 
-// A message in a bubble, like in WhatsApp: mine on the RIGHT (soft green), theirs on the LEFT (grey).
+// A message in a bubble, like in WhatsApp: mine on the RIGHT (soft green for stock, soft amber for
+// a requirement), theirs on the LEFT (grey).
 // A small name on top says who wrote it ("You" or the name). `lead` is a bold first line.
 function Bubble({
+  type,
   side,
   who,
   lead,
   text,
   time,
 }: {
+  type: PostType;
   side: 'left' | 'right';
   who: string;
   lead?: string;
@@ -51,7 +55,7 @@ function Bubble({
   return (
     <div
       data-side={side}
-      className={`max-w-[85%] rounded-lg p-3 ${mine ? 'ml-auto bg-primary-100' : 'mr-auto bg-page'}`}
+      className={`max-w-[85%] rounded-lg p-3 ${mine ? `ml-auto ${typeTheme[type].soft}` : 'mr-auto bg-page'}`}
     >
       <p className="text-xs font-semibold text-muted">{who}</p>
       {lead && <p className="mt-0.5 font-bold break-words">{lead}</p>}
@@ -132,6 +136,7 @@ export function EnquiryDetail() {
   const canReply = iAmReceiver && e.status === 'PENDING';
   const canClose = e.status !== 'CLOSED';
   const kind = e.sourceType;
+  const type = postTypeOf(kind);
 
   function apply(next: Enquiry) {
     setResult({ key, status: 'ok', enquiry: next });
@@ -217,8 +222,11 @@ export function EnquiryDetail() {
     <>
       <Card>
         <div className="flex items-center gap-3">
-          <CommodityIcon code={e.snapshot.commodity.code ?? ''} />
-          <h1 className="min-w-0 flex-1 text-2xl font-bold break-words">{text.commodity(e)}</h1>
+          <CommodityIcon code={e.snapshot.commodity.code ?? ''} type={type} />
+          <div className="min-w-0 flex-1">
+            <TypeTag type={type} />
+            <h1 className="text-2xl font-bold break-words">{text.commodity(e)}</h1>
+          </div>
           <StatusPill status={e.status} />
         </div>
         <p className="mt-2 font-semibold break-words">{postLabel}</p>
@@ -256,6 +264,7 @@ export function EnquiryDetail() {
 
         <div className="mt-3 space-y-2 border-t border-line pt-3">
           <Bubble
+            type={type}
             side={enquirySide}
             who={iAmReceiver ? otherName : youLabel}
             lead={say}
@@ -264,6 +273,7 @@ export function EnquiryDetail() {
           />
           {e.response && (
             <Bubble
+              type={type}
               side={replySide}
               who={iAmReceiver ? youLabel : otherName}
               text={e.response}

@@ -153,6 +153,8 @@ describe('Home page (UI-S14)', () => {
     expect(sell).toHaveClass('bg-primary-600');
     expect(post).toHaveAttribute('href', '/requirements/new');
     expect(post).not.toHaveClass('bg-primary-600');
+    // Posting a requirement is amber, posting stock is green (UI-S16).
+    expect(post).toHaveClass('border-accent-ink', 'text-accent-ink');
     expect(sell.parentElement).toHaveClass('grid-cols-2');
     expect(screen.queryByText('Service status')).not.toBeInTheDocument();
     expect(screen.queryByText(/Environment/)).not.toBeInTheDocument();
@@ -293,15 +295,17 @@ describe('Home page (UI-S14)', () => {
     expect(within(banner).getByText(/\+1 more/)).toBeInTheDocument();
   });
 
-  it('uses the look of the guide: soft amber, a bell, a round amber number, at least 64 px, no animation', async () => {
+  it('uses the look of the guide: soft green, a bell, a round green number, at least 64 px, no animation', async () => {
     fakeServer({ loggedIn: true, business: true, attention: attention([waitingItem('e1')]) });
     renderApp('/');
 
     const banner = await screen.findByRole('link', { name: /wants 20 Litre Milk/ });
 
-    expect(banner).toHaveClass('bg-accent-soft', 'min-h-16');
+    expect(banner).toHaveClass('bg-primary-50', 'min-h-16');
     const badge = within(banner).getByRole('img', { name: '1 enquiry needs you' });
-    expect(badge).toHaveClass('bg-accent', 'rounded-full', 'text-ink');
+    expect(badge).toHaveClass('bg-primary-600', 'rounded-full', 'text-white');
+    // Amber belongs to the requirements only (UI-S16).
+    expect(banner.outerHTML).not.toMatch(/accent/);
     expect(banner.querySelector('svg')).not.toBeNull();
     expect(banner.outerHTML).not.toMatch(/animate-|bg-\[#|text-\[#/);
   });
@@ -473,7 +477,7 @@ describe('Home page (UI-S14)', () => {
     const cards = within(section).getAllByRole('listitem');
     // r1 (21 Dec) is the newest, then l1 (20 Dec), then l2 (18 Dec).
     expect(cards).toHaveLength(3);
-    expect(cards[0]).toHaveTextContent('Requirement');
+    expect(cards[0]).toHaveTextContent('Wanted');
     expect(cards[0]).toHaveTextContent('Potato');
     expect(cards[0]).toHaveTextContent('12 Quintal · ₹1500 / Quintal');
     expect(cards[0]).toHaveTextContent('Bari');
@@ -481,7 +485,7 @@ describe('Home page (UI-S14)', () => {
       'href',
       '/marketplace/requirements/r1',
     );
-    expect(cards[1]).toHaveTextContent('Stock');
+    expect(cards[1]).toHaveTextContent('For sale');
     expect(cards[1]).toHaveTextContent('10 Litre · ₹50 / Litre');
     expect(within(cards[1]).getByRole('link')).toHaveAttribute('href', '/marketplace/l1');
     expect(within(section).getByRole('link', { name: /See all/ })).toHaveAttribute(
@@ -495,7 +499,7 @@ describe('Home page (UI-S14)', () => {
     renderApp('/');
 
     expect(await screen.findByRole('heading', { name: 'Latest deals' })).toBeInTheDocument();
-    expect(screen.getByText('Stock')).toBeInTheDocument();
+    expect(screen.getByText('For sale')).toBeInTheDocument();
   });
 
   it('hides a part that cannot be loaded and still shows the page', async () => {

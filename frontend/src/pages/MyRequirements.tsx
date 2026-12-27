@@ -55,7 +55,11 @@ export function MyRequirements() {
       <SellTabs />
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{t('requirements.mine.title')}</h1>
-        <ButtonLink to="/requirements/new" className="shrink-0 gap-2 whitespace-nowrap">
+        <ButtonLink
+          to="/requirements/new"
+          variant="wanted"
+          className="shrink-0 gap-2 whitespace-nowrap"
+        >
           <PlusCircleIcon size={20} />
           {t('requirements.postShort')}
         </ButtonLink>

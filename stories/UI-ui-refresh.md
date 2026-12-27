@@ -439,6 +439,34 @@ The owner looks at Part 1 on a phone (English and Hindi), and says what to chang
 
 ---
 
+## UI-S16 — Green for sale, amber wanted
+
+**Status:** Done in code, NOT checked in a real browser  
+**Depends on:** UI-S15. Asked by the owner after users said they could not tell a stock post from a requirement. The product manager sent a colour plan; we kept the idea and changed the details to fit our guide.
+
+**Story:** As a user, I want to see at once if a post is for sale or wanted.
+
+**Decisions made with the owner:**
+
+1. The words are **For sale** and **Wanted** (Hindi: बिक्री के लिए, चाहिए) on every card, detail page and enquiry. They match the tab names. Home no longer says Stock and Requirement.
+2. **Amber means a requirement and nothing else.** The Waiting status, the last-day badges and the Enquiries banner on Home are no longer amber.
+
+**What was done:**
+
+- One helper (`typeTheme`) gives each kind its look, so the pages do not repeat classes.
+- Stock: round green icon. Requirement: rounded-square amber icon. The shape is different on purpose, so colour is never the only sign.
+- Both marketplace tabs and both Sell tabs have a dot and the text colour of their kind.
+- Cards: a For sale or Wanted label at the top, price and "View details" in the colour of the kind. Cards stay white.
+- Enquiry page: the icon, the label and **my bubble** have the colour of the post. The header sentence says it plainly: _Shree Dairy is selling_ or _Shree Dairy wants to buy_. Call and the other person's bubble stay as they were.
+- My enquiries list, the four detail pages and the latest deals on Home have the same look.
+- Post buttons: **Post requirement** is amber (solid on My requirements, soft on the tab, outlined on Home). **Post stock** is green.
+
+**Not taken:** the hex colours of the plan (we use our colour names; the amber text is `accent-ink`, which is easier to read in sunlight), `lucide-react`, `slate` classes, 14 to 15px text, a "Wanted" label on requirements only (both kinds have a label, because "no label" is not a sign).
+
+**Done when:** tests for the icon shapes, the labels in English and Hindi, the tabs, the cards, the enquiry page (icon and bubble), the grey Waiting status and the amber Post button pass; the owner has looked at it on a phone (English and Hindi), in sunlight if possible.
+
+---
+
 ## Older idea list (for My listings)
 
 Kept from the first layout suggestion. Only the look is part of this step.

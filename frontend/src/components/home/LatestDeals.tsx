@@ -6,6 +6,7 @@ import { useListingText } from '../listings/problems';
 import { useUnitName } from '../market/DetailParts';
 import { OwnerCard } from '../market/OwnerCard';
 import { ArrowRightIcon } from '../ui/icons';
+import { TypeTag } from '../ui/typeTheme';
 import { useQuiet } from './useQuiet';
 
 const SHOWN = 3;
@@ -71,11 +72,7 @@ export function LatestDeals() {
                 to={`/marketplace/${l.id}`}
                 code={l.commodity.code}
                 name={text.name(l.commodity)}
-                badge={
-                  <span className="rounded-full bg-primary-100 px-2 py-0.5 text-sm font-semibold text-primary-700">
-                    {t('home.stock')}
-                  </span>
-                }
+                badge={<TypeTag type="stock" />}
                 info={`${t('listings.quantityLine', { quantity: l.quantityAvailable, unit })} · ${t('listings.priceSlash', { price: l.pricePerUnit, unit })}`}
                 place={text.place(l.location)}
                 date={null}
@@ -90,11 +87,8 @@ export function LatestDeals() {
               to={`/marketplace/requirements/${r.id}`}
               code={r.commodity.code}
               name={text.name(r.commodity)}
-              badge={
-                <span className="rounded-full bg-accent-soft px-2 py-0.5 text-sm font-semibold text-accent-ink">
-                  {t('home.requirement')}
-                </span>
-              }
+              type="requirement"
+              badge={<TypeTag type="requirement" />}
               info={
                 r.expectedPricePerUnit !== null
                   ? `${t('listings.quantityLine', { quantity: r.quantity, unit })} · ${t('listings.priceSlash', { price: r.expectedPricePerUnit, unit })}`

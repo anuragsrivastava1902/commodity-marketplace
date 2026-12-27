@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { TypeTag, typeTheme } from '../components/ui/typeTheme';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
@@ -98,21 +99,18 @@ export function MarketplaceRequirement() {
     <div className={r.isMine ? '' : 'pb-28'}>
       <Card>
         <div className="flex items-center gap-3">
-          <CommodityIcon code={r.commodity.code} />
+          <CommodityIcon code={r.commodity.code} type="requirement" />
           <div className="min-w-0 flex-1">
+            <TypeTag type="requirement" />
             <h1 className="text-2xl font-bold break-words">{text.name(r.commodity)}</h1>
-            {r.description && shortNote && (
-              <Pill tone="green" className="mt-1">
-                {r.description}
-              </Pill>
-            )}
+            {r.description && shortNote && <Pill className="mt-1">{r.description}</Pill>}
           </div>
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-4">
           {r.expectedPricePerUnit !== null && (
             <Fact icon={<RupeeIcon size={16} />} label={t('requirements.detail.price')}>
-              <p className="text-xl font-bold text-primary-700">
+              <p className={`text-xl font-bold ${typeTheme.requirement.text}`}>
                 {t('marketplace.priceTag', { price: r.expectedPricePerUnit, unit: unitName })}
               </p>
             </Fact>
@@ -137,7 +135,7 @@ export function MarketplaceRequirement() {
             label={t('requirements.detail.validLabel')}
             className="col-span-2"
           >
-            <p className="inline-flex rounded-full bg-accent-soft px-3 py-1 font-bold text-accent-ink">
+            <p className="inline-flex rounded-full border border-line bg-page px-3 py-1 font-bold">
               {t('requirements.validUntil', { date: text.day(r.validUntil) })}
             </p>
             <p className="mt-1 text-sm text-muted">

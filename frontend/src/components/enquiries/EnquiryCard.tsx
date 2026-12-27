@@ -2,12 +2,12 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { Enquiry } from '../../api/enquiries';
 import { ChevronRightIcon } from '../ui/icons';
-import { Pill } from '../ui/Pill';
+import { TypeTag, postTypeOf } from '../ui/typeTheme';
 import { StatusPill, useEnquiryText } from './enquiryText';
 
 // One enquiry in a list: the whole card is one link. Business first, then what and how much.
 export function EnquiryCard({ enquiry }: { enquiry: Enquiry }) {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const text = useEnquiryText();
   const date = new Intl.DateTimeFormat(i18n.language === 'hi' ? 'hi-IN' : 'en-IN', {
     day: 'numeric',
@@ -24,9 +24,7 @@ export function EnquiryCard({ enquiry }: { enquiry: Enquiry }) {
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <StatusPill status={enquiry.status} />
-            <Pill className="px-2 py-0.5 text-xs">
-              {t(`enquiries.source.${enquiry.sourceType}`)}
-            </Pill>
+            <TypeTag type={postTypeOf(enquiry.sourceType)} />
             <span className="ml-auto text-xs text-muted">{date}</span>
           </span>
           <span className="mt-1 block text-lg font-bold break-words">{text.other(enquiry)}</span>

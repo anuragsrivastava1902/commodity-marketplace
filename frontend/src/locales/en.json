@@ -21,8 +21,6 @@
     "categories": "Categories",
     "latestDeals": "Latest deals",
     "seeAll": "See all",
-    "stock": "Stock",
-    "requirement": "Requirement",
     "activeOne": "Your active post: {{name}} · {{quantity}} {{unit}}",
     "activeMany": "You have {{count}} active posts",
     "feedbackLink": "Send feedback",
@@ -918,12 +916,12 @@
     "waitingCall": "Waiting for a reply. You can also call.",
     "post": {
       "RECEIVER": {
-        "SUPPLY": "Your stock",
-        "REQUIREMENT": "Your requirement"
+        "SUPPLY": "You are selling",
+        "REQUIREMENT": "You want to buy"
       },
       "SENDER": {
-        "SUPPLY": "{{name}}'s stock",
-        "REQUIREMENT": "{{name}}'s requirement"
+        "SUPPLY": "{{name}} is selling",
+        "REQUIREMENT": "{{name}} wants to buy"
       }
     },
     "say": {
@@ -971,5 +969,9 @@
       "testOff": "Alerts are not available right now.",
       "failed": "Could not change the alerts. Please try again."
     }
+  },
+  "postType": {
+    "stock": "For sale",
+    "requirement": "Wanted"
   }
 }

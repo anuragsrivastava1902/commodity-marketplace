@@ -9,6 +9,7 @@ import { FilterBar } from '../components/market/FilterBar';
 import { MarketCard } from '../components/listings/MarketCard';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { TypeDot, typeTheme, type PostType } from '../components/ui/typeTheme';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { RequirementsList } from './RequirementsList';
 
@@ -275,6 +276,9 @@ function SupplyList() {
 const TABS = ['supply', 'requirements'] as const;
 type Tab = (typeof TABS)[number];
 
+// Each tab has the colour of its kind of post (green for sale, amber wanted).
+const TAB_TYPE: Record<Tab, PostType> = { supply: 'stock', requirements: 'requirement' };
+
 // The marketplace has two tabs: what sellers have (default) and what buyers want. The tab is in
 // the address (?type=requirements). Changing the tab clears the filters of the other tab.
 export function Marketplace() {
@@ -322,10 +326,13 @@ export function Marketplace() {
             aria-controls="market-panel"
             tabIndex={tab === name ? 0 : -1}
             onClick={() => choose(name)}
-            className={`min-h-11 flex-1 rounded-full px-3 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
-              tab === name ? 'bg-surface text-ink shadow-card' : 'text-muted'
+            className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-3 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
+              tab === name
+                ? `bg-surface shadow-card ${typeTheme[TAB_TYPE[name]].text}`
+                : 'text-muted'
             }`}
           >
+            <TypeDot type={TAB_TYPE[name]} />
             {t(`marketplace.tabs.${name}`)}
           </button>
         ))}

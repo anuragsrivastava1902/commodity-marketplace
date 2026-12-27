@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { TypeTag } from '../components/ui/typeTheme';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { ApiError } from '../api/client';
@@ -103,14 +104,11 @@ export function MarketplaceListing() {
     <div className={item.isMine ? '' : 'pb-28'}>
       <Card>
         <div className="flex items-center gap-3">
-          <CommodityIcon code={item.commodity.code} />
+          <CommodityIcon code={item.commodity.code} type="stock" />
           <div className="min-w-0 flex-1">
+            <TypeTag type="stock" />
             <h1 className="text-2xl font-bold break-words">{text.name(item.commodity)}</h1>
-            {item.description && shortNote && (
-              <Pill tone="green" className="mt-1">
-                {item.description}
-              </Pill>
-            )}
+            {item.description && shortNote && <Pill className="mt-1">{item.description}</Pill>}
           </div>
         </div>
 
@@ -138,7 +136,7 @@ export function MarketplaceListing() {
             >
               <AvailableUntil
                 day={item.availableUntil}
-                className="inline-flex rounded-full bg-accent-soft px-3 py-1 font-bold text-accent-ink"
+                className="inline-flex rounded-full border border-line bg-page px-3 py-1 font-bold"
               />
               {published && (
                 <p className="mt-1 text-sm text-muted">

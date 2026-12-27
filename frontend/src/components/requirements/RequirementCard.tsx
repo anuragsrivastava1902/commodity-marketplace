@@ -35,6 +35,7 @@ export function RequirementCard({
   if (mine) {
     return (
       <OwnerCard
+        type="requirement"
         to={`/requirements/${r.id}`}
         state={{ search: location.search }}
         code={r.commodity.code}
@@ -47,7 +48,7 @@ export function RequirementCard({
             {r.expectedPricePerUnit !== null && (
               <>
                 {' · '}
-                <span className="font-bold text-primary-600">
+                <span className="font-bold text-accent-ink">
                   {t('listings.priceSlash', { price: r.expectedPricePerUnit, unit })}
                 </span>
               </>
@@ -76,6 +77,7 @@ export function RequirementCard({
 
   return (
     <BrowseCard
+      type="requirement"
       to={`/marketplace/requirements/${r.id}`}
       // The tab and the filters travel with the person, so "Back" returns to the same list.
       state={{ search: location.search }}

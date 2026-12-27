@@ -424,6 +424,38 @@ describe('the marketplace tabs (P2.6-S1)', () => {
   });
 });
 
+describe('green for sale, amber wanted (UI-S16)', () => {
+  it('the Buyers want tab, its cards and its Post button are amber; the other tab keeps green', async () => {
+    fakeServer({ requirements: [makeReq('r1')] });
+    renderApp('/marketplace?type=requirements');
+    const list = await cards();
+
+    expect(screen.getByRole('tab', { name: 'Buyers want' })).toHaveClass('text-accent-ink');
+    expect(screen.getByRole('tab', { name: 'Goods for sale' })).toHaveClass('text-muted');
+    expect(screen.getByRole('tab', { name: 'Goods for sale' }).querySelector('span')).toHaveClass(
+      'rounded-full',
+    );
+    const card = list[0];
+    expect(within(card).getByText('Wanted')).toHaveClass('text-accent-ink');
+    expect(card.querySelector('a > div > span')).toHaveClass('rounded-lg', 'bg-accent-soft');
+    expect(within(card).getByText(/View details/)).toHaveClass('text-accent-ink');
+    expect(screen.getByRole('link', { name: 'Post a requirement' })).toHaveClass(
+      'bg-accent-soft',
+      'text-accent-ink',
+    );
+  });
+
+  it('the Goods for sale tab is green with a round icon and the words For sale', async () => {
+    fakeServer({ requirements: [makeReq('r1')] });
+    renderApp('/marketplace');
+    await screen.findByRole('tab', { name: 'Goods for sale' });
+
+    expect(screen.getByRole('tab', { name: 'Goods for sale' })).toHaveClass('text-primary-700');
+    expect(screen.getByRole('tab', { name: 'Buyers want' })).toHaveClass('text-muted');
+    expect(screen.queryByText('Wanted')).not.toBeInTheDocument();
+  });
+});
+
 describe('the requirement card and the filters (P2.6-S1)', () => {
   it('shows what the buyer needs, no phone, and a View link that keeps the tab', async () => {
     fakeServer({
@@ -630,7 +662,7 @@ describe('the public requirement page (P2.6-S1)', () => {
     expect(screen.getByText('₹1500 / Litre')).toBeInTheDocument();
     expect(screen.getByText('500 Litre')).toBeInTheDocument();
     expect(screen.getByText('Daily')).toBeInTheDocument();
-    expect(screen.getByText(/^Valid until \S/)).toHaveClass('bg-accent-soft');
+    expect(screen.getByText(/^Valid until \S/)).toHaveClass('bg-page');
     // A short note is a tag under the name.
     expect(screen.getByText('Pili sarso')).toHaveClass('rounded-full');
     // Nothing is needed for the quality: no title and no "none given" text.

@@ -210,7 +210,7 @@ export function RequirementsList() {
 
       <div className="mt-3 flex items-center justify-between gap-3">
         <NotAnOrder className="flex-1" />
-        <ButtonLink to="/requirements/new" variant="soft" className="shrink-0">
+        <ButtonLink to="/requirements/new" variant="wantedSoft" className="shrink-0">
           {t('requirements.post')}
         </ButtonLink>
       </div>

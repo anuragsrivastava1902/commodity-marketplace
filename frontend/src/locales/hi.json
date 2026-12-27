@@ -21,8 +21,6 @@
     "categories": "श्रेणियाँ",
     "latestDeals": "ताज़ा सौदे",
     "seeAll": "सब देखें",
-    "stock": "माल",
-    "requirement": "ज़रूरत",
     "activeOne": "आपकी चालू पोस्ट: {{name}} · {{quantity}} {{unit}}",
     "activeMany": "आपकी {{count}} चालू पोस्ट हैं",
     "feedbackLink": "सुझाव भेजें",
@@ -918,12 +916,12 @@
     "waitingCall": "जवाब का इंतज़ार है। आप कॉल भी कर सकते हैं।",
     "post": {
       "RECEIVER": {
-        "SUPPLY": "आपका माल",
-        "REQUIREMENT": "आपकी ज़रूरत"
+        "SUPPLY": "आप बेच रहे हैं",
+        "REQUIREMENT": "आप ख़रीदना चाहते हैं"
       },
       "SENDER": {
-        "SUPPLY": "{{name}} का माल",
-        "REQUIREMENT": "{{name}} की ज़रूरत"
+        "SUPPLY": "{{name}} बेच रहे हैं",
+        "REQUIREMENT": "{{name}} ख़रीदना चाहते हैं"
       }
     },
     "say": {
@@ -971,5 +969,9 @@
       "testOff": "अलर्ट अभी उपलब्ध नहीं हैं।",
       "failed": "अलर्ट बदले नहीं जा सके। कृपया फिर कोशिश करें।"
     }
+  },
+  "postType": {
+    "stock": "बिक्री के लिए",
+    "requirement": "चाहिए"
   }
 }

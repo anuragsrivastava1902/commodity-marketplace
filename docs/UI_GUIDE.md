@@ -77,7 +77,7 @@ Open and Closed are two buttons. Inside each, round chips show the number in eac
 ## Detail pages (one listing, one requirement)
 
 - No bottom menu. The header has **← Back** and the language pill. A bar fixed at the bottom has one big **Call** button with the number on it (a visitor sees **Log in** there).
-- Top card: icon, name, a short note as a tag, then price and quantity side by side (full unit name), then the place, then the last day in a soft amber badge.
+- Top card: icon, name, a short note as a tag, then price and quantity side by side (full unit name), then the place, then the last day in a grey badge (amber is only for requirements).
 - Quality shows as tags, and only when there is something to show. No "nothing given" texts.
 - The buyer or seller is one card that is a link to their page, with a chevron.
 - "This is a requirement, not an order" stays, at the bottom, small, with an (i) icon.
@@ -128,9 +128,9 @@ A long form is split into **small cards** (for example What are you selling? / W
 ## Home
 
 - The greeting is the page title (`Namaste, Anurag`) with the business village in a small pill. Two buttons side by side: Sell stock (solid) and Post requirement (outlined).
-- Right under the two buttons, **only when something needs me**: the **Enquiries banner**. It is **one slim row** (64px or more), soft amber (`accent-soft`, the normal corner and shadow), and one link. At the left a **bell** in a white circle with a **round number badge** (solid `accent`, dark `ink` text) on it, like a notification bubble. Then the **real sentence** about the newest item, with the right direction: _Sita Devi wants 20 Litre Milk_ (a buyer asks about my stock), _RajuRampal Dairy can supply 23 Quintal Potato_ (a seller answers my requirement), _Shree Dairy replied to your enquiry about Milk_ or _... to your offer of Milk_. Under it one small line in dark brown: **Waiting for your reply** or **New reply**, the time ("10 minutes ago") and "+2 more" when there is more. One item opens that enquiry; several open My enquiries. No list, no title, no foot link, no phone number, no animation. It is hidden for a visitor, when nothing needs me and when it cannot load.
+- Right under the two buttons, **only when something needs me**: the **Enquiries banner**. It is **one slim row** (64px or more), soft green (`primary-50`, the normal corner and shadow), and one link. At the left a **bell** in a white circle with a **round number badge** (solid `primary-600`, white text) on it, like a notification bubble. Then the **real sentence** about the newest item, with the right direction: _Sita Devi wants 20 Litre Milk_ (a buyer asks about my stock), _RajuRampal Dairy can supply 23 Quintal Potato_ (a seller answers my requirement), _Shree Dairy replied to your enquiry about Milk_ or _... to your offer of Milk_. Under it one small line in dark green: **Waiting for your reply** or **New reply**, the time ("10 minutes ago") and "+2 more" when there is more. One item opens that enquiry; several open My enquiries. No list, no title, no foot link, no phone number, no animation. It is hidden for a visitor, when nothing needs me and when it cannot load.
 - Under it, **only when alerts can be turned on here** (the browser can do push, the server has keys, this phone is off, the browser has not blocked us, and it was not hidden): the **Alerts banner**. It is **one slim row** (56px, white card with the thin border, no title and no list): a small green bell, one short line (_Get alerts for enquiries and replies_, two lines at most), a soft green **Turn on** button (44px) and a quiet **×** button (44px, named _Not now_) that hides the banner for 7 days. The browser's own Allow/Block question comes only after **Turn on**. A failure says so in the same row. It is calm (white, not amber), so the amber Enquiries banner stays the one that shouts.
-- Then, only when there is something: the active row, four round category icons, and the latest deals (stock with a green badge, requirement with an amber badge). A part that cannot load is hidden. There is no technical status on Home.
+- Then, only when there is something: the active row, four round category icons, and the latest deals (each card has the For sale or Wanted label at the top right). A part that cannot load is hidden. There is no technical status on Home.
 
 ## Filters sheet: Place
 
@@ -139,7 +139,27 @@ A long form is split into **small cards** (for example What are you selling? / W
 ## Enquiry page (one enquiry)
 
 - Like the other detail pages: **← My enquiries** in the header (to the tab the person came from), the language pill, **no bottom menu and no footer**.
-- **Summary card (about the post only):** round commodity icon and name, the status badge at the top right (soft amber Waiting, soft green Replied, grey Closed), **whose post it is** (_Your stock_, _Your requirement_, _Shree Dairy's stock_, _Anurag's requirement_), one price line **with its label** (_Listed price_ or _Expected price_), and the place with a pin. **No amount here**: the amount belongs to the first message.
-- **Chat card, like WhatsApp:** a header (round icon, the business in bold, one muted line with the person and the phone, a soft green **Call** button), a thin line, and then the bubbles. **My** messages are on the **right** in soft green (`primary-100`), **their** messages on the **left** in grey (`page`), at most 85% wide, each with a small name on top (**You** or the name) and the time at the bottom right. The first bubble starts with a bold line that says what it is: _You asked about 20 Litre_, _You can supply 23 Quintal_, _Sita Devi wants 20 Litre_, _RajuRampal Dairy can supply 23 Quintal_ (without an amount: _... about this stock_, _... can supply this_). There is one message and one reply, so after the reply a muted line says **To talk more, please call.**
+- **Summary card (about the post only):** round commodity icon and name, the **For sale / Wanted** label above the name, the status badge at the top right (grey Waiting, soft green Replied, grey Closed), **whose post it is** (_You are selling_, _You want to buy_, _Shree Dairy is selling_, _Anurag wants to buy_), one price line **with its label** (_Listed price_ or _Expected price_), and the place with a pin. **No amount here**: the amount belongs to the first message.
+- **Chat card, like WhatsApp:** a header (round icon, the business in bold, one muted line with the person and the phone, a soft green **Call** button), a thin line, and then the bubbles. **My** messages are on the **right** in the colour of the post (soft green `primary-100` for stock, soft amber `accent-soft` for a requirement), **their** messages on the **left** in grey (`page`), at most 85% wide, each with a small name on top (**You** or the name) and the time at the bottom right. The first bubble starts with a bold line that says what it is: _You asked about 20 Litre_, _You can supply 23 Quintal_, _Sita Devi wants 20 Litre_, _RajuRampal Dairy can supply 23 Quintal_ (without an amount: _... about this stock_, _... can supply this_). There is one message and one reply, so after the reply a muted line says **To talk more, please call.**
 - **Your reply** (only the receiver of a Pending enquiry, once): quick-reply chips (44px, they wrap; they fill the box and never send), a 3-line box, a line with (i) _You can reply only once._ and the counter, and one full-width solid green **Send reply**.
 - **Close this enquiry** is a quiet muted text button (44px) under the reply card, with an "are you sure?" popup. The line "An enquiry is not an order" is **not** on this page (it is on the form where the enquiry is sent).
+
+## Green for sale, amber wanted (UI-S16)
+
+People could not tell a stock post from a requirement. Now each kind has **one look, everywhere** (one helper, `typeTheme`, in `components/ui/typeTheme.tsx`, made only from our colours):
+
+|                       | Goods for sale (stock)                      | Buyers want (requirement)                                                                |
+| --------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Word                  | **For sale** (बिक्री के लिए)                  | **Wanted** (चाहिए)                                                                       |
+| Icon                  | **round**, `primary-100` with `primary-700` | **rounded square**, `accent-soft` with `accent-ink`                                      |
+| Mark before the word  | round dot                                   | square dot                                                                               |
+| Price, link, tab text | `primary-600` / `primary-700`               | `accent-ink`                                                                             |
+| My chat bubble        | `primary-100`                               | `accent-soft`                                                                            |
+| Post button           | solid green **Post stock**                  | amber **Post requirement** (solid on My requirements, soft on the tab, outlined on Home) |
+
+- **Never colour alone:** there is always a word, and the icon shape is different too (it helps in sunlight and for colour-blind people).
+- **Cards stay white.** The colour is only on the icon, the label, the price and the links.
+- **Amber means a requirement and nothing else.** Waiting is grey, the last-day badges are grey, the Enquiries banner on Home is green.
+- **The same on every page:** both tabs of the marketplace and of the Sell menu (a dot and the text colour of the open tab), the cards, the detail pages, My enquiries, the enquiry page, the latest deals on Home.
+- **Stays green for both:** Call, Save, Send enquiry, Show results and every other action. The other person's chat bubble stays grey.
+- The amber text is the dark `accent-ink` (7 to 1 on white), not the bright `accent`, which is too light as text.
