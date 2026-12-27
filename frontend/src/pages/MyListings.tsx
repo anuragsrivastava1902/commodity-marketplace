@@ -180,8 +180,8 @@ export function MyListings() {
               }}
               className={`min-h-11 shrink-0 rounded-full border px-3 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
                 filter === f
-                  ? 'border-primary-600 bg-primary-100 text-primary-700'
-                  : 'border-line bg-surface text-ink hover:bg-primary-50'
+                  ? 'border-ink bg-ink text-white'
+                  : 'border-line bg-surface text-ink hover:bg-page'
               }`}
             >
               {number === null ? label : t('listings.withCount', { label, count: number })}

@@ -246,7 +246,7 @@ export function EnquiryDetail() {
 
       <Card className="mt-3">
         <div className="flex items-center gap-3">
-          <IconCircle>
+          <IconCircle type="neutral">
             {other.businessName ? <StoreIcon size={26} /> : <UserIcon size={26} />}
           </IconCircle>
           <div className="min-w-0 flex-1">

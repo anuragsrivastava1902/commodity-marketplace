@@ -172,9 +172,18 @@ export function CommodityIcon({ code, type = 'stock' }: { code: string; type?: P
 
 // A soft background for an icon (a business, a commodity). Stock is a green circle. A
 // requirement is an amber rounded square, so the two differ by shape as well as colour.
-export function IconCircle({ children, type = 'stock' }: { children: ReactNode; type?: PostType }) {
+export function IconCircle({
+  children,
+  type = 'stock',
+}: {
+  children: ReactNode;
+  // 'neutral' is for something that is not a kind of post (a seller, a buyer, a business).
+  type?: PostType | 'neutral';
+}) {
   return (
-    <span className={`flex size-12 shrink-0 items-center justify-center ${typeTheme[type].icon}`}>
+    <span
+      className={`flex size-12 shrink-0 items-center justify-center ${type === 'neutral' ? 'rounded-full bg-line text-muted' : typeTheme[type].icon}`}
+    >
       {children}
     </span>
   );

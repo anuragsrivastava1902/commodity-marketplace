@@ -163,3 +163,15 @@ People could not tell a stock post from a requirement. Now each kind has **one l
 - **The same on every page:** both tabs of the marketplace and of the Sell menu (a dot and the text colour of the open tab), the cards, the detail pages, My enquiries, the enquiry page, the latest deals on Home.
 - **Stays green for both:** Call, Save, Send enquiry, Show results and every other action. The other person's chat bubble stays grey.
 - The amber text is the dark `accent-ink` (7 to 1 on white), not the bright `accent`, which is too light as text.
+
+### Green and amber are only for the kind of post (UI-S17)
+
+Green was also the colour of common controls, so a green chip sat under an amber tab. Now the **common controls are neutral** (dark `ink`, grey `line`, `muted`, `subtle`):
+
+- **Language pill:** the chosen language is dark `ink` with white text.
+- **Chips** (All, commodities, My listings status chips) and the **Filters** button: the chosen chip is dark `ink` with white text; Filters has a grey border and dark text. The **Place pills** in the Filters sheet and the **Open / Closed** underline are dark too.
+- **Back links** (header and seller page) are dark `ink`.
+- **Seller, buyer and business icon:** a grey circle (`line` with `muted`), because they are not a kind of post.
+- **Small icons before a fact** (price, quantity, place, dates) are `subtle` grey.
+
+**Stays green:** the logo, the active tab of the bottom menu, the Call button, Save and Send buttons, the focus ring, and everything of **For sale**. **Stays amber:** everything of **Wanted**.

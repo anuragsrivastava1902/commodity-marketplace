@@ -467,6 +467,30 @@ The owner looks at Part 1 on a phone (English and Hindi), and says what to chang
 
 ---
 
+## UI-S17 — Common controls are neutral
+
+**Status:** Done in code, NOT checked in a real browser  
+**Depends on:** UI-S16. Asked by the owner: green was doing two jobs (For sale and common controls), so a green chip sat under the amber Buyers want tab.
+
+**Story:** As a user, I want green to mean only "for sale" and amber to mean only "wanted".
+
+**What was done (colours only, no change of layout or spacing):**
+
+- The language pill, the chosen chip (All, commodities, My listings status chips), the Back links and the Place pills are dark (`ink`), not green.
+- The Filters button, the Open / Closed underline are neutral too (same collision, same fix; the owner's list named the main ones and we followed the same rule).
+- The icon of a seller, a buyer or the other business is a grey circle, not green.
+- The small icons before price, quantity, place and dates are grey.
+
+**Kept:** green for the logo, the active item of the bottom menu, Call, the Save and Send buttons and the focus ring, and for everything of For sale; amber for everything of Wanted.
+
+**Not taken:** the hex colours of the request (we use `ink`, `line`, `muted` and `subtle`, which are the same slate-grey idea and already pass the contrast tests).
+
+**Not changed on purpose:** the round icons of the four categories on Home and of the rows in My account (they are not under a coloured tab; can be looked at again after the phone check).
+
+**Done when:** tests for the dark language pill, the dark chips, the grey seller icon, the grey fact icons and the dark Back link pass; the owner has looked at it on a phone (English and Hindi).
+
+---
+
 ## Older idea list (for My listings)
 
 Kept from the first layout suggestion. Only the look is part of this step.

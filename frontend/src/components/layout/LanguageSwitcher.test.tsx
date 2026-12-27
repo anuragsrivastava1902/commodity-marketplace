@@ -12,6 +12,15 @@ describe('LanguageSwitcher', () => {
     expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('is neutral (dark), not green, so green and amber keep one meaning (UI-S17)', () => {
+    mockFetch(okResponse([]));
+    renderApp('/');
+
+    expect(screen.getByRole('button', { name: 'English' })).toHaveClass('bg-ink', 'text-white');
+    expect(screen.getByRole('button', { name: 'हिन्दी' })).not.toHaveClass('bg-ink');
+    expect(screen.getByRole('group', { name: 'Language' }).outerHTML).not.toMatch(/primary/);
+  });
+
   it('changes all the text, the page language and the saved choice when Hindi is pressed', async () => {
     mockFetch(okResponse([]));
     renderApp('/');

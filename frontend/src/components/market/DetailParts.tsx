@@ -29,7 +29,7 @@ export function Fact({
   return (
     <div className={className}>
       <p className="flex items-center gap-1.5 text-sm text-muted">
-        <span className="text-primary-700">{icon}</span>
+        <span className="text-subtle">{icon}</span>
         {label}
       </p>
       <div className="mt-0.5 break-words">{children}</div>
@@ -52,9 +52,9 @@ export function PartyCard({
   return (
     <Link
       to={to}
-      className="mt-2 flex min-h-16 items-center gap-3 rounded-card border border-line bg-surface p-3 hover:bg-primary-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+      className="mt-2 flex min-h-16 items-center gap-3 rounded-card border border-line bg-surface p-3 hover:bg-page focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
     >
-      <IconCircle>
+      <IconCircle type="neutral">
         <StoreIcon size={26} />
       </IconCircle>
       <span className="min-w-0 flex-1">

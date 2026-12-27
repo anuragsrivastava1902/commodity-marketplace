@@ -92,14 +92,14 @@ export function Seller() {
     <button
       type="button"
       onClick={() => navigate(-1)}
-      className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
+      className="inline-flex min-h-11 items-center font-semibold text-ink underline"
     >
       {t('seller.back')}
     </button>
   ) : (
     <Link
       to="/marketplace"
-      className="inline-flex min-h-11 items-center font-semibold text-primary-700 underline"
+      className="inline-flex min-h-11 items-center font-semibold text-ink underline"
     >
       {t('marketplace.detail.back')}
     </Link>

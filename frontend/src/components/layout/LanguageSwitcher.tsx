@@ -22,7 +22,7 @@ export function LanguageSwitcher() {
             onClick={() => void i18n.changeLanguage(code)}
             className={
               'min-h-10 min-w-11 rounded-full px-3 text-base font-semibold transition-colors ' +
-              (active ? 'bg-primary-600 text-white' : 'text-ink hover:bg-primary-50')
+              (active ? 'bg-ink text-white' : 'text-ink hover:bg-page')
             }
           >
             {label}

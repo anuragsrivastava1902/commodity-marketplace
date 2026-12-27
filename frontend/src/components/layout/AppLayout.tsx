@@ -128,7 +128,7 @@ export function AppLayout() {
             <Link
               to={back.to}
               aria-label={back.describe}
-              className="inline-flex min-h-11 items-center gap-2 text-base font-bold text-primary-700"
+              className="inline-flex min-h-11 items-center gap-2 text-base font-bold text-ink"
             >
               <ArrowLeftIcon size={24} />
               {back.label}

@@ -48,9 +48,7 @@ export function FilterBar(props: FilterBarProps) {
   );
   const chip = (active: boolean) =>
     `min-h-11 rounded-full border px-4 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
-      active
-        ? 'border-primary-600 bg-primary-600 text-white'
-        : 'border-line bg-surface text-ink hover:bg-primary-50'
+      active ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink hover:bg-page'
     }`;
 
   return (
@@ -90,7 +88,7 @@ export function FilterBar(props: FilterBarProps) {
             props.onOpen();
             setOpen(true);
           }}
-          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-primary-600 bg-surface px-4 font-semibold text-primary-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-edge bg-surface px-4 font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
         >
           <FilterIcon size={20} />
           {props.count > 0

@@ -367,6 +367,10 @@ describe('Marketplace list (S4)', () => {
     await waitFor(() => expect(chip('Wheat')).toBeInTheDocument());
     expect(chip('All')).toHaveAttribute('aria-pressed', 'true');
     expect(chip('Milk')).toHaveAttribute('aria-pressed', 'false');
+    // The chips and the Filters button are neutral (dark), so green and amber keep their meaning.
+    expect(chip('All')).toHaveClass('bg-ink', 'text-white');
+    expect(chip('Milk')).not.toHaveClass('bg-ink');
+    expect(screen.getByRole('button', { name: 'Filters' })).toHaveClass('border-edge', 'text-ink');
 
     await userEvent.click(chip('Wheat'));
 
@@ -626,6 +630,18 @@ describe('Marketplace listing page (S5)', () => {
     expect(screen.getByText(/^Published on .*2026/)).toBeInTheDocument();
     expect(screen.getByText('Shree Ram Dairy')).toBeInTheDocument();
     expect(screen.getByText('Dairy')).toBeInTheDocument();
+    // The seller is not a kind of post: grey icon. The small icons of the facts are grey too.
+    const seller = screen.getByText('Shree Ram Dairy').closest('a') as HTMLElement;
+    expect(seller.querySelector('span')).toHaveClass('bg-line', 'text-muted');
+    expect(screen.getByText('Village of the stock').querySelector('span')).toHaveClass(
+      'text-subtle',
+    );
+    // The big commodity icon keeps the green of stock.
+    expect(
+      screen.getByRole('heading', { name: 'Milk', level: 1 }).parentElement?.previousElementSibling,
+    ).toHaveClass('bg-primary-100');
+    // The back link is dark, not green.
+    expect(screen.getByRole('link', { name: 'Back to the marketplace' })).toHaveClass('text-ink');
     expect(screen.getByText('Bari, Rudauli, Ayodhya')).toBeInTheDocument();
     expect(screen.getByText('Log in to see the phone number.')).toBeInTheDocument();
     expect(within(screen.getByRole('main')).getByRole('link', { name: 'Log in' })).toHaveAttribute(

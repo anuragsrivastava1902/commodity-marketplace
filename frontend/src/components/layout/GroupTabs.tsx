@@ -19,7 +19,7 @@ export function GroupTabs({ group, onChange }: { group: Group; onChange: (g: Gro
           aria-pressed={group === g}
           onClick={() => onChange(g)}
           className={`-mb-px min-h-11 flex-1 border-b-4 px-4 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
-            group === g ? 'border-primary-600 text-primary-700' : 'border-transparent text-muted'
+            group === g ? 'border-ink text-ink' : 'border-transparent text-muted'
           }`}
         >
           {t(`listings.group.${g}`)}

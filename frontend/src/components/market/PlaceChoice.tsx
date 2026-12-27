@@ -49,9 +49,7 @@ function PlacePills({
                 setOpened(false);
               }}
               className={`min-h-11 rounded-full border px-4 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
-                active
-                  ? 'border-primary-600 bg-primary-100 text-primary-700'
-                  : 'border-line bg-surface text-ink'
+                active ? 'border-ink bg-line text-ink' : 'border-line bg-surface text-ink'
               }`}
             >
               {p.label}
@@ -64,7 +62,7 @@ function PlacePills({
         aria-expanded={open}
         aria-controls="filter-place-boxes"
         onClick={() => setOpened(!open)}
-        className="mt-2 inline-flex min-h-11 items-center gap-1 font-semibold text-primary-700"
+        className="mt-2 inline-flex min-h-11 items-center gap-1 font-semibold text-ink"
       >
         {t('marketplace.anotherPlace')}
         <ChevronRightIcon size={18} className={open ? '-rotate-90' : 'rotate-90'} />
