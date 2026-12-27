@@ -172,7 +172,7 @@ Green was also the colour of common controls, so a green chip sat under an amber
 - **Chips** (All, commodities, My listings status chips) and the **Filters** button: the chosen chip is dark `ink` with white text; Filters has a grey border and dark text. The **Place pills** in the Filters sheet and the **Open / Closed** underline are dark too.
 - **My enquiries:** the status chips (Waiting, Replied, Closed) and **Previous / Next** are neutral (a `neutral` button: grey border, dark text). The **Replied** label is a filled grey (`line`), not green. The Sent / Received tabs were already neutral.
 - **Back links** (header and seller page) are dark `ink`.
-- **Seller, buyer and business icon:** a grey circle (`line` with `muted`), because they are not a kind of post.
+- **Icons that are not a kind of post** (seller, buyer, business, the avatar with the first letter, Alerts, Feedback, My business, My enquiries and the admin rows) are a grey circle (`line` with `muted`). This is now the **default** of `IconCircle`. In **My account** only two rows have a colour: **My listings** (green circle) and **My requirements** (amber rounded square).
 - **Small icons before a fact** (price, quantity, place, dates) are `subtle` grey.
 
 **Stays green:** the logo, the active tab of the bottom menu, the Call button, Save and Send buttons, the focus ring, and everything of **For sale**. **Stays amber:** everything of **Wanted**.

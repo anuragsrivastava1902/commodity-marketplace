@@ -170,14 +170,15 @@ export function CommodityIcon({ code, type = 'stock' }: { code: string; type?: P
   );
 }
 
-// A soft background for an icon (a business, a commodity). Stock is a green circle. A
+// A soft background for an icon. Stock is a green circle. A
 // requirement is an amber rounded square, so the two differ by shape as well as colour.
 export function IconCircle({
   children,
-  type = 'stock',
+  type = 'neutral',
 }: {
   children: ReactNode;
-  // 'neutral' is for something that is not a kind of post (a seller, a buyer, a business).
+  // Grey by default: green and amber are only for a kind of post (stock, requirement). Grey is
+  // for everything else (a seller, a buyer, a business, a person, a setting).
   type?: PostType | 'neutral';
 }) {
   return (

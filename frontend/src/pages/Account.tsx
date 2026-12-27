@@ -200,12 +200,14 @@ export function Account() {
           />
           <MenuRow
             to="/listings"
+            type="stock"
             icon={<BoxIcon size={26} />}
             title={t('listings.title')}
             help={t('account.listingsText')}
           />
           <MenuRow
             to="/requirements"
+            type="requirement"
             icon={<ClipboardIcon size={26} />}
             title={t('account.manageRequirements')}
             help={t('account.requirementsText')}

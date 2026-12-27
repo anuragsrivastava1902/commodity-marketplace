@@ -54,7 +54,7 @@ export function PartyCard({
       to={to}
       className="mt-2 flex min-h-16 items-center gap-3 rounded-card border border-line bg-surface p-3 hover:bg-page focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
     >
-      <IconCircle type="neutral">
+      <IconCircle>
         <StoreIcon size={26} />
       </IconCircle>
       <span className="min-w-0 flex-1">

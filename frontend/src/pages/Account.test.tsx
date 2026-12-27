@@ -60,6 +60,23 @@ describe('My account: profile', () => {
     expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
   });
 
+  it('only My listings is green and My requirements amber; the avatar and the other icons are grey (UI-S17)', async () => {
+    saveToken('saved-token');
+    mockFetch(okResponse({ user: { ...USER, systemRole: 'ADMIN' } }));
+    renderApp('/account');
+
+    const icon = async (name: RegExp) =>
+      (await screen.findByRole('link', { name })).querySelector('span') as HTMLElement;
+
+    expect(await icon(/^My listings/)).toHaveClass('rounded-full', 'bg-primary-100');
+    expect(await icon(/^My requirements/)).toHaveClass('rounded-lg', 'bg-accent-soft');
+    for (const name of [/^My business/, /^My enquiries/, /^Send feedback/, /^Manage users/]) {
+      expect(await icon(name)).toHaveClass('rounded-full', 'bg-line', 'text-muted');
+    }
+    // The first letter of the name is grey too.
+    expect(screen.getByText('R').parentElement).toHaveClass('bg-line');
+  });
+
   it('has a Send feedback row for everybody, and the admin list only for an admin', async () => {
     saveToken('saved-token');
     mockFetch(okResponse({ user: USER }));

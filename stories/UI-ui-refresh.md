@@ -479,14 +479,14 @@ The owner looks at Part 1 on a phone (English and Hindi), and says what to chang
 - The language pill, the chosen chip (All, commodities, My listings status chips), the Back links and the Place pills are dark (`ink`), not green.
 - The Filters button, the Open / Closed underline are neutral too (same collision, same fix; the owner's list named the main ones and we followed the same rule).
 - My enquiries: the status chips and Previous / Next are neutral, and the **Replied** label is a filled grey (green looked like For sale).
-- The icon of a seller, a buyer or the other business is a grey circle, not green.
+- The icon of a seller, a buyer or the other business is a grey circle, not green. The same for the rows of My account, the avatar with the first letter, the Alerts row and the business icon on My business. Only **My listings** (green circle) and **My requirements** (amber square) keep the colour of their kind.
 - The small icons before price, quantity, place and dates are grey.
 
 **Kept:** green for the logo, the active item of the bottom menu, Call, the Save and Send buttons and the focus ring, and for everything of For sale; amber for everything of Wanted.
 
 **Not taken:** the hex colours of the request (we use `ink`, `line`, `muted` and `subtle`, which are the same slate-grey idea and already pass the contrast tests).
 
-**Not changed on purpose:** the green "Active" badge of a listing or a requirement and the other outlined green buttons (Try again, Ask seller, Cancel), the round icons of the four categories on Home and of the rows in My account. The Active badge and the green outlined buttons can sit under an amber tab: to be decided after the phone check.
+**Not changed on purpose:** the green "Active" badge of a listing or a requirement and the other outlined green buttons (Try again, Ask seller, Cancel), the round icons of the four categories on Home (they open the Goods for sale tab, so green fits). The Active badge and the green outlined buttons can sit under an amber tab: to be decided after the phone check.
 
 **Done when:** tests for the dark language pill, the dark chips, the grey seller icon, the grey fact icons and the dark Back link pass; the owner has looked at it on a phone (English and Hindi).
 
