@@ -12,6 +12,7 @@ import {
 } from '../ui/icons';
 import { FormPageContext } from './FormPage';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { WakingNote } from './WakingNote';
 
 // Four items, with an icon each (more do not fit on a 360px phone). Log out is in My account.
 // A visitor sees Log in instead of My account. Sell opens My listings and My requirements.
@@ -177,6 +178,7 @@ export function AppLayout() {
       )}
 
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 p-4 outline-none">
+        <WakingNote />
         <FormPageContext.Provider value={setFormPage}>
           <Outlet />
         </FormPageContext.Provider>

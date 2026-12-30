@@ -973,5 +973,9 @@
   "postType": {
     "stock": "For sale",
     "requirement": "Wanted"
+  },
+  "waking": {
+    "title": "The service is waking up",
+    "text": "It sleeps when nobody uses it. This can take up to a minute. Please wait, the page will load by itself."
   }
 }
