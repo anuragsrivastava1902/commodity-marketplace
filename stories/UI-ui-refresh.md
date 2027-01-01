@@ -506,7 +506,9 @@ The owner looks at Part 1 on a phone (English and Hindi), and says what to chang
 - With four or fewer, there is no All button.
 - The space under the heading is smaller, and **Post requirement** on Home is solid amber.
 
-**Not taken:** `rounded-t-3xl` and hex colours (the sheet is our usual sheet with the usual corner), a different icon for each commodity (we have only the milk icon and a grain icon, see the open question about icons), the address uses the commodity id, not a slug (we have no slug).
+- **Commodity icons** (owner's choice: draw them ourselves): milk, wheat, garlic, potato, mustard, rice, maize (Makka), chickpea (Chana), lentil (Daal), ghee and jaggery, all in the same line style as the milk icon. They are drawn for this project: no icon library, no download, no licence. They are picked by the commodity code (MAKKA, MAIZE and CORN are the same icon; DAAL, DAL and LENTIL too). A commodity with no icon yet (one the admin adds later) shows the grain icon.
+
+**Not taken:** `rounded-t-3xl` and hex colours (the sheet is our usual sheet with the usual corner), downloaded icon sets (Tabler is MIT and would have been free, but it has no garlic, potato or mustard), the address uses the commodity id, not a slug (we have no slug).
 
 **Done when:** tests for the All button (shown and hidden), the grid, the tap, the close button and Hindi pass; the owner has looked at it on a phone.
 

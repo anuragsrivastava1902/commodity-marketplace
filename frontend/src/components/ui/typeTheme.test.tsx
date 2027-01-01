@@ -58,4 +58,35 @@ describe('the look of the two kinds of post (UI-S16)', () => {
     expect(postTypeOf('SUPPLY')).toBe('stock');
     expect(postTypeOf('REQUIREMENT')).toBe('requirement');
   });
+
+  it('each known commodity has its own icon, the same names share one, an unknown code gets grain', () => {
+    const svg = (code: string) => {
+      const { container, unmount } = render(<CommodityIcon code={code} />);
+      const html = container.querySelector('svg')!.innerHTML;
+      unmount();
+      return html;
+    };
+    const known = [
+      'MILK',
+      'WHEAT',
+      'GARLIC',
+      'POTATO',
+      'MUSTARD',
+      'RICE',
+      'MAKKA',
+      'CHANA',
+      'DAAL',
+      'GHEE',
+      'JAGGERY',
+    ];
+    // Eleven commodities, eleven different drawings.
+    expect(new Set(known.map(svg)).size).toBe(known.length);
+    // Other common names, and any letter case, give the same icon.
+    expect(svg('maize')).toBe(svg('MAKKA'));
+    expect(svg('CORN')).toBe(svg('MAKKA'));
+    expect(svg('dal')).toBe(svg('DAAL'));
+    expect(svg('garlic')).toBe(svg('GARLIC'));
+    // A commodity the admin adds later (no icon yet) shows the grain icon.
+    expect(svg('SOMETHING_NEW')).toBe(svg('WHEAT'));
+  });
 });

@@ -144,6 +144,10 @@ A long form is split into **small cards** (for example What are you selling? / W
 - **Your reply** (only the receiver of a Pending enquiry, once): quick-reply chips (44px, they wrap; they fill the box and never send), a 3-line box, a line with (i) _You can reply only once._ and the counter, and one full-width solid green **Send reply**.
 - **Close this enquiry** is a quiet muted text button (44px) under the reply card, with an "are you sure?" popup. The line "An enquiry is not an order" is **not** on this page (it is on the form where the enquiry is sent).
 
+## Commodity icons
+
+Each commodity has its own line icon in the style of the milk icon (24 grid, round stroke, one colour): milk, wheat, garlic, potato, mustard, rice, maize, chickpea, lentil, ghee, jaggery. They are in `components/ui/icons.tsx` and are picked by the commodity **code** (capital or small letters do not matter). A new commodity with no icon shows the **grain** icon, so the page never breaks. To add one: draw a new icon in the same style and add its code to the `GLYPHS` list.
+
 ## Green for sale, amber wanted (UI-S16)
 
 People could not tell a stock post from a requirement. Now each kind has **one look, everywhere** (one helper, `typeTheme`, in `components/ui/typeTheme.tsx`, made only from our colours):

@@ -159,10 +159,112 @@ const GrainIcon = (p: IconProps) => (
   </Icon>
 );
 
-// The icon of a commodity, in a soft green circle. Any commodity without its own icon gets the
-// default one. Pass the commodity code (for example MILK).
+// The icons of the commodities we know, in the same line style as the milk icon. They are drawn
+// for this project (no icon library, no download), so there is no licence to think about.
+const GarlicIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 3v3" />
+    <path d="M12 6c4 2.5 6.5 5.5 6.5 9a6.5 6.5 0 0 1-13 0c0-3.5 2.5-6.5 6.5-9Z" />
+    <path d="M12 8v13M9.5 9.5c-1.5 2.5-1.5 7.5 0 10.5M14.5 9.5c1.5 2.5 1.5 7.5 0 10.5" />
+  </Icon>
+);
+
+const PotatoIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M6 9.5C7.5 5.5 13.5 4 17.5 7c3.5 2.6 4 7.5 1 11-2.8 3.2-8.5 3-12 1.2C3.5 17.8 3.8 12.5 6 9.5Z" />
+    <path d="M10 10h.01M14.5 12.5h.01M9.5 15h.01M15 16.5h.01" />
+  </Icon>
+);
+
+const MustardIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 21V7" />
+    <path d="M12 17l-4-3M12 17l4-3M12 13l-3.5-3M12 13l3.5-3" />
+    <circle cx="7" cy="13" r="1.2" />
+    <circle cx="17" cy="13" r="1.2" />
+    <circle cx="8.5" cy="9" r="1.2" />
+    <circle cx="15.5" cy="9" r="1.2" />
+    <circle cx="12" cy="4.5" r="1.8" />
+  </Icon>
+);
+
+const RiceIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 11h16c0 5-3.5 8-8 8s-8-3-8-8Z" />
+    <path d="M9 21h6" />
+    <path d="M6.5 11C7 8 9 6 12 6s5 2 5.5 5" />
+    <path d="M10 8.5h.01M13.5 8h.01M12 10h.01M15.5 10h.01M8.8 10.2h.01" />
+  </Icon>
+);
+
+const MaizeIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 3c3 2 4.5 5.5 4.5 10S15 19 12 21c-3-2-4.5-4-4.5-8S9 5 12 3Z" />
+    <path d="M12 3v18M8 9h8M7.5 13h9M8.5 17h7" />
+    <path d="M7.5 21C4.5 19.5 3 16.5 3 13.5M16.5 21c3-1.5 4.5-4.5 4.5-7.5" />
+  </Icon>
+);
+
+const ChickpeaIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 6c4.2 0 7 3 7 7s-3 7-7 7-7-3-7-7 2.8-7 7-7Z" />
+    <path d="M14 6.5l2-3.5" />
+    <path d="M8.5 12c2 1.2 5 1.2 7 0" />
+  </Icon>
+);
+
+const LentilIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <ellipse cx="8" cy="9" rx="3.8" ry="2.6" transform="rotate(-25 8 9)" />
+    <ellipse cx="16.5" cy="9.5" rx="3.8" ry="2.6" transform="rotate(25 16.5 9.5)" />
+    <ellipse cx="12" cy="16.5" rx="3.8" ry="2.6" />
+    <path d="M6.5 8.5l3 1M15 10l3-1M10.5 16.5h3" />
+  </Icon>
+);
+
+const GheeIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M8 4h8v3H8Z" />
+    <path d="M7 7h10l1 3v8a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-8Z" />
+    <path d="M6 12.5h12" />
+  </Icon>
+);
+
+const JaggeryIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 4l7.5 4v8L12 20l-7.5-4V8Z" />
+    <path d="M4.5 8L12 12l7.5-4M12 12v8" />
+  </Icon>
+);
+
+// The icon for a commodity code (an unknown code gets the grain icon). Some commodities have
+// more than one common code, so a few names point to the same icon.
+const GLYPHS: Record<string, (p: IconProps) => ReactNode> = {
+  MILK: MilkIcon,
+  GHEE: GheeIcon,
+  JAGGERY: JaggeryIcon,
+  GUR: JaggeryIcon,
+  GARLIC: GarlicIcon,
+  POTATO: PotatoIcon,
+  MUSTARD: MustardIcon,
+  RICE: RiceIcon,
+  PADDY: RiceIcon,
+  WHEAT: GrainIcon,
+  MAKKA: MaizeIcon,
+  MAIZE: MaizeIcon,
+  CORN: MaizeIcon,
+  CHANA: ChickpeaIcon,
+  CHICKPEA: ChickpeaIcon,
+  DAAL: LentilIcon,
+  DAL: LentilIcon,
+  DHAL: LentilIcon,
+  LENTIL: LentilIcon,
+};
+
+// The icon of a commodity in a round (stock) or square (requirement) soft background. Any
+// commodity without its own icon gets the grain icon. Pass the commodity code (for example MILK).
 export function CommodityIcon({ code, type = 'stock' }: { code: string; type?: PostType }) {
-  const Glyph = code.toUpperCase() === 'MILK' ? MilkIcon : GrainIcon;
+  const Glyph = GLYPHS[code.toUpperCase()] ?? GrainIcon;
   return (
     <IconCircle type={type}>
       <Glyph size={26} />
