@@ -505,6 +505,7 @@ The owner looks at Part 1 on a phone (English and Hindi), and says what to chang
 - When there are more than four, **All →** (Hindi: सभी →) is at the right of the heading, in dark text (neutral control). It opens the same bottom sheet we use for Filters, with the **×** button, and every commodity in a grid of **three** columns. A tap closes the sheet and opens the marketplace for that commodity (`/marketplace?commodity=<id>`).
 - With four or fewer, there is no All button.
 - The space under the heading is smaller, and **Post requirement** on Home is solid amber.
+- **The active row** (You have 2 active posts) has a small line under it when there are two or more posts: `1 for sale · 1 wanted` (Hindi: `1 बिक्री के लिए · 1 चाहिए`), with the same round green and square amber marks as the labels. A kind with none is left out. With one post there is no line (the name says it). The link is the same as before.
 
 - **Commodity icons** (owner's choice: draw them ourselves): milk, wheat, garlic, potato, mustard, rice, maize (Makka), chickpea (Chana), lentil (Daal), ghee and jaggery, all in the same line style as the milk icon. They are drawn for this project: no icon library, no download, no licence. They are picked by the commodity code (MAKKA, MAIZE and CORN are the same icon; DAAL, DAL and LENTIL too). A commodity with no icon yet (one the admin adds later) shows the grain icon.
 

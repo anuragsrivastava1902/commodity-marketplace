@@ -5,6 +5,7 @@ import { useListingText } from '../listings/problems';
 import { useUnitName } from '../market/DetailParts';
 import { Link } from 'react-router-dom';
 import { ChevronRightIcon } from '../ui/icons';
+import { TypeDot } from '../ui/typeTheme';
 import { useQuiet } from './useQuiet';
 
 interface Active {
@@ -70,9 +71,28 @@ export function ActivityStrip() {
   return (
     <Link
       to={to}
-      className="mt-4 flex min-h-14 items-center gap-3 rounded-card border border-line bg-surface p-4 shadow-card active:bg-primary-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+      className="mt-4 flex min-h-14 items-center gap-3 rounded-card border border-line bg-surface p-4 shadow-card active:bg-page focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
     >
-      <span className="min-w-0 flex-1 font-semibold">{label}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{label}</span>
+        {count > 1 && (
+          // How many of each kind, with the same marks as the For sale and Wanted labels.
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted">
+            {active.listings.length > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <TypeDot type="stock" />
+                {t('home.activeSplit', { count: active.listings.length })}
+              </span>
+            )}
+            {active.requirements.length > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <TypeDot type="requirement" />
+                {t('home.activeSplitWanted', { count: active.requirements.length })}
+              </span>
+            )}
+          </span>
+        )}
+      </span>
       <ChevronRightIcon size={20} className="shrink-0 text-muted" />
     </Link>
   );

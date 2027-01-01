@@ -597,10 +597,51 @@ describe('Home page (UI-S14)', () => {
     });
     renderApp('/');
     // The paused requirement is not counted: 1 listing + 1 active requirement.
-    expect(await screen.findByRole('link', { name: 'You have 2 active posts' })).toHaveAttribute(
-      'href',
-      '/listings',
-    );
+    const many = await screen.findByRole('link', { name: /^You have 2 active posts/ });
+    expect(many).toHaveAttribute('href', '/listings');
+    // The small line says how many of each kind, with the same marks as For sale and Wanted.
+    expect(many).toHaveTextContent('1 for sale');
+    expect(many).toHaveTextContent('1 wanted');
+    const marks = many.querySelectorAll('span[aria-hidden="true"]');
+    expect(marks[0]).toHaveClass('rounded-full', 'bg-primary-600');
+    expect(marks[1]).toHaveClass('rounded-sm', 'bg-accent');
+  });
+
+  it('shows only the kinds that exist in the small line, and none for one post', async () => {
+    fakeServer({ loggedIn: true, myListings: [listing('l1'), listing('l2')] });
+    const { unmount } = renderApp('/');
+    const two = await screen.findByRole('link', { name: /^You have 2 active posts/ });
+    expect(two).toHaveTextContent('2 for sale');
+    expect(two).not.toHaveTextContent('wanted');
+    unmount();
+
+    fakeServer({ loggedIn: true, myRequirements: [requirement('r1'), requirement('r2')] });
+    const second = renderApp('/');
+    const wanted = await screen.findByRole('link', { name: /^You have 2 active posts/ });
+    expect(wanted).toHaveTextContent('2 wanted');
+    expect(wanted).not.toHaveTextContent('for sale');
+    expect(wanted).toHaveAttribute('href', '/requirements');
+    second.unmount();
+
+    fakeServer({ loggedIn: true, myListings: [listing('l1')] });
+    renderApp('/');
+    const one = await screen.findByRole('link', { name: 'Your active post: Milk · 10 Litre' });
+    expect(one).not.toHaveTextContent(/for sale|wanted/);
+  });
+
+  it('says the split in Hindi', async () => {
+    await i18n.changeLanguage('hi');
+    fakeServer({
+      loggedIn: true,
+      myListings: [listing('l1')],
+      myRequirements: [requirement('r1')],
+    });
+    renderApp('/');
+
+    const row = await screen.findByRole('link', { name: /^आपकी 2 चालू पोस्ट हैं/ });
+    expect(row).toHaveTextContent('1 बिक्री के लिए');
+    expect(row).toHaveTextContent('1 चाहिए');
+    await i18n.changeLanguage('en');
   });
 
   it('is in Hindi when Hindi is chosen', async () => {

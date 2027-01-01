@@ -36,7 +36,9 @@
       "more": "+{{count}} more",
       "askedAbout": "{{name}} asked about {{commodity}}",
       "canSupplyNoAmount": "{{name}} can supply {{commodity}}"
-    }
+    },
+    "activeSplit": "{{count}} for sale",
+    "activeSplitWanted": "{{count}} wanted"
   },
   "errors": {
     "NOT_FOUND": "We could not find this.",

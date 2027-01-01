@@ -36,7 +36,9 @@
       "more": "+{{count}} और",
       "askedAbout": "{{name}} ने {{commodity}} के बारे में पूछा",
       "canSupplyNoAmount": "{{name}} {{commodity}} दे सकते हैं"
-    }
+    },
+    "activeSplit": "{{count}} बिक्री के लिए",
+    "activeSplitWanted": "{{count}} चाहिए"
   },
   "errors": {
     "NOT_FOUND": "यह जानकारी नहीं मिली।",
