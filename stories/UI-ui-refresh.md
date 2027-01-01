@@ -492,6 +492,26 @@ The owner looks at Part 1 on a phone (English and Hindi), and says what to chang
 
 ---
 
+## UI-S18 — All categories on Home
+
+**Status:** Done in code, NOT checked in a real browser  
+**Depends on:** UI-S14, UI-S17. Asked by the owner: the list of commodities will grow to 8 or 9.
+
+**Story:** As a user, I want to see all commodities without a long list on Home.
+
+**What was done:**
+
+- The row keeps the **first four** commodities (the list has no "popular" data, so it is the first four of the list).
+- When there are more than four, **All →** (Hindi: सभी →) is at the right of the heading, in dark text (neutral control). It opens the same bottom sheet we use for Filters, with the **×** button, and every commodity in a grid of **three** columns. A tap closes the sheet and opens the marketplace for that commodity (`/marketplace?commodity=<id>`).
+- With four or fewer, there is no All button.
+- The space under the heading is smaller, and **Post requirement** on Home is solid amber.
+
+**Not taken:** `rounded-t-3xl` and hex colours (the sheet is our usual sheet with the usual corner), a different icon for each commodity (we have only the milk icon and a grain icon, see the open question about icons), the address uses the commodity id, not a slug (we have no slug).
+
+**Done when:** tests for the All button (shown and hidden), the grid, the tap, the close button and Hindi pass; the owner has looked at it on a phone.
+
+---
+
 ## Older idea list (for My listings)
 
 Kept from the first layout suggestion. Only the look is part of this step.

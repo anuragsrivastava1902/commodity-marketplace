@@ -9,7 +9,8 @@ interface BottomSheetProps {
   title: string;
   onClose: () => void;
   // The buttons that stay fixed at the bottom, always visible (for example "Show results").
-  actions: ReactNode;
+  // A sheet that is only a list to pick from has none.
+  actions?: ReactNode;
   children: ReactNode;
 }
 
@@ -79,7 +80,7 @@ export function BottomSheet({ title, onClose, actions, children }: BottomSheetPr
         <div className="flex-1 overflow-y-auto overscroll-contain p-4" data-testid="sheet-body">
           {children}
         </div>
-        <div className="flex gap-3 border-t border-line bg-surface p-4">{actions}</div>
+        {actions && <div className="flex gap-3 border-t border-line bg-surface p-4">{actions}</div>}
       </div>
     </div>
   );

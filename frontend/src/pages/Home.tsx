@@ -56,7 +56,7 @@ export function Home() {
         </ButtonLink>
         <ButtonLink
           to="/requirements/new"
-          variant="wantedOutline"
+          variant="wanted"
           className="min-h-12 gap-2 px-2 text-center leading-tight"
         >
           <PlusCircleIcon size={20} className="shrink-0" />

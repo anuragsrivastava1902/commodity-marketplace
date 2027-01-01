@@ -154,7 +154,8 @@ describe('Home page (UI-S14)', () => {
     expect(post).toHaveAttribute('href', '/requirements/new');
     expect(post).not.toHaveClass('bg-primary-600');
     // Posting a requirement is amber, posting stock is green (UI-S16).
-    expect(post).toHaveClass('border-accent-ink', 'text-accent-ink');
+    expect(post).toHaveClass('bg-accent-ink', 'text-white');
+    expect(post).not.toHaveClass('bg-surface');
     expect(sell.parentElement).toHaveClass('grid-cols-2');
     expect(screen.queryByText('Service status')).not.toBeInTheDocument();
     expect(screen.queryByText(/Environment/)).not.toBeInTheDocument();
@@ -462,6 +463,67 @@ describe('Home page (UI-S14)', () => {
     const links = within(section).getAllByRole('link');
     expect(links.map((a) => a.textContent)).toEqual(['Garlic', 'Milk', 'Mustard', 'Potato']);
     expect(links[1]).toHaveAttribute('href', '/marketplace?commodity=milk');
+  });
+
+  it('has an All button that opens a grid of every commodity, and a tap goes to the marketplace', async () => {
+    fakeServer();
+    renderApp('/');
+    const user = userEvent.setup();
+
+    // Five commodities: four in the row, all five in the sheet.
+    await user.click(await screen.findByRole('button', { name: /^All/ }));
+
+    const sheet = within(await screen.findByRole('dialog', { name: 'All commodities' }));
+    const links = sheet.getAllByRole('link');
+    expect(links.map((a) => a.textContent)).toEqual([
+      'Garlic',
+      'Milk',
+      'Mustard',
+      'Potato',
+      'Rice',
+    ]);
+    expect(links[0].closest('ul')).toHaveClass('grid-cols-3');
+    expect(links[4]).toHaveAttribute('href', '/marketplace?commodity=rice');
+
+    await user.click(links[4]);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await screen.findByRole('tab', { name: 'Goods for sale' })).toBeInTheDocument();
+  });
+
+  it('the sheet closes with the close button and changes nothing', async () => {
+    fakeServer();
+    renderApp('/');
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: /^All/ }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Close' }),
+    );
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Namaste!');
+  });
+
+  it('has no All button when all the commodities already fit in the row', async () => {
+    fakeServer({ commodities: COMMODITIES.slice(0, 4) });
+    renderApp('/');
+
+    await screen.findByRole('heading', { name: 'Categories' });
+    expect(screen.queryByRole('button', { name: /^All/ })).not.toBeInTheDocument();
+  });
+
+  it('the All button is dark and is in Hindi too', async () => {
+    await i18n.changeLanguage('hi');
+    fakeServer();
+    renderApp('/');
+
+    const all = await screen.findByRole('button', { name: /^सभी/ });
+    expect(all).toHaveClass('text-ink');
+    expect(all.outerHTML).not.toMatch(/text-primary/);
+    await userEvent.click(all);
+    expect(await screen.findByRole('dialog', { name: 'सभी वस्तुएँ' })).toBeInTheDocument();
+    await i18n.changeLanguage('en');
   });
 
   it('shows the newest stock and requirements together with a badge, and See all', async () => {
